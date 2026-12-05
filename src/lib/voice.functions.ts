@@ -87,9 +87,8 @@ export const transcribeAudio = async ({
 };
 
 /**
- * dealdesk-qa: dossier answers for audit-file questions, SerpAPI Google search
- * for everything else (no Gemini). The edge function returns a single answer
- * plus the lead UAE IAA pillar and source URLs; those map onto the UI's shape.
+ * dealdesk-qa: dossier-grounded answers for audit-file questions. Public web
+ * search is retired; FX uses a keyless provider.
  */
 export const askDealDesk = async ({
   data,
@@ -115,7 +114,7 @@ export const askDealDesk = async ({
         ok: false,
         error:
           res?.error === "search-failed"
-            ? "The Search Agent couldn't reach the market right now. Please try again."
+            ? "The Search Agent is no longer available on this path. Please try again."
             : "The AuditDesk couldn't answer right now. Please try again.",
       };
     }

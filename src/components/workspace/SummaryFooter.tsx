@@ -1,12 +1,14 @@
 import { useMemo } from "react";
-import type { Sheet, StatusFilter } from "@/lib/workspace";
+import type { Cell, Sheet, StatusFilter } from "@/lib/workspace";
 
 export function SummaryFooter({
   sheet,
   filteredRowCount,
+  rows,
 }: {
   sheet?: Sheet;
   filteredRowCount: number;
+  rows?: Cell[][];
 }) {
   const totals = useMemo(() => {
     if (!sheet) return { net: 0, vat: 0, gross: 0, flagged: 0 };
@@ -18,7 +20,7 @@ export function SummaryFooter({
       vat = 0,
       gross = 0,
       flagged = 0;
-    for (const row of sheet.rows) {
+    for (const row of rows ?? sheet.rows) {
       net += Number(row[netIdx]?.value ?? 0) || 0;
       vat += Number(row[vatIdx]?.value ?? 0) || 0;
       gross += Number(row[grossIdx]?.value ?? 0) || 0;
@@ -26,7 +28,7 @@ export function SummaryFooter({
       if (s.startsWith("Missing") || s.startsWith("Full")) flagged++;
     }
     return { net, vat, gross, flagged };
-  }, [sheet]);
+  }, [sheet, rows]);
 
   return (
     <footer className="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-t border-white/8 px-2.5 py-2">

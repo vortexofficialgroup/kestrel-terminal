@@ -21,7 +21,7 @@ export async function exportWorkbook(ws: Workspace): Promise<Blob> {
     views: [{ state: "frozen", ySplit: 1 }],
   });
   writeSheet(masterSheet, master, [...RECEIPT_COLUMNS]);
-  addMasterTotals(masterSheet, master?.rows.length ?? 0);
+  addMasterTotals(masterSheet, master);
 
   const journal = sheetByName(ws, "Bookkeeping_Journal_Import");
   const journalSheet = workbook.addWorksheet("Bookkeeping_Journal_Import", {
@@ -63,7 +63,7 @@ export async function exportWorkbook(ws: Workspace): Promise<Blob> {
   const vat = workbook.addWorksheet("VAT_&_Category_Summary", {
     views: [{ state: "frozen", ySplit: 1 }],
   });
-  writeVatSummary(vat, master?.rows.length ?? 0);
+  writeVatSummary(vat, master);
 
   const audit = workbook.addWorksheet("Source_Audit_Index", {
     views: [{ state: "frozen", ySplit: 1 }],
@@ -91,7 +91,7 @@ export async function exportWorkbook(ws: Workspace): Promise<Blob> {
           source_name: s.sourceName,
           kind: s.kind,
           sheet: s.sheet ?? sheet.name,
-          cell_ref: s.cellRef ?? `${colLetter(c)}${r + 1}`,
+          cell_ref: s.cellRef ?? `${colLetter(c)}${r + 2}`,
           page: s.page ?? "",
           bbox: s.bbox ? `${s.bbox.x},${s.bbox.y},${s.bbox.width},${s.bbox.height}` : "",
           confidence: cell.confidence ?? s.confidence ?? "",
@@ -159,7 +159,8 @@ function cellToXlsxValue(cell: Cell | undefined): ExcelJS.CellValue {
   return v;
 }
 
-function addMasterTotals(sheet: ExcelJS.Worksheet, rowCount: number): void {
+function addMasterTotals(sheet: ExcelJS.Worksheet, master: Sheet | undefined): void {
+  const rowCount = master?.rows.length ?? 0;
   if (rowCount <= 0) return;
   const last = rowCount + 1;
   const totalRow = sheet.addRow([]);
@@ -174,8 +175,13 @@ function addMasterTotals(sheet: ExcelJS.Worksheet, rowCount: number): void {
   for (const col of pairs) {
     if (!col) continue;
     const letter = colLetter(col - 1);
+    const sourceIndex = col - 1;
+    const result = (master?.rows ?? []).reduce((sum, row) => {
+      const value = row[sourceIndex]?.value;
+      return sum + (typeof value === "number" && Number.isFinite(value) ? value : 0);
+    }, 0);
     const c = totalRow.getCell(col);
-    c.value = { formula: `SUM(${letter}2:${letter}${last})`, result: 0 } as ExcelJS.CellValue;
+    c.value = { formula: `SUM(${letter}2:${letter}${last})`, result } as ExcelJS.CellValue;
     c.numFmt = "#,##0.00";
     c.font = { bold: true, color: { argb: EMERALD } };
   }
@@ -189,7 +195,7 @@ function findCol(sheet: ExcelJS.Worksheet, header: string): number {
   return 0;
 }
 
-function writeVatSummary(sheet: ExcelJS.Worksheet, _rowCount: number): void {
+function writeVatSummary(sheet: ExcelJS.Worksheet, master: Sheet | undefined): void {
   sheet.columns = [
     { header: "Account_Code", key: "code", width: 14 },
     { header: "Account_Name", key: "name", width: 32 },
@@ -207,29 +213,58 @@ function writeVatSummary(sheet: ExcelJS.Worksheet, _rowCount: number): void {
     ["6400", "Utilities & Telecom"],
     ["6000", "General Expenses"],
   ];
-  const master = "Master_Reconciled_Ledger";
+  const masterName = "Master_Reconciled_Ledger";
+  const codeIndex = master?.columns.indexOf("Account_Code") ?? -1;
+  const grossIndex = master?.columns.indexOf("Gross_Amount") ?? -1;
+  const netIndex = master?.columns.indexOf("Net_Amount") ?? -1;
+  const vatIndex = master?.columns.indexOf("VAT_5_Pct") ?? -1;
   accounts.forEach(([code, name], idx) => {
     const row = idx + 2;
+    const rows = (master?.rows ?? []).filter(
+      (r) => String(r[codeIndex]?.value ?? "") === String(code),
+    );
+    const sum = (index: number) =>
+      rows.reduce((total, r) => {
+        const value = r[index]?.value;
+        return total + (typeof value === "number" && Number.isFinite(value) ? value : 0);
+      }, 0);
     sheet.addRow([
       code,
       name,
-      { formula: `SUMIFS(${master}!K:K,${master}!G:G,A${row})`, result: 0 } as ExcelJS.CellValue,
-      { formula: `SUMIFS(${master}!I:I,${master}!G:G,A${row})`, result: 0 } as ExcelJS.CellValue,
-      { formula: `SUMIFS(${master}!J:J,${master}!G:G,A${row})`, result: 0 } as ExcelJS.CellValue,
-      { formula: `COUNTIFS(${master}!G:G,A${row})`, result: 0 } as ExcelJS.CellValue,
+      {
+        formula: `SUMIFS(${masterName}!K:K,${masterName}!G:G,A${row})`,
+        result: sum(grossIndex),
+      } as ExcelJS.CellValue,
+      {
+        formula: `SUMIFS(${masterName}!I:I,${masterName}!G:G,A${row})`,
+        result: sum(netIndex),
+      } as ExcelJS.CellValue,
+      {
+        formula: `SUMIFS(${masterName}!J:J,${masterName}!G:G,A${row})`,
+        result: sum(vatIndex),
+      } as ExcelJS.CellValue,
+      {
+        formula: `COUNTIFS(${masterName}!G:G,A${row})`,
+        result: rows.length,
+      } as ExcelJS.CellValue,
     ]);
     sheet.getRow(row).eachCell((c) => {
       c.numFmt = "#,##0.00";
     });
   });
   // total row with SUM
+  const totalResult = (column: number) =>
+    accounts.reduce((sum, _, idx) => {
+      const value = sheet.getRow(idx + 2).getCell(column).result;
+      return sum + (typeof value === "number" && Number.isFinite(value) ? value : 0);
+    }, 0);
   const totalRow = sheet.addRow([
     "",
     "TOTAL",
-    { formula: `SUM(C2:C${accounts.length + 1})`, result: 0 } as ExcelJS.CellValue,
-    { formula: `SUM(D2:D${accounts.length + 1})`, result: 0 } as ExcelJS.CellValue,
-    { formula: `SUM(E2:E${accounts.length + 1})`, result: 0 } as ExcelJS.CellValue,
-    { formula: `SUM(F2:F${accounts.length + 1})`, result: 0 } as ExcelJS.CellValue,
+    { formula: `SUM(C2:C${accounts.length + 1})`, result: totalResult(3) } as ExcelJS.CellValue,
+    { formula: `SUM(D2:D${accounts.length + 1})`, result: totalResult(4) } as ExcelJS.CellValue,
+    { formula: `SUM(E2:E${accounts.length + 1})`, result: totalResult(5) } as ExcelJS.CellValue,
+    { formula: `SUM(F2:F${accounts.length + 1})`, result: totalResult(6) } as ExcelJS.CellValue,
   ]);
   totalRow.eachCell((c) => {
     c.font = { bold: true, color: { argb: EMERALD } };

@@ -73,16 +73,23 @@ export function normalizeDate(input: unknown): string {
       const n = parseInt(s, 10);
       if (n > 25569 && n < 60000) return excelSerialToDate(n);
     }
-    // mm/dd/yyyy or dd/mm/yyyy
-    const slash = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+    // UAE statements are day-first. If one side is >12, that side is the day.
+    const slash = s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})$/);
     if (slash) {
       const [, a, b, y] = slash;
       const year = y!.length === 2 ? 2000 + parseInt(y!, 10) : parseInt(y!, 10);
-      const month = parseInt(a!, 10);
-      const day = parseInt(b!, 10);
-      // assume mm/dd
+      const first = parseInt(a!, 10);
+      const second = parseInt(b!, 10);
+      const day = first > 12 ? first : second > 12 ? second : first;
+      const month = first > 12 ? second : second > 12 ? first : second;
       const d = new Date(Date.UTC(year, month - 1, day));
-      if (!isNaN(d.getTime())) return formatDate(d);
+      if (
+        !isNaN(d.getTime()) &&
+        d.getUTCFullYear() === year &&
+        d.getUTCMonth() === month - 1 &&
+        d.getUTCDate() === day
+      )
+        return formatDate(d);
     }
     // ISO-ish
     const d = new Date(s);
@@ -147,6 +154,9 @@ function cellFromRaw(v: CellValue | undefined, rawFormula?: string, sourceCell?:
     raw: v ?? null,
     result: err ? err : (coerceValue(v) ?? null),
     error: err ?? undefined,
+    source: sourceCell
+      ? { sourceId: sourceCell, sourceName: sourceCell, kind: "excel", cellRef: sourceCell }
+      : undefined,
   };
 }
 
@@ -268,9 +278,10 @@ function applyMerges(
   return { grid: out, ranges };
 }
 
-function forwardFill(grid: CellValue[][], headerRow: number): CellValue[][] {
+function forwardFill(grid: CellValue[][], headerRow: number, headers: string[]): CellValue[][] {
   const out = grid.map((r) => [...r]);
   for (let c = 0; c < (out[headerRow + 1]?.length ?? 0); c++) {
+    if (!shouldForwardFill(headers[c] ?? "")) continue;
     let last: CellValue = null;
     for (let r = headerRow + 1; r < out.length; r++) {
       const cur = out[r]?.[c];
@@ -279,6 +290,19 @@ function forwardFill(grid: CellValue[][], headerRow: number): CellValue[][] {
     }
   }
   return out;
+}
+
+function shouldForwardFill(header: string): boolean {
+  const h = header.toLowerCase();
+  if (
+    /date|amount|debit|credit|balance|gross|net|vat|total|price|qty|quantity|invoice|receipt|reference|trn|currency/.test(
+      h,
+    )
+  )
+    return false;
+  return /category|group|account|type|class|department|project|cost centre|cost center|segment|entity|supplier|vendor|merchant|description|item/.test(
+    h,
+  );
 }
 
 function colLetter(index: number): string {
@@ -320,6 +344,16 @@ function readGrid(ws: XLSX.WorkSheet): {
   return { grid, rawFormulas, cellCount: grid.length };
 }
 
+function uniqueColumns(names: string[]): string[] {
+  const seen = new Map<string, number>();
+  return names.map((name, i) => {
+    const base = name.trim() || `Column_${colLetter(i)}`;
+    const count = seen.get(base) ?? 0;
+    seen.set(base, count + 1);
+    return count === 0 ? base : `${base}_${count + 1}`;
+  });
+}
+
 function parseSheet(
   sheetName: string,
   ws: XLSX.WorkSheet,
@@ -335,18 +369,19 @@ function parseSheet(
   );
   const role = classifySheetRole(sheetName, headerCells);
 
-  const filled = forwardFill(mergedGrid, headerRow);
-  const body = filled.slice(headerRow + 1).filter((row) => !isBlankRow(row));
+  const filled = forwardFill(mergedGrid, headerRow, headerCells);
   const strippedTotalRows: number[] = [];
-  const kept: CellValue[][] = [];
-  body.forEach((row, idx) => {
-    if (isTotalRow(row)) strippedTotalRows.push(headerRow + 1 + idx);
-    else kept.push(row);
+  const kept: Array<{ row: CellValue[]; sourceRow: number }> = [];
+  filled.slice(headerRow + 1).forEach((row, idx) => {
+    const sourceRow = headerRow + 1 + idx;
+    if (isBlankRow(row)) return;
+    if (isTotalRow(row)) strippedTotalRows.push(sourceRow);
+    else kept.push({ row, sourceRow });
   });
 
-  const columns = headerCells.map((c, i) => c || `Column_${colLetter(i)}`);
+  const columns = uniqueColumns(headerCells.map((c, i) => c || `Column_${colLetter(i)}`));
   // pad columns
-  const maxCols = Math.max(columns.length, ...kept.map((r) => r.length), 1);
+  const maxCols = Math.max(columns.length, ...kept.map(({ row }) => row.length), 1);
   while (columns.length < maxCols) columns.push(`Column_${colLetter(columns.length)}`);
 
   const formulaErrors: Array<{ cell: string; code: FormulaErrorCode }> = [];
@@ -363,8 +398,7 @@ function parseSheet(
     }),
   );
 
-  const cleanedRows: Cell[][] = kept.map((row, rIdx) => {
-    const sourceRow = headerRow + 1 + rIdx;
+  const cleanedRows: Cell[][] = kept.map(({ row, sourceRow }) => {
     return columns.map((_, c) => {
       const v = row[c] ?? null;
       const addr = `${colLetter(c)}${sourceRow + 1}`;

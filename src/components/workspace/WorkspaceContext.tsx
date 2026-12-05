@@ -1,9 +1,10 @@
 import { createContext, useCallback, useContext, useMemo, useReducer, type ReactNode } from "react";
 import type { StatusFilter, Workspace, WorkspaceTab } from "@/lib/workspace";
-import { emptyWorkspace } from "@/lib/workspace";
+import { cryptoRandomId, emptyWorkspace } from "@/lib/workspace";
 import { cloneWorkspace } from "@/lib/demoScenarios";
 import { recalculateWorkspace } from "@/lib/formulaEngine";
 import { appendReceiptToWorkspace, type ReceiptExtraction } from "@/lib/receiptBookkeeper";
+import { reconcileWorkspace } from "@/lib/reconciliation";
 
 type Action =
   | { type: "load"; workspace: Workspace }
@@ -63,15 +64,70 @@ function reducer(ws: Workspace, action: Action): Workspace {
       });
       return { ...ws, sheets: recalculateWorkspace(sheets) };
     }
-    case "toggleStep":
+    case "toggleStep": {
+      const step = ws.recipe.find((s) => s.id === action.id);
+      if (!step) return ws;
+      const enabled = !step.enabled;
+      const snapshot = enabled ? step.afterSnapshot : step.beforeSnapshot;
+      const sheetSet = enabled ? step.afterSheets : step.beforeSheets;
+      const sourceSet = enabled ? step.afterSources : step.beforeSources;
+      const discrepancies = enabled ? step.afterDiscrepancies : step.beforeDiscrepancies;
+      const sheets = sheetSet
+        ? (JSON.parse(JSON.stringify(sheetSet)) as typeof ws.sheets)
+        : snapshot
+          ? ws.sheets.map((sheet) =>
+              sheet.id === snapshot.id
+                ? (JSON.parse(JSON.stringify(snapshot)) as typeof sheet)
+                : sheet,
+            )
+          : ws.sheets;
       return {
         ...ws,
-        recipe: ws.recipe.map((s) => (s.id === action.id ? { ...s, enabled: !s.enabled } : s)),
+        sources: sourceSet
+          ? (JSON.parse(JSON.stringify(sourceSet)) as typeof ws.sources)
+          : ws.sources,
+        sheets: recalculateWorkspace(sheets),
+        discrepancies: discrepancies ?? ws.discrepancies,
+        recipe: ws.recipe.map((s) => (s.id === action.id ? { ...s, enabled } : s)),
       };
+    }
     case "setWhiteLabel":
       return { ...ws, whiteLabel: action.value };
-    case "addReceipt":
-      return appendReceiptToWorkspace(ws, action.extraction, action.imageUrl);
+    case "addReceipt": {
+      const beforeFlagged = ws.sheets.find((s) => s.name === "Flagged_Discrepancies");
+      const reconciled = reconcileWorkspace(
+        appendReceiptToWorkspace(ws, action.extraction, action.imageUrl),
+      );
+      const afterFlagged = reconciled.sheets.find((s) => s.name === "Flagged_Discrepancies");
+      return {
+        ...reconciled,
+        recipe: [
+          ...reconciled.recipe,
+          {
+            id: cryptoRandomId(),
+            label: `Captured receipt ${action.extraction.receiptId} · ${action.extraction.merchantName}`,
+            type: "capture",
+            enabled: true,
+            createdAt: new Date().toISOString(),
+            beforeSheets: ws.sheets,
+            afterSheets: reconciled.sheets,
+            beforeSources: ws.sources,
+            afterSources: reconciled.sources,
+          },
+          {
+            id: cryptoRandomId(),
+            label: "Reconciled captured receipt against the ledger",
+            type: "reconciliation",
+            enabled: true,
+            createdAt: new Date().toISOString(),
+            beforeSnapshot: beforeFlagged,
+            afterSnapshot: afterFlagged,
+            beforeDiscrepancies: ws.discrepancies,
+            afterDiscrepancies: reconciled.discrepancies,
+          },
+        ],
+      };
+    }
     case "setDiscrepancies":
       return { ...ws, discrepancies: action.discrepancies };
     case "reset":

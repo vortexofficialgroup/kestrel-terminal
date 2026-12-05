@@ -17,6 +17,7 @@ import {
   Zap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { FxRatesStrip } from "@/components/workspace/FxRatesStrip";
 import { cn } from "@/lib/utils";
 import type { Sheet, Workspace, WorkspaceSource } from "@/lib/workspace";
 
@@ -142,6 +143,8 @@ export function WorkspaceOverview({
           </Button>
         </aside>
       </section>
+
+      <FxRatesStrip />
 
       <section className="grid grid-cols-12 gap-4 xl:gap-5">
         <MetricCard

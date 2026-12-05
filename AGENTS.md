@@ -1,32 +1,43 @@
 # Kestrel Terminal
 
+Internal engineering notes. Provider names in this file are for repo-only
+operations and must never appear in the UI, public docs, API previews or client
+copy.
+
 Backend: independent Supabase project (`jovejkbnutimnpjprsva`).
 
 - Database schema, indexes and RLS: `supabase/migrations/`
-- Server-side logic and third-party API calls: `supabase/functions/`
+- Server-side logic and provider calls: `supabase/functions/`
 - Frontend reads through `@supabase/supabase-js`; no Drizzle or Lovable Cloud dependencies.
-- Secrets live in Supabase Edge Function Secrets and the hosting provider (Vercel), never in source control.
+- Secrets live in Supabase Edge Function Secrets and the hosting provider, never in source control.
 - Deployment and local-run steps: `supabase/README.md`.
 
-## Edge Functions (strict role separation, no AI gateway)
+## Active functions
 
-| Function           | Providers                     | Notes                                                            |
-| ------------------ | ----------------------------- | ---------------------------------------------------------------- |
-| `research-entity`  | Tavily + Gemini               | Deep research, JSON audit dossier, 60s brief, cached by `entity_slug` |
-| `voice-brief`      | Deepgram Aura (TTS)           | Returns raw `audio/mpeg`                                         |
-| `dealdesk-qa`      | Deepgram Nova (STT) + SerpAPI | AuditDesk answer + citations; **no Gemini on this path**         |
-| `pilot-simulation` | none                          | IS audit capacity & risk snapshot persistence                    |
+| Function         | Purpose                                                                                         |
+| ---------------- | ----------------------------------------------------------------------------------------------- |
+| `ingest-receipt` | Receipt-image extraction; returns fields, confidence and bounding boxes; needs `GEMINI_API_KEY` |
+| `fx-rates`       | Keyless free FX refresh + cache; 12-hour TTL; primary provider with fallback                    |
 
-- One `GEMINI_API_KEY` serves every model. Both synthesis modes use
-  `gemini-3.5-flash-lite` — the Pro tier is paused to protect the token quota and
-  `gemini-2.5-flash` is retired. See `functions/_shared/gemini.ts`.
-- Provider keys are never exposed to the browser; the client only holds the
-  publishable key.
-- Visible UI wording: Research Agent (Tavily), Search Agent (SerpAPI), Voice Agent
-  (Deepgram), Internal Database (Supabase).
-- Dossier payloads carry `schemaVersion: 2`. `research-entity` and the client's
-  `getDossier` both treat anything older as a cache miss and re-synthesise, so the
-  audit shape can change without a data migration.
-- `pilot_simulations` keeps its legacy column names (`rm_count`,
-  `avg_mandate_fee_aed`, `win_rate_lift_pct`, `projected_incremental_fee_aed`) and
-  maps the IS audit inputs onto them in `functions/pilot-simulation/index.ts`.
+- The browser only holds the publishable key; provider keys stay server-side.
+- `fx-rates` uses a free, keyless provider. There is no search-provider key on
+  the FX path.
+- `src/routes/api/fx-refresh.ts` is the Vercel cron entry. `vercel.json` runs it
+  at `15 3,15 * * *`; clients also call it when cached rates are stale.
+- Successful receipt extraction warms the FX pair for non-AED currencies through
+  `warmFxForCurrency` in `src/lib/fxRates.ts`.
+- `research-entity`, `voice-brief`, `dealdesk-qa` and `pilot-simulation` are
+  legacy surfaces and are not used by the active bookkeeping screens.
+
+## Product rules
+
+- Visible wording is capability-led: Research Agent, Search Agent, Voice Agent,
+  Internal Database. Do not expose vendor/model names in the product.
+- Receipts must carry source bounding boxes. `TRN` must be 15 digits and never
+  all zeros. AED gross > 10,000 requires a full tax invoice regardless of TRN.
+- Workbook cells display clean numbers, not raw decimals. Formulas stay in the
+  cell model and in exported `.xlsx` files.
+- Reconciliation matches fuzzy vendors within ±3 days and flags duplicates,
+  unmatched bank/card debits, broken formulas and tax gaps.
+- Every import, cleanup, formula, reconciliation and VAT transformation should be
+  visible in the recipe and reversible.

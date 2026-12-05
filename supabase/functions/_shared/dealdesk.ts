@@ -1,11 +1,11 @@
 /**
  * Deterministic AuditDesk answers.
  *
- * The AuditDesk path is SerpAPI-only, so a web snippet is the only thing it can
+ * The AuditDesk path is dossier-only; a web snippet is not required, so it can
  * quote. That cannot answer questions about *this* system's audit file ("which
  * UAE IAA pillar should lead?") and Google has no answer box for them either. When
  * a question asks for analysis the dossier already holds, the answer is
- * assembled from those researched facts verbatim; SerpAPI is not called at all,
+ * assembled from those researched facts verbatim; no web search is used,
  * and the citations come from the dossier.
  */
 
@@ -172,7 +172,7 @@ function wantsRisk(question: string): boolean {
 
 /**
  * Returns `null` when the question is not answerable from the dossier, so the
- * caller falls through to SerpAPI.
+ * caller falls through to the retired-search response.
  */
 export function composeDealDeskAnswer(
   question: string,

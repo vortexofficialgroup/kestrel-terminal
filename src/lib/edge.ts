@@ -2,7 +2,12 @@ import { FunctionsHttpError } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
 export type EdgeFunctionName =
-  "research-entity" | "voice-brief" | "dealdesk-qa" | "pilot-simulation" | "ingest-receipt";
+  | "research-entity"
+  | "voice-brief"
+  | "dealdesk-qa"
+  | "pilot-simulation"
+  | "ingest-receipt"
+  | "fx-rates";
 
 /**
  * Reads the body of a failed function call. The Edge gateway returns JSON for

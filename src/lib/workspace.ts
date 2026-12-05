@@ -109,6 +109,12 @@ export interface RecipeStep {
   createdAt: string;
   beforeSnapshot?: Sheet;
   afterSnapshot?: Sheet;
+  beforeSheets?: Sheet[];
+  afterSheets?: Sheet[];
+  beforeSources?: WorkspaceSource[];
+  afterSources?: WorkspaceSource[];
+  beforeDiscrepancies?: FlaggedDiscrepancy[];
+  afterDiscrepancies?: FlaggedDiscrepancy[];
 }
 
 export interface FlaggedDiscrepancy {

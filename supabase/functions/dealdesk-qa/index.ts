@@ -5,7 +5,6 @@ import { corsHeaders, originAllowed, preflight } from "../_shared/cors.ts";
 import { composeDealDeskAnswer, type DealDeskDossier } from "../_shared/dealdesk.ts";
 import { transcribe } from "../_shared/deepgram.ts";
 import { errorMessage, json } from "../_shared/http.ts";
-import { googleSearch } from "../_shared/serp.ts";
 
 const inputSchema = z.object({
   questionText: z.string().trim().min(2).max(600).optional(),
@@ -17,12 +16,11 @@ const inputSchema = z.object({
 });
 
 /**
- * dealdesk-qa: Deepgram Nova speech-to-text + SerpAPI Google search.
- * No Gemini call happens on this path — the answer is read out of the search
- * payload, or assembled from the system dossier when SerpAPI has no answer.
+ * dealdesk-qa: Deepgram Nova speech-to-text plus dossier-grounded answers.
+ * Public web search is retired; FX uses a separate reference-rate cache.
  */
 
-/** Bad or missing dossier JSON degrades to SerpAPI rather than failing the call. */
+/** Bad or missing dossier JSON degrades to an ungrounded answer. */
 function parseDossier(raw: string | undefined): DealDeskDossier | undefined {
   if (!raw) return undefined;
   try {
@@ -95,7 +93,7 @@ Deno.serve(async (req) => {
 
     // Questions about *this* system's audit file ("which pillar leads?", "top
     // control gaps?") have no web answer box. Assemble them from the researched
-    // dossier and skip SerpAPI entirely.
+    // dossier and skip web search entirely.
     const composed = composeDealDeskAnswer(transcript, dossier);
     if (composed) {
       return json(
@@ -115,29 +113,11 @@ Deno.serve(async (req) => {
       );
     }
 
-    const { query, answerText, answerSource, results } = await googleSearch(
-      entityName ?? "",
-      transcript,
-    );
-
-    return json(
-      {
-        ok: true,
-        transcript,
-        query,
-        answerText,
-        answerSource,
-        leadPillar,
-        sourceUrls: [],
-        results,
-      },
-      200,
-      cors,
-    );
+    return json({ ok: false, error: "web-search-retired" }, 200, cors);
   } catch (error) {
     const message = errorMessage(error);
     console.error("dealdesk-qa failed", message);
     const isVoice = message.includes("DEEPGRAM") || message.toLowerCase().includes("deepgram");
-    return json({ ok: false, error: isVoice ? "stt-failed" : "search-failed" }, 200, cors);
+    return json({ ok: false, error: isVoice ? "stt-failed" : "dealdesk-failed" }, 200, cors);
   }
 });

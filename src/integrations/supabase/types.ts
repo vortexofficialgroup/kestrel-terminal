@@ -8,6 +8,39 @@ export type Database = {
   };
   public: {
     Tables: {
+      fx_rates: {
+        Row: {
+          base_currency: string;
+          fetched_at: string;
+          id: string;
+          observed_at: string;
+          quote_currency: string;
+          rate: number;
+          source: string;
+          updated_at: string;
+        };
+        Insert: {
+          base_currency: string;
+          fetched_at?: string;
+          id?: string;
+          observed_at?: string;
+          quote_currency: string;
+          rate: number;
+          source?: string;
+          updated_at?: string;
+        };
+        Update: {
+          base_currency?: string;
+          fetched_at?: string;
+          id?: string;
+          observed_at?: string;
+          quote_currency?: string;
+          rate?: number;
+          source?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       institutional_dossiers: {
         Row: {
           created_at: string;

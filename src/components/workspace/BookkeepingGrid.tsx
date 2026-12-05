@@ -1,4 +1,4 @@
-import { useMemo, useState, type KeyboardEvent } from "react";
+import { useMemo, useRef, useState, type KeyboardEvent } from "react";
 import {
   AlertTriangle,
   ArrowDownUp,
@@ -57,6 +57,7 @@ export function BookkeepingGrid({
   const [sortDir, setSortDir] = useState<1 | -1>(1);
   const [editing, setEditing] = useState<{ row: number; col: number } | null>(null);
   const [draft, setDraft] = useState("");
+  const sectionRef = useRef<HTMLElement>(null);
 
   const rows = useMemo(() => {
     if (!sheet) return [];
@@ -94,21 +95,38 @@ export function BookkeepingGrid({
   const selCell = selected && sheet ? sheet.rows[selected.row]?.[selected.col] : undefined;
 
   function keyNav(e: KeyboardEvent) {
-    if (!selected || !sheet) return;
-    let { row, col } = selected;
-    if (e.key === "ArrowDown") row++;
-    else if (e.key === "ArrowUp") row--;
-    else if (e.key === "ArrowRight") col++;
+    if (!selected || !sheet || editing) return;
+    const current = rows.findIndex(({ i }) => i === selected.row);
+    let visibleIndex = current >= 0 ? current : 0;
+    let col = selected.col;
+
+    if (e.key === "ArrowDown") visibleIndex++;
+    else if (e.key === "ArrowUp") visibleIndex--;
+    else if (e.key === "PageDown") visibleIndex += 10;
+    else if (e.key === "PageUp") visibleIndex -= 10;
+    else if (e.key === "ArrowRight" || e.key === "Tab") col++;
     else if (e.key === "ArrowLeft") col--;
+    else if (e.key === "Home") col = 0;
+    else if (e.key === "End") col = sheet.columns.length - 1;
     else if (e.key === "Enter") {
       startEdit(selected.row, selected.col);
       e.preventDefault();
       return;
+    } else if (e.key === "Escape") {
+      setEditing(null);
+      return;
+    } else if (e.key === "Delete" || e.key === "Backspace") {
+      onEdit(selected.row, selected.col, "");
+      e.preventDefault();
+      return;
     } else return;
+
     e.preventDefault();
-    row = Math.max(0, row);
+    visibleIndex = Math.max(0, Math.min(Math.max(0, rows.length - 1), visibleIndex));
     col = Math.max(0, Math.min(sheet.columns.length - 1, col));
-    onSelect(row, col);
+    const target = rows[visibleIndex];
+    if (target) onSelect(target.i, col);
+    sectionRef.current?.focus();
   }
 
   function startEdit(row: number, col: number) {
@@ -123,9 +141,11 @@ export function BookkeepingGrid({
 
   return (
     <section
+      ref={sectionRef}
       className="flex h-full min-h-0 flex-col overflow-hidden rounded-[26px] border border-white/9 bg-white/[0.03] backdrop-blur-2xl"
       onKeyDown={keyNav}
       tabIndex={0}
+      aria-label="Bookkeeping grid"
     >
       <div className="flex items-center gap-2 border-b border-white/8 px-2 py-2">
         <div className="no-scrollbar flex flex-1 items-center gap-1 overflow-x-auto">
@@ -240,18 +260,31 @@ export function BookkeepingGrid({
                     cell?.error ||
                     (cell?.taxStatus?.startsWith("Missing") ?? false) ||
                     (cell?.taxStatus?.startsWith("Full") ?? false);
+                  const lowConfidence =
+                    !isFlag &&
+                    typeof cell?.confidence === "number" &&
+                    cell.confidence < 0.75 &&
+                    cell.value !== null;
                   return (
                     <td
                       key={col}
-                      onClick={() => onSelect(i, col)}
+                      onClick={() => {
+                        onSelect(i, col);
+                        sectionRef.current?.focus();
+                      }}
                       onDoubleClick={() => startEdit(i, col)}
                       className={cn(
                         "cursor-text border-b border-white/5 px-2.5 py-1.5 transition-colors group-hover:bg-white/[0.022]",
                         isSel && "bg-mint/[0.09] ring-1 ring-inset ring-mint/45",
                         isFlag && "bg-amber/[0.06]",
+                        lowConfidence && "bg-amber/[0.045] ring-1 ring-inset ring-amber/20",
                         cell?.error && "text-amber",
                       )}
-                      title={rawCellDisplay(cell)}
+                      title={`${rawCellDisplay(cell)}${
+                        typeof cell?.confidence === "number"
+                          ? ` · ${Math.round(cell.confidence * 100)}% confidence`
+                          : ""
+                      }`}
                     >
                       {isEditing ? (
                         <input
@@ -292,7 +325,7 @@ export function BookkeepingGrid({
         </table>
       </div>
 
-      <SummaryFooter sheet={sheet} filteredRowCount={rows.length} />
+      <SummaryFooter sheet={sheet} filteredRowCount={rows.length} rows={rows.map(({ r }) => r)} />
     </section>
   );
 }

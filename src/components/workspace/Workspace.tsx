@@ -12,7 +12,7 @@ import { SourcesView } from "@/components/workspace/SourcesView";
 import { ReceiptCameraModal } from "@/components/ReceiptCameraModal";
 import { ForEngineeringPartnersModal } from "@/components/workspace/ForEngineeringPartnersModal";
 import { readWorkbook } from "@/lib/excelParser";
-import { renderPdfPages } from "@/lib/pdfRenderer";
+import { extractStatementFromPdf, statementSheet } from "@/lib/pdfStatement";
 import {
   appendReceiptToWorkspace,
   extractReceiptImage,
@@ -20,13 +20,15 @@ import {
 } from "@/lib/receiptBookkeeper";
 import { downloadWorkbook } from "@/lib/excelExporter";
 import { applyNaturalLanguageCommand } from "@/lib/nlCommand";
+import { reconcileWorkspace } from "@/lib/reconciliation";
 import { findScenario } from "@/lib/demoScenarios";
 import { cn } from "@/lib/utils";
-import type {
-  StatusFilter,
-  Workspace as WorkspaceModel,
-  WorkspaceTab,
-  WorkspaceView,
+import {
+  cryptoRandomId,
+  type StatusFilter,
+  type Workspace as WorkspaceModel,
+  type WorkspaceTab,
+  type WorkspaceView,
 } from "@/lib/workspace";
 
 export function Workspace({ initialPartners = false }: { initialPartners?: boolean }) {
@@ -48,6 +50,7 @@ export function Workspace({ initialPartners = false }: { initialPartners?: boole
       const list = Array.from(files);
       if (list.length === 0) return;
       setImporting(true);
+      const beforeImport = workspace;
       let next: WorkspaceModel = workspace;
       let imported = 0;
       let failed = 0;
@@ -78,25 +81,30 @@ export function Workspace({ initialPartners = false }: { initialPartners?: boole
             imported++;
           } else if (name.endsWith(".pdf")) {
             const url = URL.createObjectURL(file);
+            const sourceId = `pdf-${Date.now()}-${file.name}`;
             let pageCount = 1;
+            let parsedSheet: ReturnType<typeof statementSheet> | undefined;
             try {
-              pageCount = (await renderPdfPages(url, 1, 0.3)).length || 1;
+              const result = await extractStatementFromPdf(file);
+              pageCount = result.pageCount;
+              if (result.parsed.transactions.length > 0) {
+                parsedSheet = statementSheet(result.parsed, sourceId, file.name);
+              }
             } catch {
-              pageCount = 1;
-            }
-            try {
-              const pdfjs = await import("pdfjs-dist");
-              const doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
-              pageCount = doc.numPages;
-            } catch {
-              /* keep the first-page estimate */
+              try {
+                const pdfjs = await import("pdfjs-dist");
+                const doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+                pageCount = doc.numPages;
+              } catch {
+                pageCount = 1;
+              }
             }
             next = {
               ...next,
               sources: [
                 ...next.sources,
                 {
-                  id: `pdf-${Date.now()}`,
+                  id: sourceId,
                   name: file.name,
                   kind: "pdf",
                   addedAt: new Date().toISOString(),
@@ -104,7 +112,9 @@ export function Workspace({ initialPartners = false }: { initialPartners?: boole
                   pageCount,
                 },
               ],
+              sheets: parsedSheet ? [...next.sheets, parsedSheet] : next.sheets,
             };
+            if (parsedSheet) lastSheetId = parsedSheet.id;
             imported++;
           } else if (
             name.endsWith(".png") ||
@@ -133,6 +143,41 @@ export function Workspace({ initialPartners = false }: { initialPartners?: boole
       }
 
       if (imported > 0) {
+        const beforeReconcile = next;
+        const reconciled = reconcileWorkspace(next);
+        const beforeFlagged = beforeReconcile.sheets.find(
+          (s) => s.name === "Flagged_Discrepancies",
+        );
+        const afterFlagged = reconciled.sheets.find((s) => s.name === "Flagged_Discrepancies");
+        const importedLabels = list.map((file) => file.name).join(", ");
+        next = {
+          ...reconciled,
+          recipe: [
+            ...reconciled.recipe,
+            {
+              id: cryptoRandomId(),
+              label: `Imported ${imported} file${imported === 1 ? "" : "s"}: ${importedLabels}`,
+              type: "ingest",
+              enabled: true,
+              createdAt: new Date().toISOString(),
+              beforeSheets: beforeImport.sheets,
+              afterSheets: reconciled.sheets,
+              beforeSources: beforeImport.sources,
+              afterSources: reconciled.sources,
+            },
+            {
+              id: cryptoRandomId(),
+              label: "Reconciled receipts, cards and bank debits within ±3 days",
+              type: "reconciliation",
+              enabled: true,
+              createdAt: new Date().toISOString(),
+              beforeSnapshot: beforeFlagged,
+              afterSnapshot: afterFlagged,
+              beforeDiscrepancies: beforeReconcile.discrepancies,
+              afterDiscrepancies: reconciled.discrepancies,
+            },
+          ],
+        };
         dispatch({
           type: "load",
           workspace: {

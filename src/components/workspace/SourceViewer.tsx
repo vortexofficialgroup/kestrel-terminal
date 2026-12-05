@@ -12,7 +12,7 @@ import {
   ScanLine,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { Cell, SourceSheet, Workspace } from "@/lib/workspace";
+import type { BoundingBox, Cell, SourceSheet, Workspace } from "@/lib/workspace";
 import { renderPdfPages, type RenderedPage } from "@/lib/pdfRenderer";
 import { cn } from "@/lib/utils";
 
@@ -36,6 +36,10 @@ export function SourceViewer({ workspace }: { workspace: Workspace }) {
       ) ?? workspace.sources[workspace.sources.length - 1]
     );
   }, [lineage, workspace.sources]);
+
+  useEffect(() => {
+    if (lineage?.kind === "pdf" && lineage.page) setPage(lineage.page);
+  }, [lineage?.kind, lineage?.page]);
 
   useEffect(() => {
     let cancelled = false;
@@ -241,7 +245,7 @@ function PdfView({
   setPage: (n: number) => void;
   zoom: number;
   fallbackUrl?: string;
-  lineage?: { page?: number };
+  lineage?: { page?: number; bbox?: BoundingBox };
 }) {
   const cur = pages[page - 1];
   const total = pages.length || 1;
@@ -276,7 +280,7 @@ function PdfView({
         )}
       </div>
       <div
-        className="mx-auto overflow-hidden rounded-2xl border border-white/12 bg-white shadow-[0_24px_60px_-30px_oklch(0_0_0/90%)]"
+        className="relative mx-auto overflow-hidden rounded-2xl border border-white/12 bg-white shadow-[0_24px_60px_-30px_oklch(0_0_0/90%)]"
         style={{ width: `${zoom}%` }}
       >
         {cur ? (
@@ -287,6 +291,18 @@ function PdfView({
           <div className="flex aspect-[3/4] items-center justify-center bg-white/95 text-sm text-neutral-500">
             PDF page rendering…
           </div>
+        )}
+        {lineage?.page === page && lineage.bbox && (
+          <div
+            className="pointer-events-none absolute rounded border-2 border-mint bg-mint/10 shadow-[0_0_18px_oklch(0.86_0.16_166/80%)]"
+            style={{
+              left: `${lineage.bbox.x}%`,
+              top: `${lineage.bbox.y}%`,
+              width: `${lineage.bbox.width}%`,
+              height: `${lineage.bbox.height}%`,
+            }}
+            title={lineage.bbox.label}
+          />
         )}
       </div>
     </div>
