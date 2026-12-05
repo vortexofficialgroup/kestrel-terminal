@@ -1,4 +1,6 @@
+import { Link } from "@tanstack/react-router";
 import {
+  ArrowLeft,
   Camera,
   FileDown,
   Files,
@@ -124,6 +126,17 @@ export function CommandHeader({
                 className="h-[18px] w-8 [&>span]:size-3.5 data-[state=checked]:[&>span]:translate-x-3.5"
               />
             </label>
+            <Button
+              variant="ghost"
+              size="icon"
+              asChild
+              aria-label="Back to Kestrel Terminal"
+              title="Back to Kestrel Terminal"
+            >
+              <Link to="/">
+                <ArrowLeft className="size-4" />
+              </Link>
+            </Button>
             <Button
               variant="ghost"
               size="icon"

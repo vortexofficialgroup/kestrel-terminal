@@ -79,18 +79,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Kestrel Terminal — AI-Native Financial Spreadsheet & Receipt Capture" },
+      { title: "Kestrel Terminal — Four financial agents for the close" },
       {
         name: "description",
         content:
-          "AI-native financial spreadsheet, receipt capture & document organizer for accountants, founders & analysts.",
+          "Pre-audit UAE FTA invoices, catch ledger fraud, reconcile month-end close and enforce spend policy before money moves.",
       },
       { name: "author", content: "Kestrel Terminal" },
-      { property: "og:title", content: "Kestrel Terminal — AI-Native Financial Spreadsheet" },
+      { property: "og:title", content: "Kestrel Terminal — Four financial agents for the close" },
       {
         property: "og:description",
         content:
-          "Snap receipts, drop messy PDFs & Excel, clean & reconcile with plain-English live formulas, export formula-intact .xlsx.",
+          "Four purpose-built agents for UAE tax pre-audit, forensic fraud detection, month-end close and spend control.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

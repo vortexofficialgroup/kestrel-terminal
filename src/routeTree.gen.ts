@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ArchitectureRouteImport } from './routes/architecture'
 import { Route as PartnersRouteImport } from './routes/partners'
 import { Route as SandboxRouteImport } from './routes/sandbox'
+import { Route as AgentsIndexRouteImport } from './routes/agents.index'
+import { Route as AgentsSlugRouteImport } from './routes/agents.$slug'
 import { Route as ApiFxRefreshRouteImport } from './routes/api/fx-refresh'
 
 const IndexRoute = IndexRouteImport.update({
@@ -35,6 +37,16 @@ const SandboxRoute = SandboxRouteImport.update({
   path: '/sandbox',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AgentsIndexRoute = AgentsIndexRouteImport.update({
+  id: '/agents/',
+  path: '/agents/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AgentsSlugRoute = AgentsSlugRouteImport.update({
+  id: '/agents/$slug',
+  path: '/agents/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiFxRefreshRoute = ApiFxRefreshRouteImport.update({
   id: '/api/fx-refresh',
   path: '/api/fx-refresh',
@@ -46,14 +58,18 @@ export interface FileRoutesByFullPath {
   '/architecture': typeof ArchitectureRoute
   '/partners': typeof PartnersRoute
   '/sandbox': typeof SandboxRoute
+  '/agents/$slug': typeof AgentsSlugRoute
   '/api/fx-refresh': typeof ApiFxRefreshRoute
+  '/agents/': typeof AgentsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/architecture': typeof ArchitectureRoute
   '/partners': typeof PartnersRoute
   '/sandbox': typeof SandboxRoute
+  '/agents/$slug': typeof AgentsSlugRoute
   '/api/fx-refresh': typeof ApiFxRefreshRoute
+  '/agents': typeof AgentsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -61,21 +77,38 @@ export interface FileRoutesById {
   '/architecture': typeof ArchitectureRoute
   '/partners': typeof PartnersRoute
   '/sandbox': typeof SandboxRoute
+  '/agents/$slug': typeof AgentsSlugRoute
   '/api/fx-refresh': typeof ApiFxRefreshRoute
+  '/agents/': typeof AgentsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/architecture' | '/partners' | '/sandbox' | '/api/fx-refresh'
+    | '/'
+    | '/architecture'
+    | '/partners'
+    | '/sandbox'
+    | '/agents/$slug'
+    | '/api/fx-refresh'
+    | '/agents/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/architecture' | '/partners' | '/sandbox' | '/api/fx-refresh'
+  to:
+    | '/'
+    | '/architecture'
+    | '/partners'
+    | '/sandbox'
+    | '/agents/$slug'
+    | '/api/fx-refresh'
+    | '/agents'
   id:
     | '__root__'
     | '/'
     | '/architecture'
     | '/partners'
     | '/sandbox'
+    | '/agents/$slug'
     | '/api/fx-refresh'
+    | '/agents/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -83,7 +116,9 @@ export interface RootRouteChildren {
   ArchitectureRoute: typeof ArchitectureRoute
   PartnersRoute: typeof PartnersRoute
   SandboxRoute: typeof SandboxRoute
+  AgentsSlugRoute: typeof AgentsSlugRoute
   ApiFxRefreshRoute: typeof ApiFxRefreshRoute
+  AgentsIndexRoute: typeof AgentsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -116,6 +151,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SandboxRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/agents/': {
+      id: '/agents/'
+      path: '/agents'
+      fullPath: '/agents/'
+      preLoaderRoute: typeof AgentsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/agents/$slug': {
+      id: '/agents/$slug'
+      path: '/agents/$slug'
+      fullPath: '/agents/$slug'
+      preLoaderRoute: typeof AgentsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/fx-refresh': {
       id: '/api/fx-refresh'
       path: '/api/fx-refresh'
@@ -131,7 +180,9 @@ const rootRouteChildren: RootRouteChildren = {
   ArchitectureRoute: ArchitectureRoute,
   PartnersRoute: PartnersRoute,
   SandboxRoute: SandboxRoute,
+  AgentsSlugRoute: AgentsSlugRoute,
   ApiFxRefreshRoute: ApiFxRefreshRoute,
+  AgentsIndexRoute: AgentsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -11,7 +11,6 @@ import {
   CommandSeparator,
 } from "@/components/ui/command";
 import { SANDBOX_PRESETS } from "@/lib/presets";
-import { SEGMENTS } from "@/lib/dossier";
 import { useTerminal } from "./terminal-context";
 
 export function CommandPalette() {
@@ -44,7 +43,7 @@ export function CommandPalette() {
             <CommandItem
               key={p.id}
               value={`${p.label} ${p.subtitle}`}
-              onSelect={() => go(() => navigate({ to: "/sandbox", search: { preset: p.id } }))}
+              onSelect={() => go(() => navigate({ to: "/sandbox" }))}
             >
               <Landmark className="text-gold" />
               <span className="flex-1">{p.label}</span>
@@ -56,9 +55,7 @@ export function CommandPalette() {
         <CommandGroup heading="Actions">
           <CommandItem
             value="live system search research"
-            onSelect={() =>
-              go(() => navigate({ to: "/sandbox", search: { preset: SANDBOX_PRESETS[0]!.id } }))
-            }
+            onSelect={() => go(() => navigate({ to: "/sandbox" }))}
           >
             <Search className="text-azure" /> Run Live Evaluation
           </CommandItem>
