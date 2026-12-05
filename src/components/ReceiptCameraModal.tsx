@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Camera, X, Zap, Image as ImageIcon, Crosshair, Contrast } from "lucide-react";
+import { Camera, X, Zap, Image as ImageIcon, Crosshair, Contrast, ScanLine } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   extractReceiptImage,
@@ -137,23 +137,29 @@ export function ReceiptCameraModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-3 backdrop-blur-md sm:p-4"
       role="dialog"
       aria-modal="true"
     >
-      <div className="panel w-full max-w-2xl overflow-hidden p-0">
-        <div className="flex items-center justify-between border-b border-border px-4 py-3">
-          <div className="flex items-center gap-2">
-            <Camera className="size-4 text-emerald" />
-            <div className="text-sm font-semibold">Receipt Capture & Bookkeeping</div>
-            <div className="eyebrow !text-[9px]">Kestrel proprietary engine</div>
+      <div className="glass-strong w-full max-w-3xl overflow-hidden rounded-[28px] p-0">
+        <div className="flex items-center justify-between border-b border-white/8 px-4 py-3.5 sm:px-5">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-mint/10 text-mint ring-1 ring-inset ring-mint/20">
+              <Camera className="size-4" />
+            </span>
+            <div className="min-w-0">
+              <div className="text-sm font-semibold">Capture a receipt</div>
+              <div className="truncate font-mono text-[8px] uppercase tracking-[0.14em] text-muted-foreground">
+                Proprietary visual engine · bbox citations
+              </div>
+            </div>
           </div>
-          <Button variant="ghost" size="sm" onClick={onClose} aria-label="Close">
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close">
             <X className="size-4" />
           </Button>
         </div>
 
-        <div className="relative aspect-video bg-black">
+        <div className="relative aspect-video bg-[radial-gradient(80%_120%_at_50%_0%,oklch(0.3_0.04_270),oklch(0.08_0.01_275))]">
           {stream ? (
             <video
               ref={videoRef}
@@ -166,36 +172,48 @@ export function ReceiptCameraModal({
               muted
             />
           ) : (
-            <div className="flex size-full items-center justify-center text-center text-sm text-muted-foreground">
-              {error ?? "Starting camera…"}
-              <br />
-              Use native capture or Snap Sample Physical Receipt.
+            <div className="flex size-full flex-col items-center justify-center gap-3 p-6 text-center">
+              <div className="grid size-14 place-items-center rounded-3xl border border-white/10 bg-white/[0.04] text-muted-foreground">
+                <Camera className="size-6" />
+              </div>
+              <div className="max-w-sm text-sm text-muted-foreground">
+                {error ?? "Starting camera…"}
+              </div>
+              <div className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground/70">
+                Native capture or sample receipt works offline
+              </div>
             </div>
           )}
-          {/* receipt framing guide */}
-          <div className="pointer-events-none absolute inset-8 rounded-lg border-2 border-emerald/70 shadow-[0_0_24px_oklch(0.7_0.15_163/40%)]">
-            <span className="absolute -left-0.5 -top-0.5 size-6 rounded-tl-lg border-l-4 border-t-4 border-emerald" />
-            <span className="absolute -right-0.5 -top-0.5 size-6 rounded-tr-lg border-r-4 border-t-4 border-emerald" />
-            <span className="absolute -bottom-0.5 -left-0.5 size-6 rounded-bl-lg border-b-4 border-l-4 border-emerald" />
-            <span className="absolute -bottom-0.5 -right-0.5 size-6 rounded-br-lg border-b-4 border-r-4 border-emerald" />
+          <div className="pointer-events-none absolute inset-8 rounded-2xl border border-mint/55 shadow-[0_0_32px_oklch(0.86_0.16_166/25%),inset_0_0_40px_oklch(0.86_0.16_166/8%)]">
+            <span className="absolute -left-px -top-px size-7 rounded-tl-2xl border-l-2 border-t-2 border-mint" />
+            <span className="absolute -right-px -top-px size-7 rounded-tr-2xl border-r-2 border-t-2 border-mint" />
+            <span className="absolute -bottom-px -left-px size-7 rounded-bl-2xl border-b-2 border-l-2 border-mint" />
+            <span className="absolute -bottom-px -right-px size-7 rounded-br-2xl border-b-2 border-r-2 border-mint" />
+            <span className="absolute inset-x-8 top-1/2 h-px animate-pulse bg-gradient-to-r from-transparent via-mint/80 to-transparent shadow-[0_0_14px_oklch(0.86_0.16_166/70%)]" />
+            <span className="absolute left-2 top-2 rounded-full bg-black/45 px-2 py-1 font-mono text-[8px] uppercase tracking-wider text-mint backdrop-blur-md">
+              <ScanLine className="mr-1 inline size-2.5" />
+              Align receipt
+            </span>
           </div>
           <canvas ref={canvasRef} className="hidden" />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-3">
+        <div className="flex flex-wrap items-center gap-2 border-t border-white/8 px-4 py-3 sm:px-5">
           <Button
-            variant={contrast ? "default" : "outline"}
+            variant={contrast ? "outline" : "ghost"}
             size="sm"
             onClick={() => setContrast((v) => !v)}
+            className="gap-1.5"
           >
             <Contrast className="size-3.5" /> Auto-contrast
           </Button>
           <Button
-            variant={deskew ? "default" : "outline"}
+            variant={deskew ? "outline" : "ghost"}
             size="sm"
             onClick={() => setDeskew((v) => !v)}
+            className="gap-1.5"
           >
-            <Crosshair className="size-3.5" /> Deskew preview
+            <Crosshair className="size-3.5" /> Deskew
           </Button>
           <div className="ml-auto flex flex-wrap gap-2">
             <input
@@ -207,7 +225,7 @@ export function ReceiptCameraModal({
               onChange={(e) => void onFile(e.target.files?.[0])}
             />
             <Button variant="outline" size="sm" onClick={() => fileRef.current?.click()}>
-              <ImageIcon className="size-3.5" /> Native camera / photo
+              <ImageIcon className="size-3.5" /> Photo
             </Button>
             <Button
               variant="outline"
@@ -222,10 +240,8 @@ export function ReceiptCameraModal({
               size="sm"
               onClick={() => void snapSample()}
               disabled={processing}
-              className="bg-emerald text-white hover:bg-emerald/90"
             >
-              <Zap className="size-3.5" />{" "}
-              {processing ? "Processing 1.5s…" : "Snap Sample Physical Receipt"}
+              <Zap className="size-3.5" /> {processing ? "Processing 1.5s…" : "Snap sample receipt"}
             </Button>
           </div>
         </div>

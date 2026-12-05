@@ -1,5 +1,7 @@
 export type WhiteLabel = boolean;
 
+export type WorkspaceView = "overview" | "workbook" | "sources";
+
 export type TaxStatus =
   | "Valid Simplified Tax Invoice"
   | "Missing TRN — Input VAT Blocked"

@@ -1,8 +1,17 @@
 import { useMemo, useState, type KeyboardEvent } from "react";
-import type { Cell, Sheet, StatusFilter, WorkspaceTab } from "@/lib/workspace";
+import {
+  AlertTriangle,
+  ArrowDownUp,
+  BookOpenCheck,
+  PieChart,
+  SlidersHorizontal,
+  Table2,
+} from "lucide-react";
+import type { Sheet, StatusFilter, WorkspaceTab } from "@/lib/workspace";
 import { cellDisplay, rawCellDisplay } from "@/lib/formulaEngine";
 import { FormulaInspector } from "@/components/workspace/FormulaInspector";
 import { SummaryFooter } from "@/components/workspace/SummaryFooter";
+import { cn } from "@/lib/utils";
 
 const FILTERS: StatusFilter[] = [
   "All Rows",
@@ -10,16 +19,20 @@ const FILTERS: StatusFilter[] = [
   "Missing TRN / Tax Flag",
   "Unmatched / Discrepancies",
 ];
-const TABS: WorkspaceTab[] = [
-  "Master_Reconciled_Ledger",
-  "Bookkeeping_Journal_Import",
-  "Flagged_Discrepancies",
-  "VAT_&_Category_Summary",
+
+const TABS: Array<{ id: WorkspaceTab; short: string; icon: React.ReactNode }> = [
+  { id: "Master_Reconciled_Ledger", short: "Ledger", icon: <BookOpenCheck className="size-3.5" /> },
+  { id: "Bookkeeping_Journal_Import", short: "Journal", icon: <Table2 className="size-3.5" /> },
+  {
+    id: "Flagged_Discrepancies",
+    short: "Exceptions",
+    icon: <AlertTriangle className="size-3.5" />,
+  },
+  { id: "VAT_&_Category_Summary", short: "VAT summary", icon: <PieChart className="size-3.5" /> },
 ];
 
 export function BookkeepingGrid({
   sheet,
-  sheets,
   activeTab,
   onTab,
   statusFilter,
@@ -48,7 +61,6 @@ export function BookkeepingGrid({
   const rows = useMemo(() => {
     if (!sheet) return [];
     let rs = sheet.rows.map((r, i) => ({ r, i }));
-    // status filter
     if (statusFilter !== "All Rows") {
       const statusIdx = sheet.columns.indexOf("Bookkeeping_&_Tax_Status");
       rs = rs.filter(({ r }) => {
@@ -110,18 +122,36 @@ export function BookkeepingGrid({
   }
 
   return (
-    <section className="flex h-full flex-col" onKeyDown={keyNav} tabIndex={0}>
-      {/* tabs */}
-      <div className="flex items-center gap-1 border-b border-border px-2 py-1">
-        {TABS.map((t) => (
-          <button
-            key={t}
-            onClick={() => onTab(t)}
-            className={`rounded-md px-2 py-1 text-[11px] ${activeTab === t ? "bg-emerald/15 text-emerald" : "text-muted-foreground hover:bg-background"}`}
-          >
-            {t}
-          </button>
-        ))}
+    <section
+      className="flex h-full min-h-0 flex-col overflow-hidden rounded-[26px] border border-white/9 bg-white/[0.03] backdrop-blur-2xl"
+      onKeyDown={keyNav}
+      tabIndex={0}
+    >
+      <div className="flex items-center gap-2 border-b border-white/8 px-2 py-2">
+        <div className="no-scrollbar flex flex-1 items-center gap-1 overflow-x-auto">
+          {TABS.map((tab) => {
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => onTab(tab.id)}
+                className={cn(
+                  "inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-medium transition-all duration-300",
+                  active
+                    ? "bg-white/10 text-foreground shadow-[inset_0_1px_0_0_oklch(1_0_0/10%)]"
+                    : "text-muted-foreground hover:bg-white/[0.04] hover:text-foreground",
+                )}
+              >
+                <span className={active ? "text-mint" : ""}>{tab.icon}</span>
+                {tab.short}
+              </button>
+            );
+          })}
+        </div>
+        <span className="hidden shrink-0 items-center gap-1.5 rounded-full border border-amber/15 bg-amber/[0.06] px-2.5 py-1 text-[10px] text-amber sm:inline-flex">
+          <AlertTriangle className="size-3" />
+          {flaggedCount} flagged
+        </span>
       </div>
 
       <FormulaInspector
@@ -132,11 +162,15 @@ export function BookkeepingGrid({
         cell={selCell}
       />
 
-      <div className="flex flex-wrap items-center gap-2 border-b border-border px-2 py-1.5">
+      <div className="flex flex-wrap items-center gap-2 border-b border-white/8 px-3 py-2">
+        <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+          <SlidersHorizontal className="size-3.5" />
+          Filter
+        </div>
         <select
           value={statusFilter}
           onChange={(e) => onFilter(e.target.value as StatusFilter)}
-          className="rounded-md border border-border bg-background px-2 py-1 text-[11px]"
+          className="rounded-full border border-white/9 bg-black/20 px-2.5 py-1 text-[10px] outline-none transition-colors hover:border-white/18"
         >
           {FILTERS.map((f) => (
             <option key={f} value={f}>
@@ -144,26 +178,42 @@ export function BookkeepingGrid({
             </option>
           ))}
         </select>
-        <span className="text-[10px] text-muted-foreground">{rows.length} rows</span>
-        <span className="ml-auto text-[10px] text-amber">{flaggedCount} flagged</span>
+        <span className="num rounded-full bg-white/[0.04] px-2 py-1 text-[9px] text-muted-foreground">
+          {rows.length} rows
+        </span>
+        {sortCol !== null && (
+          <button
+            onClick={() => setSortCol(null)}
+            className="inline-flex items-center gap-1 rounded-full border border-white/9 px-2 py-1 text-[9px] text-muted-foreground hover:text-foreground"
+          >
+            <ArrowDownUp className="size-3" /> Sorted · clear
+          </button>
+        )}
+        <span className="ml-auto hidden font-mono text-[9px] uppercase tracking-wider text-muted-foreground md:inline">
+          {sheet?.name}
+        </span>
       </div>
 
-      <div className="flex-1 overflow-auto">
-        <table className="num w-full border-collapse text-[11px]">
+      <div className="no-scrollbar flex-1 overflow-auto">
+        <table className="num w-full border-separate border-spacing-0 text-[11px]">
           <thead className="sticky top-0 z-10">
             <tr>
-              <th className="border border-border bg-card px-1 py-1 text-muted-foreground">#</th>
+              <th className="sticky left-0 border-b border-white/10 bg-[oklch(0.18_0.015_275/96%)] px-2 py-2 text-center font-medium text-muted-foreground backdrop-blur-xl">
+                #
+              </th>
               {sheet?.columns.map((c, col) => (
                 <th
                   key={col}
-                  className="cursor-pointer border border-border bg-card px-2 py-1 text-left font-semibold"
+                  className="cursor-pointer whitespace-nowrap border-b border-white/10 bg-[oklch(0.18_0.015_275/96%)] px-2.5 py-2 text-left font-semibold text-muted-foreground backdrop-blur-xl transition-colors hover:text-foreground"
                   onClick={() => {
                     setSortCol(col);
                     setSortDir((d) => (sortCol === col ? (d === 1 ? -1 : 1) : 1));
                   }}
                 >
                   {c}
-                  {sortCol === col ? (sortDir === 1 ? " ▲" : " ▼") : ""}
+                  <span className="ml-1 text-[8px] text-mint">
+                    {sortCol === col ? (sortDir === 1 ? "▲" : "▼") : ""}
+                  </span>
                 </th>
               ))}
             </tr>
@@ -172,9 +222,14 @@ export function BookkeepingGrid({
             {rows.map(({ r, i }) => (
               <tr
                 key={i}
-                className={selected?.row === i ? "bg-emerald/10" : "hover:bg-background/60"}
+                className={cn("group transition-colors", selected?.row === i && "bg-mint/[0.045]")}
               >
-                <td className="border border-border bg-card px-1 text-center text-muted-foreground">
+                <td
+                  className={cn(
+                    "sticky left-0 border-b border-white/5 bg-[oklch(0.18_0.015_275/92%)] px-2 py-1.5 text-center text-[9px] text-muted-foreground backdrop-blur-xl",
+                    selected?.row === i && "text-mint",
+                  )}
+                >
                   {i + 1}
                 </td>
                 {sheet!.columns.map((_, col) => {
@@ -190,7 +245,12 @@ export function BookkeepingGrid({
                       key={col}
                       onClick={() => onSelect(i, col)}
                       onDoubleClick={() => startEdit(i, col)}
-                      className={`cursor-text border border-border px-2 py-1 ${isSel ? "ring-2 ring-emerald ring-inset" : ""} ${isFlag ? "bg-amber/10" : ""} ${cell?.error ? "text-amber" : ""}`}
+                      className={cn(
+                        "cursor-text border-b border-white/5 px-2.5 py-1.5 transition-colors group-hover:bg-white/[0.022]",
+                        isSel && "bg-mint/[0.09] ring-1 ring-inset ring-mint/45",
+                        isFlag && "bg-amber/[0.06]",
+                        cell?.error && "text-amber",
+                      )}
                       title={rawCellDisplay(cell)}
                     >
                       {isEditing ? (
@@ -203,10 +263,12 @@ export function BookkeepingGrid({
                             if (e.key === "Enter") commit();
                             if (e.key === "Escape") setEditing(null);
                           }}
-                          className="w-full bg-background px-1 py-0.5 outline-none"
+                          className="w-full rounded-md border border-mint/35 bg-black/40 px-1.5 py-0.5 outline-none ring-2 ring-mint/10"
                         />
                       ) : (
-                        cellDisplay(cell)
+                        <span className={typeof cell?.value === "number" ? "tabular-nums" : ""}>
+                          {cellDisplay(cell)}
+                        </span>
                       )}
                     </td>
                   );
@@ -217,9 +279,12 @@ export function BookkeepingGrid({
               <tr>
                 <td
                   colSpan={(sheet?.columns.length ?? 1) + 1}
-                  className="px-3 py-6 text-center text-muted-foreground"
+                  className="px-4 py-14 text-center text-muted-foreground"
                 >
-                  No rows.
+                  <div className="mx-auto grid size-12 place-items-center rounded-2xl bg-white/[0.04]">
+                    <Table2 className="size-5" />
+                  </div>
+                  <div className="mt-3 text-xs">No rows in this view.</div>
                 </td>
               </tr>
             )}
