@@ -10,24 +10,24 @@ import {
   CommandList,
   CommandSeparator,
 } from "@/components/ui/command";
-import { PRESET_DOSSIERS } from "@/lib/presets";
+import { SANDBOX_PRESETS } from "@/lib/presets";
 import { SEGMENTS } from "@/lib/dossier";
 import { useTerminal } from "./terminal-context";
 
 export function CommandPalette() {
-  const { paletteOpen, setPaletteOpen, setDeskOpen } = useTerminal();
+  const { paletteOpen, setPaletteOpen } = useTerminal();
   const navigate = useNavigate();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setPaletteOpen(!paletteOpen);
+        setPaletteOpen(false);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [paletteOpen, setPaletteOpen]);
+  }, [setPaletteOpen]);
 
   const go = (fn: () => void) => {
     setPaletteOpen(false);
@@ -36,21 +36,19 @@ export function CommandPalette() {
 
   return (
     <CommandDialog open={paletteOpen} onOpenChange={setPaletteOpen}>
-      <CommandInput placeholder="Search audit dossiers, views, actions…" />
+      <CommandInput placeholder="Search UAE telemetry presets, views, actions…" />
       <CommandList>
         <CommandEmpty>No match.</CommandEmpty>
-        <CommandGroup heading="UAE IS audit dossiers">
-          {PRESET_DOSSIERS.map((d) => (
+        <CommandGroup heading="Sandbox Presets">
+          {SANDBOX_PRESETS.map((p) => (
             <CommandItem
-              key={d.slug}
-              value={`${d.entityName} ${d.sector}`}
-              onSelect={() => go(() => navigate({ to: "/sandbox", search: { entity: d.slug } }))}
+              key={p.id}
+              value={`${p.label} ${p.subtitle}`}
+              onSelect={() => go(() => navigate({ to: "/sandbox", search: { preset: p.id } }))}
             >
               <Landmark className="text-gold" />
-              <span className="flex-1">{d.entityName}</span>
-              <span className="num text-[10px] text-muted-foreground">
-                {SEGMENTS.find((s) => s.id === d.segment)?.short}
-              </span>
+              <span className="flex-1">{p.label}</span>
+              <span className="num text-[10px] text-muted-foreground">{p.subtitle}</span>
             </CommandItem>
           ))}
         </CommandGroup>
@@ -58,30 +56,29 @@ export function CommandPalette() {
         <CommandGroup heading="Actions">
           <CommandItem
             value="live system search research"
-            onSelect={() => go(() => navigate({ to: "/sandbox", search: { focus: "search" } }))}
+            onSelect={() =>
+              go(() => navigate({ to: "/sandbox", search: { preset: SANDBOX_PRESETS[0]!.id } }))
+            }
           >
-            <Search className="text-azure" /> Live system search
-          </CommandItem>
-          <CommandItem value="voice copilot auditdesk" onSelect={() => go(() => setDeskOpen(true))}>
-            <Mic className="text-azure" /> Toggle AuditDesk voice copilot
-          </CommandItem>
-          <CommandItem
-            value="is audit capacity risk simulator"
-            onSelect={() => go(() => navigate({ to: "/roi-model" }))}
-          >
-            <Calculator className="text-emerald" /> Open IS Audit Capacity Simulator
+            <Search className="text-azure" /> Run Live Evaluation
           </CommandItem>
         </CommandGroup>
         <CommandSeparator />
         <CommandGroup heading="Views">
-          <CommandItem value="command center home" onSelect={() => go(() => navigate({ to: "/" }))}>
-            <LayoutDashboard /> Command Center
+          <CommandItem value="overview home" onSelect={() => go(() => navigate({ to: "/" }))}>
+            <LayoutDashboard /> Overview
           </CommandItem>
           <CommandItem
-            value="architecture sovereign governance"
+            value="architecture bridge"
             onSelect={() => go(() => navigate({ to: "/architecture" }))}
           >
-            <Network /> Sovereign audit architecture
+            <Network /> Architecture Bridge
+          </CommandItem>
+          <CommandItem
+            value="engineering partners"
+            onSelect={() => go(() => navigate({ to: "/partners" }))}
+          >
+            <Calculator className="text-emerald" /> For Engineering Partners
           </CommandItem>
         </CommandGroup>
       </CommandList>

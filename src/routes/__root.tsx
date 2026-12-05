@@ -86,11 +86,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Kestrel Terminal — IS Audit, IT Governance & Cyber Risk Intelligence" },
+      { title: "Kestrel Terminal — UAE Regulatory & Open Finance Telemetry Engine" },
       {
         name: "description",
         content:
-          "IS audit, IT governance and cyber risk intelligence terminal for UAE IAA members: cited system dossiers, Lead Auditor briefs and control-gap modelling.",
+          "Plug-and-play UAE Financial Services Integration, Open Finance & AI Governance Platform for fintech engineering teams entering the UAE market.",
       },
       { name: "author", content: "Kestrel Terminal" },
       {
@@ -157,10 +157,7 @@ function RootComponent() {
             </main>
             <footer className="border-t border-white/[0.06] no-print">
               <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 py-4 text-[11px] text-muted-foreground lg:px-6">
-                <span>
-                  Kestrel Terminal · IS Audit, IT Governance & Cyber Risk Intelligence prototype
-                </span>
-                <span className="num">{EISAA_COPY.footerFigures}</span>
+                <span>Kestrel Terminal · UAE Regulatory & Open Finance Telemetry Engine</span>
               </div>
             </footer>
           </div>

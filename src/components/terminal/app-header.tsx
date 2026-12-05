@@ -1,16 +1,15 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { Command, Mic } from "lucide-react";
-import { EISAA_COPY } from "@/lib/eisaa-references";
 import { KestrelMark } from "./kestrel-mark";
 import { MacroTicker } from "./macro-ticker";
 import { useTerminal } from "./terminal-context";
 
 const NAV = [
-  { to: "/", label: "Command Center", pillar: "P1" },
-  { to: "/sandbox", label: "Audit Sandbox", pillar: "P2" },
-  { to: "/roi-model", label: "Impact Model", pillar: "P5" },
-  { to: "/architecture", label: "Architecture", pillar: "P3·4" },
+  { to: "/", label: "Overview", pillar: "P1" },
+  { to: "/sandbox", label: "UAE Sandbox", pillar: "P2" },
+  { to: "/architecture", label: "Architecture Bridge", pillar: "P3" },
+  { to: "/partners", label: "For Engineering Partners", pillar: "P4" },
 ] as const;
 
 export function AppHeader() {
@@ -26,7 +25,9 @@ export function AppHeader() {
           </span>
           <div className="leading-none">
             <div className="text-[15px] font-semibold tracking-tight">Kestrel Terminal</div>
-            <div className="eyebrow !text-[9px] mt-1">{EISAA_COPY.headerSubtitle}</div>
+            <div className="eyebrow !text-[9px] mt-1">
+              UAE Regulatory & Open Finance Telemetry Engine
+            </div>
           </div>
         </Link>
         <nav className="hidden flex-1 items-center gap-1 md:flex">
@@ -56,12 +57,6 @@ export function AppHeader() {
           })}
         </nav>
         <div className="ml-auto flex items-center gap-2">
-          <button
-            onClick={() => setDeskOpen(true)}
-            className="hidden items-center gap-2 rounded-full border border-azure/25 bg-azure/[0.07] px-3 py-1.5 text-xs text-azure/90 transition-all duration-300 hover:border-azure/60 hover:bg-azure/[0.14] hover:shadow-[0_0_26px_-8px_oklch(0.75_0.14_233/70%)] sm:flex"
-          >
-            <Mic className="size-3.5" /> AuditDesk
-          </button>
           <button
             onClick={() => setPaletteOpen(true)}
             className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] px-3 py-1.5 text-xs text-muted-foreground transition-all duration-300 hover:border-gold/45 hover:bg-white/[0.09] hover:text-foreground hover:shadow-[0_0_26px_-8px_oklch(0.8_0.13_90/60%)]"
