@@ -1,20 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import {
-  ChevronLeft,
-  ChevronRight,
-  FileSpreadsheet,
-  FileSearch,
-  FileText,
-  Image as ImageIcon,
-  Maximize2,
-  Minus,
-  Plus,
-  ScanLine,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, Maximize2, Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { BoundingBox, Cell, SourceSheet, Workspace } from "@/lib/workspace";
+import type { Cell, Sheet, SourceSheet, Workspace } from "@/lib/workspace";
 import { renderPdfPages, type RenderedPage } from "@/lib/pdfRenderer";
-import { cn } from "@/lib/utils";
 
 export function SourceViewer({ workspace }: { workspace: Workspace }) {
   const [zoom, setZoom] = useState(100);
@@ -37,10 +25,7 @@ export function SourceViewer({ workspace }: { workspace: Workspace }) {
     );
   }, [lineage, workspace.sources]);
 
-  useEffect(() => {
-    if (lineage?.kind === "pdf" && lineage.page) setPage(lineage.page);
-  }, [lineage?.kind, lineage?.page]);
-
+  // PDF rendering
   useEffect(() => {
     let cancelled = false;
     async function render() {
@@ -68,61 +53,36 @@ export function SourceViewer({ workspace }: { workspace: Workspace }) {
     source?.kind === "csv" ||
     lineage?.kind === "excel" ||
     lineage?.kind === "csv";
-  const sourceIcon = isReceipt ? (
-    <ImageIcon className="size-3.5" />
-  ) : isPdf ? (
-    <FileText className="size-3.5" />
-  ) : (
-    <FileSpreadsheet className="size-3.5" />
-  );
 
   return (
-    <section className="flex h-full min-h-0 flex-col overflow-hidden rounded-[26px] border border-white/9 bg-white/[0.03] backdrop-blur-2xl">
-      <div className="flex items-center justify-between gap-2 border-b border-white/8 px-3 py-2.5">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-azure/10 text-azure ring-1 ring-inset ring-azure/20">
-            {sourceIcon}
-          </span>
-          <div className="min-w-0">
-            <div className="truncate text-[11px] font-semibold">Source proof</div>
-            <div className="truncate font-mono text-[8px] uppercase tracking-wider text-muted-foreground">
-              {lineage ? "linked to selected cell" : "latest document"}
-            </div>
-          </div>
-        </div>
-        <div className="flex shrink-0 items-center gap-0.5 rounded-full border border-white/8 bg-black/15 p-0.5">
+    <section className="flex h-full flex-col border-r border-border bg-background/40">
+      <div className="flex items-center justify-between border-b border-border px-3 py-2">
+        <div className="text-xs font-medium">Source Document Viewer</div>
+        <div className="flex items-center gap-1">
           <Button
             variant="ghost"
-            size="icon"
-            className="size-7"
+            size="sm"
             onClick={() => setZoom((z) => Math.max(25, z - 25))}
             aria-label="Zoom out"
           >
-            <Minus className="size-3" />
+            <Minus className="size-3.5" />
           </Button>
-          <span className="num w-9 text-center text-[9px] text-muted-foreground">{zoom}%</span>
+          <span className="num w-12 text-center text-[11px]">{zoom}%</span>
           <Button
             variant="ghost"
-            size="icon"
-            className="size-7"
+            size="sm"
             onClick={() => setZoom((z) => Math.min(400, z + 25))}
             aria-label="Zoom in"
           >
-            <Plus className="size-3" />
+            <Plus className="size-3.5" />
           </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-7"
-            onClick={() => setZoom(100)}
-            aria-label="Fit"
-          >
-            <Maximize2 className="size-3" />
+          <Button variant="ghost" size="sm" onClick={() => setZoom(100)} aria-label="Fit">
+            <Maximize2 className="size-3.5" />
           </Button>
         </div>
       </div>
 
-      <div className="no-scrollbar flex-1 overflow-auto p-3">
+      <div className="flex-1 overflow-auto p-3">
         {isReceipt && (
           <ReceiptView
             imageUrl={source?.imageUrl}
@@ -148,30 +108,23 @@ export function SourceViewer({ workspace }: { workspace: Workspace }) {
           />
         )}
         {!isReceipt && !isPdf && !isExcel && (
-          <div className="flex h-full min-h-[260px] items-center justify-center p-6 text-center">
+          <div className="flex h-full items-center justify-center text-center text-sm text-muted-foreground">
             <div>
-              <div className="mx-auto grid size-14 place-items-center rounded-3xl border border-white/9 bg-white/[0.04] text-muted-foreground">
-                <ScanLine className="size-6" />
-              </div>
-              <div className="mt-4 text-sm font-medium">Visual citations appear here</div>
-              <p className="mx-auto mt-1.5 max-w-[28ch] text-[11px] leading-5 text-muted-foreground">
-                Select any ledger cell to reveal its receipt bounding box, PDF page or source sheet.
-              </p>
+              No source selected.
+              <br />
+              Click a cell in the grid to reveal visual citations.
             </div>
           </div>
         )}
       </div>
 
-      <div className="flex items-center gap-2 border-t border-white/8 px-3 py-2 font-mono text-[9px] text-muted-foreground">
-        <FileSearch className="size-3.5 shrink-0 text-mint" />
-        <span className="min-w-0 flex-1 truncate">
-          {lineage
-            ? `${lineage.sourceName}${lineage.sheet ? ` · ${lineage.sheet}` : ""}${lineage.cellRef ? ` · ${lineage.cellRef}` : ""}${lineage.page ? ` · p.${lineage.page}` : ""}`
-            : "No lineage linked"}
-        </span>
+      <div className="border-t border-border px-3 py-2 text-[10px] text-muted-foreground num">
+        {lineage
+          ? `${lineage.sourceName}${lineage.sheet ? ` · ${lineage.sheet}` : ""}${lineage.cellRef ? ` · ${lineage.cellRef}` : ""}${lineage.page ? ` · p.${lineage.page}` : ""}`
+          : "No lineage"}
         {lineage?.confidence !== undefined && (
-          <span className="shrink-0 rounded-full border border-mint/20 bg-mint/[0.06] px-1.5 py-0.5 text-mint">
-            {Math.round((lineage.confidence ?? 0) * 100)}%
+          <span className="ml-2 text-emerald">
+            conf {Math.round((lineage.confidence ?? 0) * 100)}%
           </span>
         )}
       </div>
@@ -192,18 +145,19 @@ function ReceiptView({
 }) {
   return (
     <div className="mx-auto" style={{ width: `${zoom}%` }}>
-      <div className="relative overflow-hidden rounded-2xl border border-white/12 bg-white shadow-[0_24px_60px_-30px_oklch(0_0_0/90%)]">
+      <div className="relative overflow-hidden rounded-lg border border-border bg-white">
         {imageUrl ? (
           <img src={imageUrl} alt={label ?? "receipt"} className="w-full" />
         ) : (
-          <div className="flex aspect-[3/5] items-center justify-center bg-white/95 text-sm text-neutral-500">
+          <div className="flex aspect-[3/5] items-center justify-center text-sm text-muted-foreground">
             Receipt image
           </div>
         )}
+        {/* glowing emerald bounding boxes */}
         {bboxes.map((b, i) => (
           <div
             key={i}
-            className="pointer-events-none absolute rounded border-2 border-mint shadow-[0_0_18px_oklch(0.86_0.16_166/80%)]"
+            className="pointer-events-none absolute rounded border-2 border-emerald shadow-[0_0_16px_oklch(0.7_0.15_163/70%)]"
             style={{
               left: `${b.x}%`,
               top: `${b.y}%`,
@@ -212,22 +166,20 @@ function ReceiptView({
             }}
             title={b.label}
           >
-            <span className="absolute -top-4 left-0 rounded bg-mint px-1 py-0.5 text-[8px] font-semibold text-primary-foreground">
+            <span className="absolute -top-4 left-0 rounded bg-emerald px-1 text-[8px] text-white">
               {b.label}
             </span>
           </div>
         ))}
+        {/* default merchant/trn/date/total boxes for receipts */}
         {bboxes.length === 0 && imageUrl && (
           <>
-            <span className="pointer-events-none absolute left-[8%] top-[7%] h-[4%] w-[55%] rounded border-2 border-mint shadow-[0_0_12px_oklch(0.86_0.16_166/60%)]" />
-            <span className="pointer-events-none absolute left-[8%] top-[41%] h-[4%] w-[55%] rounded border-2 border-mint shadow-[0_0_12px_oklch(0.86_0.16_166/60%)]" />
+            <span className="pointer-events-none absolute left-[8%] top-[7%] h-[4%] w-[55%] rounded border-2 border-emerald shadow-[0_0_12px_oklch(0.7_0.15_163/60%)]" />
+            <span className="pointer-events-none absolute left-[8%] top-[41%] h-[4%] w-[55%] rounded border-2 border-emerald shadow-[0_0_12px_oklch(0.7_0.15_163/60%)]" />
           </>
         )}
       </div>
-      <div className="mt-2 flex items-center gap-1.5 text-[9px] text-muted-foreground">
-        <ScanLine className="size-3 text-mint" />
-        <span className="truncate">{label}</span>
-      </div>
+      <div className="mt-2 text-[10px] text-muted-foreground num">{label}</div>
     </div>
   );
 }
@@ -245,64 +197,46 @@ function PdfView({
   setPage: (n: number) => void;
   zoom: number;
   fallbackUrl?: string;
-  lineage?: { page?: number; bbox?: BoundingBox };
+  lineage?: { page?: number };
 }) {
   const cur = pages[page - 1];
   const total = pages.length || 1;
   return (
     <div className="space-y-2">
-      <div className="flex items-center gap-2 rounded-full border border-white/8 bg-black/15 px-2 py-1">
+      <div className="flex items-center gap-2">
         <Button
-          variant="ghost"
-          size="icon"
-          className="size-7"
+          variant="outline"
+          size="sm"
           onClick={() => setPage(Math.max(1, page - 1))}
           disabled={page <= 1}
         >
           <ChevronLeft className="size-3.5" />
         </Button>
-        <span className="num text-[9px] text-muted-foreground">
+        <span className="num text-[11px]">
           Page {page} / {total}
         </span>
         <Button
-          variant="ghost"
-          size="icon"
-          className="size-7"
+          variant="outline"
+          size="sm"
           onClick={() => setPage(Math.min(total, page + 1))}
           disabled={page >= total}
         >
           <ChevronRight className="size-3.5" />
         </Button>
-        {lineage?.page && (
-          <span className="ml-auto rounded-full bg-mint/10 px-2 py-0.5 text-[8px] text-mint">
-            cited p.{lineage.page}
-          </span>
-        )}
+        {lineage?.page && <span className="text-[10px] text-emerald">cited p.{lineage.page}</span>}
       </div>
       <div
-        className="relative mx-auto overflow-hidden rounded-2xl border border-white/12 bg-white shadow-[0_24px_60px_-30px_oklch(0_0_0/90%)]"
+        className="mx-auto overflow-hidden rounded-lg border border-border bg-white"
         style={{ width: `${zoom}%` }}
       >
         {cur ? (
           <img src={cur.dataUrl} alt={`page ${page}`} className="w-full" />
         ) : fallbackUrl ? (
-          <iframe src={fallbackUrl} title="pdf" className="h-[520px] w-full" />
+          <iframe src={fallbackUrl} title="pdf" className="h-[600px] w-full" />
         ) : (
-          <div className="flex aspect-[3/4] items-center justify-center bg-white/95 text-sm text-neutral-500">
+          <div className="flex aspect-[3/4] items-center justify-center text-sm text-muted-foreground">
             PDF page rendering…
           </div>
-        )}
-        {lineage?.page === page && lineage.bbox && (
-          <div
-            className="pointer-events-none absolute rounded border-2 border-mint bg-mint/10 shadow-[0_0_18px_oklch(0.86_0.16_166/80%)]"
-            style={{
-              left: `${lineage.bbox.x}%`,
-              top: `${lineage.bbox.y}%`,
-              width: `${lineage.bbox.width}%`,
-              height: `${lineage.bbox.height}%`,
-            }}
-            title={lineage.bbox.label}
-          />
         )}
       </div>
     </div>
@@ -325,28 +259,17 @@ function findRawSheet(
 
 function RawSourceSheet({ sheet, highlightCell }: { sheet?: SourceSheet; highlightCell?: string }) {
   if (!sheet)
-    return (
-      <div className="rounded-2xl border border-dashed border-white/10 p-6 text-center text-xs text-muted-foreground">
-        Raw source sheet inspector
-      </div>
-    );
+    return <div className="text-sm text-muted-foreground">Raw Source Sheet Inspector</div>;
   return (
-    <div className="overflow-auto rounded-2xl border border-white/8 bg-black/10">
-      <div className="flex items-center justify-between gap-2 border-b border-white/8 px-2.5 py-2">
-        <span className="font-mono text-[8px] uppercase tracking-wider text-muted-foreground">
-          {sheet.role}
-        </span>
-        <span className="font-mono text-[8px] text-muted-foreground">
-          header row {sheet.headerRow + 1}
-        </span>
+    <div className="overflow-auto rounded-lg border border-border">
+      <div className="eyebrow border-b border-border px-2 py-1">
+        Raw Source Sheet · header row {sheet.headerRow + 1} · {sheet.role}
       </div>
-      <table className="w-full border-separate border-spacing-0 text-[10px] leading-4 tabular-nums">
+      <table className="num w-full border-collapse text-[10px]">
         <tbody>
           {sheet.rawGrid.map((row, r) => (
             <tr key={r}>
-              <td className="sticky left-0 border-b border-white/5 bg-[oklch(0.18_0.015_275/92%)] px-1.5 py-1 text-center text-muted-foreground">
-                {r + 1}
-              </td>
+              <td className="border border-border bg-card px-1 text-muted-foreground">{r + 1}</td>
               {row.map((c, col) => {
                 const addr = `${colLetter(col)}${r + 1}`;
                 const isMerged = sheet.mergedRanges.some((m) => inRange(addr, m));
@@ -356,12 +279,7 @@ function RawSourceSheet({ sheet, highlightCell }: { sheet?: SourceSheet; highlig
                 return (
                   <td
                     key={col}
-                    className={cn(
-                      "border-b border-white/5 px-1.5 py-1",
-                      isHeader && "bg-mint/[0.08] font-semibold text-foreground",
-                      isMerged && "bg-amber/[0.05]",
-                      isHighlight && "bg-mint/[0.16] ring-1 ring-inset ring-mint/50",
-                    )}
+                    className={`border border-border px-1 ${isHeader ? "bg-emerald/20 font-semibold" : ""} ${isMerged ? "bg-amber/10" : ""} ${isHighlight ? "ring-2 ring-emerald bg-emerald/20" : ""}`}
                     title={sheet.rawFormulas[addr] ?? undefined}
                   >
                     {sheet.rawFormulas[addr] ?? (c === null ? "" : String(c))}
@@ -386,7 +304,6 @@ function colLetter(index: number): string {
   }
   return s;
 }
-
 function inRange(addr: string, range: string): boolean {
-  return range.toUpperCase().includes(addr.toUpperCase());
+  /* simple membership */ return range.toUpperCase().includes(addr.toUpperCase());
 }

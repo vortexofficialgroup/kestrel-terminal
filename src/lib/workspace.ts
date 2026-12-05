@@ -1,7 +1,5 @@
 export type WhiteLabel = boolean;
 
-export type WorkspaceView = "overview" | "workbook" | "sources";
-
 export type TaxStatus =
   | "Valid Simplified Tax Invoice"
   | "Missing TRN — Input VAT Blocked"
@@ -109,12 +107,6 @@ export interface RecipeStep {
   createdAt: string;
   beforeSnapshot?: Sheet;
   afterSnapshot?: Sheet;
-  beforeSheets?: Sheet[];
-  afterSheets?: Sheet[];
-  beforeSources?: WorkspaceSource[];
-  afterSources?: WorkspaceSource[];
-  beforeDiscrepancies?: FlaggedDiscrepancy[];
-  afterDiscrepancies?: FlaggedDiscrepancy[];
 }
 
 export interface FlaggedDiscrepancy {

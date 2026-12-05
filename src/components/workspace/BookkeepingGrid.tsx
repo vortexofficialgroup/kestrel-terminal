@@ -1,17 +1,8 @@
-import { useMemo, useRef, useState, type KeyboardEvent } from "react";
-import {
-  AlertTriangle,
-  ArrowDownUp,
-  BookOpenCheck,
-  PieChart,
-  SlidersHorizontal,
-  Table2,
-} from "lucide-react";
-import type { Sheet, StatusFilter, WorkspaceTab } from "@/lib/workspace";
+import { useMemo, useState, type KeyboardEvent } from "react";
+import type { Cell, Sheet, StatusFilter, WorkspaceTab } from "@/lib/workspace";
 import { cellDisplay, rawCellDisplay } from "@/lib/formulaEngine";
 import { FormulaInspector } from "@/components/workspace/FormulaInspector";
 import { SummaryFooter } from "@/components/workspace/SummaryFooter";
-import { cn } from "@/lib/utils";
 
 const FILTERS: StatusFilter[] = [
   "All Rows",
@@ -19,20 +10,16 @@ const FILTERS: StatusFilter[] = [
   "Missing TRN / Tax Flag",
   "Unmatched / Discrepancies",
 ];
-
-const TABS: Array<{ id: WorkspaceTab; short: string; icon: React.ReactNode }> = [
-  { id: "Master_Reconciled_Ledger", short: "Ledger", icon: <BookOpenCheck className="size-3.5" /> },
-  { id: "Bookkeeping_Journal_Import", short: "Journal", icon: <Table2 className="size-3.5" /> },
-  {
-    id: "Flagged_Discrepancies",
-    short: "Exceptions",
-    icon: <AlertTriangle className="size-3.5" />,
-  },
-  { id: "VAT_&_Category_Summary", short: "VAT summary", icon: <PieChart className="size-3.5" /> },
+const TABS: WorkspaceTab[] = [
+  "Master_Reconciled_Ledger",
+  "Bookkeeping_Journal_Import",
+  "Flagged_Discrepancies",
+  "VAT_&_Category_Summary",
 ];
 
 export function BookkeepingGrid({
   sheet,
+  sheets,
   activeTab,
   onTab,
   statusFilter,
@@ -57,11 +44,11 @@ export function BookkeepingGrid({
   const [sortDir, setSortDir] = useState<1 | -1>(1);
   const [editing, setEditing] = useState<{ row: number; col: number } | null>(null);
   const [draft, setDraft] = useState("");
-  const sectionRef = useRef<HTMLElement>(null);
 
   const rows = useMemo(() => {
     if (!sheet) return [];
     let rs = sheet.rows.map((r, i) => ({ r, i }));
+    // status filter
     if (statusFilter !== "All Rows") {
       const statusIdx = sheet.columns.indexOf("Bookkeeping_&_Tax_Status");
       rs = rs.filter(({ r }) => {
@@ -95,38 +82,21 @@ export function BookkeepingGrid({
   const selCell = selected && sheet ? sheet.rows[selected.row]?.[selected.col] : undefined;
 
   function keyNav(e: KeyboardEvent) {
-    if (!selected || !sheet || editing) return;
-    const current = rows.findIndex(({ i }) => i === selected.row);
-    let visibleIndex = current >= 0 ? current : 0;
-    let col = selected.col;
-
-    if (e.key === "ArrowDown") visibleIndex++;
-    else if (e.key === "ArrowUp") visibleIndex--;
-    else if (e.key === "PageDown") visibleIndex += 10;
-    else if (e.key === "PageUp") visibleIndex -= 10;
-    else if (e.key === "ArrowRight" || e.key === "Tab") col++;
+    if (!selected || !sheet) return;
+    let { row, col } = selected;
+    if (e.key === "ArrowDown") row++;
+    else if (e.key === "ArrowUp") row--;
+    else if (e.key === "ArrowRight") col++;
     else if (e.key === "ArrowLeft") col--;
-    else if (e.key === "Home") col = 0;
-    else if (e.key === "End") col = sheet.columns.length - 1;
     else if (e.key === "Enter") {
       startEdit(selected.row, selected.col);
       e.preventDefault();
       return;
-    } else if (e.key === "Escape") {
-      setEditing(null);
-      return;
-    } else if (e.key === "Delete" || e.key === "Backspace") {
-      onEdit(selected.row, selected.col, "");
-      e.preventDefault();
-      return;
     } else return;
-
     e.preventDefault();
-    visibleIndex = Math.max(0, Math.min(Math.max(0, rows.length - 1), visibleIndex));
+    row = Math.max(0, row);
     col = Math.max(0, Math.min(sheet.columns.length - 1, col));
-    const target = rows[visibleIndex];
-    if (target) onSelect(target.i, col);
-    sectionRef.current?.focus();
+    onSelect(row, col);
   }
 
   function startEdit(row: number, col: number) {
@@ -140,38 +110,18 @@ export function BookkeepingGrid({
   }
 
   return (
-    <section
-      ref={sectionRef}
-      className="flex h-full min-h-0 flex-col overflow-hidden rounded-[26px] border border-white/9 bg-white/[0.03] backdrop-blur-2xl"
-      onKeyDown={keyNav}
-      tabIndex={0}
-      aria-label="Bookkeeping grid"
-    >
-      <div className="flex items-center gap-2 border-b border-white/8 px-2 py-2">
-        <div className="no-scrollbar flex flex-1 items-center gap-1 overflow-x-auto">
-          {TABS.map((tab) => {
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => onTab(tab.id)}
-                className={cn(
-                  "inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-medium transition-all duration-300",
-                  active
-                    ? "bg-white/10 text-foreground shadow-[inset_0_1px_0_0_oklch(1_0_0/10%)]"
-                    : "text-muted-foreground hover:bg-white/[0.04] hover:text-foreground",
-                )}
-              >
-                <span className={active ? "text-mint" : ""}>{tab.icon}</span>
-                {tab.short}
-              </button>
-            );
-          })}
-        </div>
-        <span className="hidden shrink-0 items-center gap-1.5 rounded-full border border-amber/15 bg-amber/[0.06] px-2.5 py-1 text-[10px] text-amber sm:inline-flex">
-          <AlertTriangle className="size-3" />
-          {flaggedCount} flagged
-        </span>
+    <section className="flex h-full flex-col" onKeyDown={keyNav} tabIndex={0}>
+      {/* tabs */}
+      <div className="flex items-center gap-1 border-b border-border px-2 py-1">
+        {TABS.map((t) => (
+          <button
+            key={t}
+            onClick={() => onTab(t)}
+            className={`rounded-md px-2 py-1 text-[11px] ${activeTab === t ? "bg-emerald/15 text-emerald" : "text-muted-foreground hover:bg-background"}`}
+          >
+            {t}
+          </button>
+        ))}
       </div>
 
       <FormulaInspector
@@ -182,15 +132,11 @@ export function BookkeepingGrid({
         cell={selCell}
       />
 
-      <div className="flex flex-wrap items-center gap-2 border-b border-white/8 px-3 py-2">
-        <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-          <SlidersHorizontal className="size-3.5" />
-          Filter
-        </div>
+      <div className="flex flex-wrap items-center gap-2 border-b border-border px-2 py-1.5">
         <select
           value={statusFilter}
           onChange={(e) => onFilter(e.target.value as StatusFilter)}
-          className="rounded-full border border-white/9 bg-black/20 px-2.5 py-1 text-[10px] outline-none transition-colors hover:border-white/18"
+          className="rounded-md border border-border bg-background px-2 py-1 text-[11px]"
         >
           {FILTERS.map((f) => (
             <option key={f} value={f}>
@@ -198,42 +144,26 @@ export function BookkeepingGrid({
             </option>
           ))}
         </select>
-        <span className="num rounded-full bg-white/[0.04] px-2 py-1 text-[9px] text-muted-foreground">
-          {rows.length} rows
-        </span>
-        {sortCol !== null && (
-          <button
-            onClick={() => setSortCol(null)}
-            className="inline-flex items-center gap-1 rounded-full border border-white/9 px-2 py-1 text-[9px] text-muted-foreground hover:text-foreground"
-          >
-            <ArrowDownUp className="size-3" /> Sorted · clear
-          </button>
-        )}
-        <span className="ml-auto hidden font-mono text-[9px] uppercase tracking-wider text-muted-foreground md:inline">
-          {sheet?.name}
-        </span>
+        <span className="text-[10px] text-muted-foreground">{rows.length} rows</span>
+        <span className="ml-auto text-[10px] text-amber">{flaggedCount} flagged</span>
       </div>
 
-      <div className="no-scrollbar flex-1 overflow-auto">
-        <table className="w-full border-separate border-spacing-0 text-[12px] leading-5 tabular-nums">
+      <div className="flex-1 overflow-auto">
+        <table className="num w-full border-collapse text-[11px]">
           <thead className="sticky top-0 z-10">
             <tr>
-              <th className="sticky left-0 border-b border-white/10 bg-[oklch(0.18_0.015_275/96%)] px-2 py-2 text-center font-medium text-muted-foreground backdrop-blur-xl">
-                #
-              </th>
+              <th className="border border-border bg-card px-1 py-1 text-muted-foreground">#</th>
               {sheet?.columns.map((c, col) => (
                 <th
                   key={col}
-                  className="cursor-pointer whitespace-nowrap border-b border-white/10 bg-[oklch(0.18_0.015_275/96%)] px-2.5 py-2 text-left font-semibold text-muted-foreground backdrop-blur-xl transition-colors hover:text-foreground"
+                  className="cursor-pointer border border-border bg-card px-2 py-1 text-left font-semibold"
                   onClick={() => {
                     setSortCol(col);
                     setSortDir((d) => (sortCol === col ? (d === 1 ? -1 : 1) : 1));
                   }}
                 >
                   {c}
-                  <span className="ml-1 text-[8px] text-mint">
-                    {sortCol === col ? (sortDir === 1 ? "▲" : "▼") : ""}
-                  </span>
+                  {sortCol === col ? (sortDir === 1 ? " ▲" : " ▼") : ""}
                 </th>
               ))}
             </tr>
@@ -242,14 +172,9 @@ export function BookkeepingGrid({
             {rows.map(({ r, i }) => (
               <tr
                 key={i}
-                className={cn("group transition-colors", selected?.row === i && "bg-mint/[0.045]")}
+                className={selected?.row === i ? "bg-emerald/10" : "hover:bg-background/60"}
               >
-                <td
-                  className={cn(
-                    "sticky left-0 border-b border-white/5 bg-[oklch(0.18_0.015_275/92%)] px-2 py-1.5 text-center text-[9px] text-muted-foreground backdrop-blur-xl",
-                    selected?.row === i && "text-mint",
-                  )}
-                >
+                <td className="border border-border bg-card px-1 text-center text-muted-foreground">
                   {i + 1}
                 </td>
                 {sheet!.columns.map((_, col) => {
@@ -260,31 +185,13 @@ export function BookkeepingGrid({
                     cell?.error ||
                     (cell?.taxStatus?.startsWith("Missing") ?? false) ||
                     (cell?.taxStatus?.startsWith("Full") ?? false);
-                  const lowConfidence =
-                    !isFlag &&
-                    typeof cell?.confidence === "number" &&
-                    cell.confidence < 0.75 &&
-                    cell.value !== null;
                   return (
                     <td
                       key={col}
-                      onClick={() => {
-                        onSelect(i, col);
-                        sectionRef.current?.focus();
-                      }}
+                      onClick={() => onSelect(i, col)}
                       onDoubleClick={() => startEdit(i, col)}
-                      className={cn(
-                        "cursor-text border-b border-white/5 px-2.5 py-1.5 transition-colors group-hover:bg-white/[0.022]",
-                        isSel && "bg-mint/[0.09] ring-1 ring-inset ring-mint/45",
-                        isFlag && "bg-amber/[0.06]",
-                        lowConfidence && "bg-amber/[0.045] ring-1 ring-inset ring-amber/20",
-                        cell?.error && "text-amber",
-                      )}
-                      title={`${rawCellDisplay(cell)}${
-                        typeof cell?.confidence === "number"
-                          ? ` · ${Math.round(cell.confidence * 100)}% confidence`
-                          : ""
-                      }`}
+                      className={`cursor-text border border-border px-2 py-1 ${isSel ? "ring-2 ring-emerald ring-inset" : ""} ${isFlag ? "bg-amber/10" : ""} ${cell?.error ? "text-amber" : ""}`}
+                      title={rawCellDisplay(cell)}
                     >
                       {isEditing ? (
                         <input
@@ -296,12 +203,10 @@ export function BookkeepingGrid({
                             if (e.key === "Enter") commit();
                             if (e.key === "Escape") setEditing(null);
                           }}
-                          className="w-full rounded-md border border-mint/35 bg-black/40 px-1.5 py-0.5 outline-none ring-2 ring-mint/10"
+                          className="w-full bg-background px-1 py-0.5 outline-none"
                         />
                       ) : (
-                        <span className={typeof cell?.value === "number" ? "tabular-nums" : ""}>
-                          {cellDisplay(cell)}
-                        </span>
+                        cellDisplay(cell)
                       )}
                     </td>
                   );
@@ -312,12 +217,9 @@ export function BookkeepingGrid({
               <tr>
                 <td
                   colSpan={(sheet?.columns.length ?? 1) + 1}
-                  className="px-4 py-14 text-center text-muted-foreground"
+                  className="px-3 py-6 text-center text-muted-foreground"
                 >
-                  <div className="mx-auto grid size-12 place-items-center rounded-2xl bg-white/[0.04]">
-                    <Table2 className="size-5" />
-                  </div>
-                  <div className="mt-3 text-xs">No rows in this view.</div>
+                  No rows.
                 </td>
               </tr>
             )}
@@ -325,7 +227,7 @@ export function BookkeepingGrid({
         </table>
       </div>
 
-      <SummaryFooter sheet={sheet} filteredRowCount={rows.length} rows={rows.map(({ r }) => r)} />
+      <SummaryFooter sheet={sheet} filteredRowCount={rows.length} />
     </section>
   );
 }

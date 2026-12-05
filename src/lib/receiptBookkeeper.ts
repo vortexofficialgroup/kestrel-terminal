@@ -9,7 +9,6 @@ import type {
 import { RECEIPT_COLUMNS, cryptoRandomId } from "@/lib/workspace";
 import { recalculateSheet } from "@/lib/formulaEngine";
 import { supabase } from "@/integrations/supabase/client";
-import { warmFxForCurrency } from "@/lib/fxRates";
 
 export interface ReceiptExtraction {
   receiptId: string;
@@ -48,8 +47,7 @@ export function sampleReceiptImageUrl(): string {
 }
 
 export function isValidTrn(trn: string): boolean {
-  const value = trn.replace(/\D/g, "");
-  return /^\d{15}$/.test(value) && !/^0+$/.test(value);
+  return /^\d{15}$/.test(trn.trim());
 }
 
 export function evaluateUaeVatStatus(
@@ -59,7 +57,8 @@ export function evaluateUaeVatStatus(
 ): TaxStatus {
   const hasTrn = isValidTrn(trn);
   const aed = currency.toUpperCase() === "AED";
-  if (aed && grossAmount > 10000) return "Full Tax Invoice Required (>10k AED)";
+  if (!hasTrn && aed && grossAmount > 10000) return "Full Tax Invoice Required (>10k AED)";
+  if (!hasTrn && grossAmount > 10000) return "Full Tax Invoice Required (>10k AED)";
   if (!hasTrn) return "Missing TRN — Input VAT Blocked";
   return "Valid Simplified Tax Invoice";
 }
@@ -108,42 +107,29 @@ export function buildReceiptRow(
     taxStatus: status,
     proofId: extraction.receiptId,
   };
-  const bbox = (label: string): SourceLineage["bbox"] | undefined => {
-    const found = extraction.bboxes.find((b) => {
-      const value = b.label.toLowerCase();
-      return (
-        value.includes(label) ||
-        (label === "merchant" && (value.includes("vendor") || value.includes("supplier"))) ||
-        (label === "total" && (value.includes("gross") || value.includes("amount")))
-      );
-    });
-    return found
-      ? { x: found.x, y: found.y, width: found.width, height: found.height, label: found.label }
-      : undefined;
-  };
-  const cell = (value: string | number, formula?: string, bboxLabel?: string): Cell => ({
+  const cell = (value: string | number, formula?: string): Cell => ({
     value,
     raw: value,
     result: value,
     formula,
     confidence: extraction.confidence,
-    source: { ...lineage, bbox: bboxLabel ? bbox(bboxLabel) : undefined },
+    source: lineage,
     taxStatus: status,
   });
   return [
     cell(extraction.receiptId),
-    cell(extraction.date, undefined, "date"),
-    cell(extraction.merchantName, undefined, "merchant"),
-    cell(extraction.itemSummary, undefined, "item"),
-    cell(extraction.supplierTrn, undefined, "trn"),
-    cell(extraction.paymentMethod, undefined, "payment"),
-    cell(extraction.accountCode, undefined, "account"),
-    cell(extraction.bookkeepingCategory, undefined, "category"),
-    cell(net, netFormula, "total"),
-    cell(vat, vatFormula, "total"),
-    cell(gross, undefined, "total"),
-    cell(extraction.currency, undefined, "total"),
-    cell(status, undefined, "trn"),
+    cell(extraction.date),
+    cell(extraction.merchantName),
+    cell(extraction.itemSummary),
+    cell(extraction.supplierTrn),
+    cell(extraction.paymentMethod),
+    cell(extraction.accountCode),
+    cell(extraction.bookkeepingCategory),
+    cell(net, netFormula),
+    cell(vat, vatFormula),
+    cell(gross),
+    cell(extraction.currency),
+    cell(status),
   ];
 }
 
@@ -170,11 +156,7 @@ export async function extractReceiptImage(input: {
         workspaceId: input.workspaceId,
       },
     });
-    if (!error && data && data.ok !== false && data.merchantName) {
-      // Detected non-AED currencies warm the shared 12-hour FX cache.
-      void warmFxForCurrency(data.currency);
-      return data;
-    }
+    if (!error && data && data.ok !== false && data.merchantName) return data;
   } catch {
     /* fall through to offline sample-free confirmation */
   }

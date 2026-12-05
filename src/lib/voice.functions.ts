@@ -63,19 +63,33 @@ export const synthesizeSpeech = async ({
 };
 
 /**
- * Speech transcription is retired; AI models are strictly gemini-3.5-flash-lite and Tavily.
+ * Deepgram Nova transcription. The AuditDesk UI transcribes first, then asks,
+ * so this calls dealdesk-qa in transcribe-only mode (it is the only function
+ * that touches Deepgram speech-to-text).
  */
 export const transcribeAudio = async ({
-  data: _data,
+  data,
 }: {
   data: { audioBase64: string; mime: string };
 }): Promise<{ ok: true; transcript: string } | { ok: false; error: string }> => {
-  return { ok: false, error: "Speech-to-text is retired. Please use text queries." };
+  try {
+    const res = await invokeEdge<DealDeskQaResponse>("dealdesk-qa", {
+      audioBase64: data.audioBase64,
+      mime: data.mime,
+      transcribeOnly: true,
+    });
+    if (!res?.ok || !res.transcript) return { ok: false, error: res?.error ?? "stt-failed" };
+    return { ok: true, transcript: res.transcript };
+  } catch (error) {
+    console.error("Speech-to-text failed", error);
+    return { ok: false, error: "stt-failed" };
+  }
 };
 
 /**
- * dealdesk-qa: dossier-grounded answers for audit-file questions. Public web
- * search is retired; FX uses a keyless provider.
+ * dealdesk-qa: dossier answers for audit-file questions, SerpAPI Google search
+ * for everything else (no Gemini). The edge function returns a single answer
+ * plus the lead UAE IAA pillar and source URLs; those map onto the UI's shape.
  */
 export const askDealDesk = async ({
   data,
@@ -101,7 +115,7 @@ export const askDealDesk = async ({
         ok: false,
         error:
           res?.error === "search-failed"
-            ? "The Search Agent is no longer available on this path. Please try again."
+            ? "The Search Agent couldn't reach the market right now. Please try again."
             : "The AuditDesk couldn't answer right now. Please try again.",
       };
     }

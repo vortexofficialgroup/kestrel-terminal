@@ -49,15 +49,15 @@ export function ForEngineeringPartnersModal({
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-3 backdrop-blur-md sm:p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
     >
-      <div className="glass-strong max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-[28px] p-0">
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/8 bg-[oklch(0.2_0.016_275/92%)] px-5 py-4 backdrop-blur-2xl">
+      <div className="panel max-h-[90vh] w-full max-w-3xl overflow-y-auto p-0">
+        <div className="sticky top-0 flex items-center justify-between border-b border-border bg-card px-5 py-3">
           <div>
-            <div className="eyebrow">For engineering partners</div>
-            <div className="display text-lg font-semibold">
+            <div className="eyebrow">For Engineering Partners</div>
+            <div className="text-lg font-semibold">
               Built for Zencloud Technologies · Faisal Iqbal (CTAO)
             </div>
           </div>
@@ -75,15 +75,15 @@ export function ForEngineeringPartnersModal({
 
           <div className="grid gap-3 lg:grid-cols-3">
             {MODELS.map((m) => (
-              <div key={m.num} className="bento-quiet p-4">
-                <div className="num text-mint font-mono">{m.num}</div>
-                <h3 className="display mt-2 text-sm font-semibold">{m.title}</h3>
+              <div key={m.num} className="rounded-lg border border-border bg-background/60 p-4">
+                <div className="num text-emerald font-mono">{m.num}</div>
+                <h3 className="mt-2 text-sm font-semibold">{m.title}</h3>
                 <p className="mt-2 text-xs text-muted-foreground">{m.sub}</p>
               </div>
             ))}
           </div>
 
-          <div className="bento-quiet p-4">
+          <div className="rounded-lg border border-border bg-background/60 p-4">
             <div className="mb-2 flex items-center justify-between">
               <div className="text-sm font-semibold">
                 Clean Black-Box API Preview · POST /v1/workspaces/ingest
@@ -102,7 +102,7 @@ export function ForEngineeringPartnersModal({
                 {copied ? "Copied" : "Copy"}
               </Button>
             </div>
-            <pre className="num max-h-72 overflow-auto rounded-2xl border border-white/8 bg-black/30 p-3 text-[11px] text-muted-foreground">
+            <pre className="num max-h-72 overflow-auto rounded-lg border border-border bg-background p-3 text-[11px] text-muted-foreground">
               {API_SNIPPET}
             </pre>
           </div>

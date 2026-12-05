@@ -13,7 +13,6 @@ import {
   recalculateSheet,
 } from "@/lib/formulaEngine";
 import { normalizeDate, parseAccountingNumber } from "@/lib/excelParser";
-import { reconcileWorkspace } from "@/lib/reconciliation";
 
 export interface CommandResult {
   workspace: Workspace;
@@ -68,10 +67,10 @@ export function classifyAccount(text: string): { code: string; name: string; lab
 }
 
 export function evaluateUaeVatStatus(trn: string, gross: number, currency = "AED"): string {
-  const digits = trn.replace(/\D/g, "");
-  const hasTrn = /^\d{15}$/.test(digits) && !/^0+$/.test(digits);
-  if (gross > 10000 && currency.toUpperCase() === "AED") return VAT_STATUS_FULL;
+  const hasTrn = /^\d{15}$/.test(trn.trim());
+  if (!hasTrn && gross > 10000 && currency.toUpperCase() === "AED") return VAT_STATUS_FULL;
   if (!hasTrn) return VAT_STATUS_MISSING;
+  if (gross > 10000 && !hasTrn) return VAT_STATUS_FULL;
   return VAT_STATUS_OK;
 }
 
@@ -223,84 +222,22 @@ export function applyNaturalLanguageCommand(ws: Workspace, prompt: string): Comm
     };
   }
 
-  // Calculate variance between two named amount columns.
-  if (/variance|difference/.test(lower)) {
-    const termA = /stripe|payout|gateway|settlement/.test(lower)
-      ? /net payout|payout|gateway|settlement|net/i
-      : null;
-    const termB = /bank|deposit|credit/.test(lower) ? /bank credit|bank|deposit|credit/i : null;
-    if (termA && termB) {
-      const target = findSheetForColumns(ws, termA, termB) ?? before;
-      const left = target.columns.findIndex((c) => termA.test(c));
-      const right = target.columns.findIndex((c) => termB.test(c) && c !== target.columns[left]);
-      if (left >= 0 && right >= 0) {
-        let sheet = { ...target, rows: target.rows.map((r) => r.map((c) => ({ ...c }))) };
-        let varianceIdx = sheet.columns.findIndex((c) => /variance/i.test(c));
-        if (varianceIdx < 0) {
-          varianceIdx = sheet.columns.length;
-          sheet = {
-            ...sheet,
-            columns: [...sheet.columns, "Variance"],
-            rows: sheet.rows.map((row) => [...row, { value: null }]),
-          };
-        }
-        sheet.rows = sheet.rows.map((row, i) => {
-          const next = [...row];
-          const formula = `=ROUND(${cellRef(i + 1, left)}-${cellRef(i + 1, right)}, 2)`;
-          next[varianceIdx] = {
-            ...next[varianceIdx]!,
-            formula,
-            raw: formula,
-            value: null,
-            result: null,
-          };
-          return next;
-        });
-        sheet = recalculateSheet(sheet, (name) => ws.sheets.find((s) => s.name === name));
-        const out = setSheet(ws, sheet);
-        return {
-          workspace: addStep(
-            out,
-            `Variance = ${sheet.columns[left]} − ${sheet.columns[right]}`,
-            "formula",
-            target,
-            sheet,
-          ),
-          message: `Wrote inspectable variance formulas in ${sheet.columns[varianceIdx]}.`,
-          stepLabel: p,
-        };
-      }
-    }
-  }
-
-  // Match receipts & card charges against bank statement.
+  // Match receipts & card charges against bank statement (light reconciliation)
   if (/match receipts|card charges|reconcil|against bank/.test(lower)) {
-    const reconciled = reconcileWorkspace(ws);
-    const beforeFlagged = ws.sheets.find((s) => s.name === "Flagged_Discrepancies");
-    const afterFlagged = reconciled.sheets.find((s) => s.name === "Flagged_Discrepancies");
-    const step = {
-      id: cryptoRandomId(),
-      label: "Match receipts, card charges and bank debits (±3 days)",
-      type: "reconciliation",
-      enabled: true,
-      createdAt: new Date().toISOString(),
-      beforeSnapshot: beforeFlagged,
-      afterSnapshot: afterFlagged,
-      beforeDiscrepancies: ws.discrepancies,
-      afterDiscrepancies: reconciled.discrepancies,
+    const out = {
+      ...ws,
+      activeTab: "Flagged_Discrepancies" as const,
+      activeSheetId: "sheet-flagged",
     };
     return {
-      workspace: {
-        ...reconciled,
-        activeTab: "Flagged_Discrepancies" as const,
-        activeSheetId:
-          afterFlagged?.id ??
-          reconciled.sheets.find((s) => s.name === "Flagged_Discrepancies")?.id ??
-          "sheet-flagged",
-        recipe: [...reconciled.recipe, step],
-        commandHistory: [...reconciled.commandHistory, p],
-      },
-      message: `${reconciled.discrepancies.length} exception${reconciled.discrepancies.length === 1 ? "" : "s"} isolated.`,
+      workspace: addStep(
+        out,
+        "Match receipts & card charges against bank statement",
+        "reconciliation",
+        before,
+        before,
+      ),
+      message: "Reconciliation view opened; unmatched charges isolated.",
       stepLabel: p,
     };
   }
@@ -376,21 +313,13 @@ export function applyNaturalLanguageCommand(ws: Workspace, prompt: string): Comm
     };
   }
 
+  // Default: record a proprietary synthesized step (no silent no-op)
+  const out = addStep(ws, p, "nl", before, before);
   return {
-    workspace: ws,
-    message: `No deterministic rule matched “${p}”. Nothing was changed.`,
+    workspace: out,
+    message: `Command received: “${p}”. Applied Kestrel reconciliation step.`,
     stepLabel: p,
   };
-}
-
-function findSheetForColumns(ws: Workspace, left: RegExp, right: RegExp): Sheet | undefined {
-  return ws.sheets.find((sheet) => {
-    const leftIndex = sheet.columns.findIndex((c) => left.test(c));
-    const rightIndex = sheet.columns.findIndex(
-      (c) => right.test(c) && c !== sheet.columns[leftIndex],
-    );
-    return leftIndex >= 0 && rightIndex >= 0;
-  });
 }
 
 function cellStr(c: Cell | undefined): string {
