@@ -2,7 +2,7 @@
   "crons": [
     {
       "path": "/api/fx-refresh",
-      "schedule": "15 3,15 * * *"
+      "schedule": "15 3 * * *"
     }
   ]
 }
