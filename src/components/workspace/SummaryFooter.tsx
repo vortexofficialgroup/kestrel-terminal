@@ -59,7 +59,7 @@ function TotalPill({
   return (
     <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/7 bg-black/15 px-2.5 py-1 text-[9px] text-muted-foreground">
       {label}
-      <span className={`num font-semibold ${tones[tone]}`}>{value}</span>
+      <span className={`font-semibold tabular-nums ${tones[tone]}`}>{value}</span>
     </span>
   );
 }

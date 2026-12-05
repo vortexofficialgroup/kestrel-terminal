@@ -324,7 +324,7 @@ function RawSourceSheet({ sheet, highlightCell }: { sheet?: SourceSheet; highlig
           header row {sheet.headerRow + 1}
         </span>
       </div>
-      <table className="num w-full border-separate border-spacing-0 text-[9px]">
+      <table className="w-full border-separate border-spacing-0 text-[10px] leading-4 tabular-nums">
         <tbody>
           {sheet.rawGrid.map((row, r) => (
             <tr key={r}>

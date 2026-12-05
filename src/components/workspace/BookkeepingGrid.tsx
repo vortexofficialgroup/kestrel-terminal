@@ -195,7 +195,7 @@ export function BookkeepingGrid({
       </div>
 
       <div className="no-scrollbar flex-1 overflow-auto">
-        <table className="num w-full border-separate border-spacing-0 text-[11px]">
+        <table className="w-full border-separate border-spacing-0 text-[12px] leading-5 tabular-nums">
           <thead className="sticky top-0 z-10">
             <tr>
               <th className="sticky left-0 border-b border-white/10 bg-[oklch(0.18_0.015_275/96%)] px-2 py-2 text-center font-medium text-muted-foreground backdrop-blur-xl">
