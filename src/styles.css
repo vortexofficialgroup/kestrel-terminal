@@ -6,6 +6,8 @@
 @source "../src";
 @import "tw-animate-css";
 
+@custom-variant dark (&:is(.dark *));
+
 /*
  * Kestrel Terminal design system — "private bank meets terminal".
  * Obsidian canvas, frosted glass cards, hairline borders, sovereign gold for
@@ -69,14 +71,14 @@
 
 :root {
   --radius: 0.75rem;
-  /* Constant grey canvas — no light/dark theme switching */
-  --background: oklch(0.18 0 0);
-  --foreground: oklch(0.94 0.002 0);
-  --card: oklch(0.22 0 0);
-  --card-foreground: oklch(0.94 0.002 0);
-  --elevated: oklch(0.26 0 0);
-  --popover: oklch(0.24 0 0);
-  --popover-foreground: oklch(0.94 0.002 0);
+  /* #060911 obsidian canvas, #0C1220 slate cards */
+  --background: oklch(0.135 0.016 268);
+  --foreground: oklch(0.94 0.008 260);
+  --card: oklch(0.175 0.024 263);
+  --card-foreground: oklch(0.94 0.008 260);
+  --elevated: oklch(0.205 0.026 263);
+  --popover: oklch(0.19 0.026 263);
+  --popover-foreground: oklch(0.94 0.008 260);
   /* Sovereign gold #D4AF37 */
   --primary: oklch(0.77 0.13 88);
   --primary-foreground: oklch(0.16 0.02 268);
@@ -87,45 +89,44 @@
   --emerald: oklch(0.7 0.15 163);
   --crimson: oklch(0.65 0.22 16);
   --amber: oklch(0.8 0.14 70);
-  --rose: oklch(0.68 0.22 25);
-  --secondary: oklch(0.27 0 0);
-  --secondary-foreground: oklch(0.94 0.002 0);
-  --muted: oklch(0.25 0 0);
-  --muted-foreground: oklch(0.68 0.002 0);
-  --accent: oklch(0.29 0 0);
-  --accent-foreground: oklch(0.96 0.002 0);
+  --secondary: oklch(0.22 0.026 263);
+  --secondary-foreground: oklch(0.94 0.008 260);
+  --muted: oklch(0.21 0.022 263);
+  --muted-foreground: oklch(0.66 0.025 258);
+  --accent: oklch(0.24 0.03 262);
+  --accent-foreground: oklch(0.96 0.006 260);
   --destructive: oklch(0.65 0.22 16);
   --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(1 0 0 / 10%);
-  --hairline-strong: oklch(1 0 0 / 18%);
-  --input: oklch(1 0 0 / 14%);
+  --border: oklch(1 0 0 / 8%);
+  --hairline-strong: oklch(1 0 0 / 14%);
+  --input: oklch(1 0 0 / 12%);
   --ring: oklch(0.77 0.13 88 / 60%);
   --chart-1: oklch(0.77 0.13 88);
   --chart-2: oklch(0.75 0.14 233);
   --chart-3: oklch(0.7 0.15 163);
   --chart-4: oklch(0.65 0.22 16);
   --chart-5: oklch(0.66 0.025 258);
-  --sidebar: oklch(0.2 0 0);
-  --sidebar-foreground: oklch(0.94 0.002 0);
+  --sidebar: oklch(0.155 0.02 266);
+  --sidebar-foreground: oklch(0.94 0.008 260);
   --sidebar-primary: oklch(0.77 0.13 88);
   --sidebar-primary-foreground: oklch(0.16 0.02 268);
-  --sidebar-accent: oklch(0.27 0 0);
-  --sidebar-accent-foreground: oklch(0.94 0.002 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-accent: oklch(0.22 0.026 263);
+  --sidebar-accent-foreground: oklch(0.94 0.008 260);
+  --sidebar-border: oklch(1 0 0 / 8%);
   --sidebar-ring: oklch(0.77 0.13 88 / 60%);
 
   /* Frosted-glass surface tokens */
   --glass-bg: linear-gradient(
     155deg,
-    oklch(0.32 0 0 / 58%) 0%,
-    oklch(0.24 0 0 / 40%) 46%,
-    oklch(0.18 0 0 / 52%) 100%
+    oklch(0.28 0.032 264 / 58%) 0%,
+    oklch(0.19 0.024 265 / 40%) 46%,
+    oklch(0.15 0.02 268 / 52%) 100%
   );
   --glass-bg-strong: linear-gradient(
     160deg,
-    oklch(0.34 0 0 / 78%) 0%,
-    oklch(0.24 0 0 / 66%) 55%,
-    oklch(0.18 0 0 / 78%) 100%
+    oklch(0.3 0.036 265 / 78%) 0%,
+    oklch(0.18 0.024 266 / 66%) 55%,
+    oklch(0.14 0.02 268 / 78%) 100%
   );
   --glass-border: oklch(1 0 0 / 11%);
   --glass-highlight:
@@ -140,13 +141,8 @@
   --gradient-canvas:
     radial-gradient(1200px 600px at 85% -10%, oklch(0.77 0.13 88 / 7%), transparent 60%),
     radial-gradient(900px 500px at -10% 10%, oklch(0.75 0.14 233 / 6%), transparent 60%);
-  --gradient-gold: linear-gradient(
-    135deg,
-    oklch(0.86 0.12 94),
-    oklch(0.72 0.13 82) 55%,
-    oklch(0.78 0.12 90)
-  );
-  --gradient-card: linear-gradient(180deg, oklch(0.24 0 0), oklch(0.2 0 0));
+  --gradient-gold: linear-gradient(135deg, oklch(0.86 0.12 94), oklch(0.72 0.13 82) 55%, oklch(0.78 0.12 90));
+  --gradient-card: linear-gradient(180deg, oklch(0.19 0.026 263), oklch(0.17 0.022 263));
   --shadow-panel: 0 1px 0 0 oklch(1 0 0 / 4%) inset, 0 20px 40px -24px oklch(0 0 0 / 70%);
   --shadow-gold: 0 0 0 1px oklch(0.77 0.13 88 / 35%), 0 10px 30px -12px oklch(0.77 0.13 88 / 35%);
 }
@@ -156,10 +152,8 @@
     border-color: var(--color-border);
   }
   html {
-    scroll-behavior: smooth;
-  }
-  html {
     color-scheme: dark;
+    scroll-behavior: smooth;
   }
   body {
     background-color: var(--color-background);
@@ -170,10 +164,7 @@
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
   }
-  h1,
-  h2,
-  h3,
-  h4 {
+  h1, h2, h3, h4 {
     font-family: var(--font-display);
     letter-spacing: -0.02em;
   }
@@ -212,9 +203,7 @@
 @utility num {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-feature-settings:
-    "tnum" 1,
-    "zero" 1;
+  font-feature-settings: "tnum" 1, "zero" 1;
 }
 
 @utility panel {
@@ -240,13 +229,15 @@
   backdrop-filter: blur(34px) saturate(170%);
   -webkit-backdrop-filter: blur(34px) saturate(170%);
   border: 1px solid oklch(1 0 0 / 14%);
-  box-shadow:
-    var(--glass-highlight),
-    0 34px 80px -36px oklch(0 0 0 / 92%);
+  box-shadow: var(--glass-highlight), 0 34px 80px -36px oklch(0 0 0 / 92%);
 }
 
 @utility glass-bar {
-  background-image: linear-gradient(180deg, oklch(0.24 0 0 / 78%) 0%, oklch(0.18 0 0 / 58%) 100%);
+  background-image: linear-gradient(
+    180deg,
+    oklch(0.14 0.02 266 / 78%) 0%,
+    oklch(0.125 0.018 268 / 58%) 100%
+  );
   backdrop-filter: blur(26px) saturate(165%);
   -webkit-backdrop-filter: blur(26px) saturate(165%);
 }
@@ -290,34 +281,23 @@
 }
 
 @keyframes ticker {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
 }
 @utility animate-ticker {
   animation: ticker 60s linear infinite;
 }
 
 @keyframes flow-dash {
-  to {
-    stroke-dashoffset: -24;
-  }
+  to { stroke-dashoffset: -24; }
 }
 @utility animate-flow {
   animation: flow-dash 1.2s linear infinite;
 }
 
 @keyframes wave {
-  0%,
-  100% {
-    transform: scaleY(0.25);
-  }
-  50% {
-    transform: scaleY(1);
-  }
+  0%, 100% { transform: scaleY(0.25); }
+  50% { transform: scaleY(1); }
 }
 @utility animate-wave {
   animation: wave 0.9s ease-in-out infinite;
@@ -325,13 +305,8 @@
 }
 
 @keyframes pulse-dot {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.35;
-  }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
 }
 @utility animate-pulse-dot {
   animation: pulse-dot 1.6s ease-in-out infinite;
@@ -400,7 +375,12 @@
   inset-inline: 12%;
   top: 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent, oklch(0.85 0.13 92 / 55%), transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    oklch(0.85 0.13 92 / 55%),
+    transparent
+  );
   opacity: 0.7;
   pointer-events: none;
 }
@@ -420,8 +400,8 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(120% 85% at 50% -18%, oklch(0.32 0 0 / 85%), transparent 62%),
-    linear-gradient(180deg, oklch(0.14 0 0) 0%, oklch(0.18 0 0) 42%, oklch(0.12 0 0) 100%);
+    radial-gradient(120% 85% at 50% -18%, oklch(0.24 0.034 265 / 85%), transparent 62%),
+    linear-gradient(180deg, oklch(0.105 0.014 268) 0%, oklch(0.135 0.016 268) 42%, oklch(0.095 0.013 270) 100%);
 }
 
 .kx-orb {
@@ -459,8 +439,8 @@
   opacity: 0.6;
   background: radial-gradient(
     circle at 60% 40%,
-    oklch(0.7 0 0 / 30%),
-    oklch(0.5 0 0 / 12%) 52%,
+    oklch(0.78 0.15 233 / 42%),
+    oklch(0.6 0.12 240 / 16%) 52%,
     transparent 74%
   );
   animation: kx-drift-b 34s ease-in-out infinite;
@@ -546,42 +526,20 @@
 }
 
 @keyframes kx-drift-a {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(-5%, 6%, 0) scale(1.08);
-  }
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-5%, 6%, 0) scale(1.08); }
 }
 @keyframes kx-drift-b {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1.04);
-  }
-  50% {
-    transform: translate3d(7%, -5%, 0) scale(0.94);
-  }
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1.04); }
+  50% { transform: translate3d(7%, -5%, 0) scale(0.94); }
 }
 @keyframes kx-drift-c {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(0.98);
-  }
-  50% {
-    transform: translate3d(-6%, -7%, 0) scale(1.1);
-  }
+  0%, 100% { transform: translate3d(0, 0, 0) scale(0.98); }
+  50% { transform: translate3d(-6%, -7%, 0) scale(1.1); }
 }
 @keyframes kx-sheen {
-  0%,
-  100% {
-    opacity: 0.55;
-    transform: translateX(-50%) rotate(-9deg) translateY(0);
-  }
-  50% {
-    opacity: 1;
-    transform: translateX(-46%) rotate(-9deg) translateY(4vh);
-  }
+  0%, 100% { opacity: 0.55; transform: translateX(-50%) rotate(-9deg) translateY(0); }
+  50% { opacity: 1; transform: translateX(-46%) rotate(-9deg) translateY(4vh); }
 }
 
 /* Browsers without backdrop-filter get a denser surface instead of mush. */
@@ -590,7 +548,7 @@
   .glass,
   .glass-strong,
   .glass-bar {
-    background-image: linear-gradient(160deg, oklch(0.24 0 0), oklch(0.18 0 0));
+    background-image: linear-gradient(160deg, oklch(0.21 0.026 264), oklch(0.16 0.02 267));
   }
 }
 
@@ -618,18 +576,13 @@
 }
 
 @media print {
-  html,
-  body {
+  html, body {
     background: #fff !important;
     background-image: none !important;
     color: #111 !important;
   }
-  .no-print {
-    display: none !important;
-  }
-  .kx-ambient {
-    display: none !important;
-  }
+  .no-print { display: none !important; }
+  .kx-ambient { display: none !important; }
   .panel,
   .glass,
   .glass-strong {
@@ -638,12 +591,8 @@
     box-shadow: none !important;
   }
   /* Print only the open term-sheet dialog, not the terminal chrome behind it. */
-  body > *:not(:has([role="dialog"])) {
-    display: none !important;
-  }
-  [data-slot="dialog-overlay"] {
-    display: none !important;
-  }
+  body > *:not(:has([role="dialog"])) { display: none !important; }
+  [data-slot="dialog-overlay"] { display: none !important; }
   [role="dialog"] {
     position: static !important;
     inset: auto !important;
@@ -664,10 +613,6 @@
     border-color: #d4d4d4 !important;
     box-shadow: none !important;
   }
-  [role="dialog"] .no-print {
-    display: none !important;
-  }
-  #term-sheet {
-    page-break-inside: avoid;
-  }
+  [role="dialog"] .no-print { display: none !important; }
+  #term-sheet { page-break-inside: avoid; }
 }

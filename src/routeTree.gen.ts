@@ -11,7 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ArchitectureRouteImport } from './routes/architecture'
-import { Route as PartnersRouteImport } from './routes/partners'
+import { Route as RoiModelRouteImport } from './routes/roi-model'
 import { Route as SandboxRouteImport } from './routes/sandbox'
 
 const IndexRoute = IndexRouteImport.update({
@@ -24,9 +24,9 @@ const ArchitectureRoute = ArchitectureRouteImport.update({
   path: '/architecture',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PartnersRoute = PartnersRouteImport.update({
-  id: '/partners',
-  path: '/partners',
+const RoiModelRoute = RoiModelRouteImport.update({
+  id: '/roi-model',
+  path: '/roi-model',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SandboxRoute = SandboxRouteImport.update({
@@ -38,34 +38,34 @@ const SandboxRoute = SandboxRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/architecture': typeof ArchitectureRoute
-  '/partners': typeof PartnersRoute
+  '/roi-model': typeof RoiModelRoute
   '/sandbox': typeof SandboxRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/architecture': typeof ArchitectureRoute
-  '/partners': typeof PartnersRoute
+  '/roi-model': typeof RoiModelRoute
   '/sandbox': typeof SandboxRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/architecture': typeof ArchitectureRoute
-  '/partners': typeof PartnersRoute
+  '/roi-model': typeof RoiModelRoute
   '/sandbox': typeof SandboxRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/architecture' | '/partners' | '/sandbox'
+  fullPaths: '/' | '/architecture' | '/roi-model' | '/sandbox'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/architecture' | '/partners' | '/sandbox'
-  id: '__root__' | '/' | '/architecture' | '/partners' | '/sandbox'
+  to: '/' | '/architecture' | '/roi-model' | '/sandbox'
+  id: '__root__' | '/' | '/architecture' | '/roi-model' | '/sandbox'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ArchitectureRoute: typeof ArchitectureRoute
-  PartnersRoute: typeof PartnersRoute
+  RoiModelRoute: typeof RoiModelRoute
   SandboxRoute: typeof SandboxRoute
 }
 
@@ -85,11 +85,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ArchitectureRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/partners': {
-      id: '/partners'
-      path: '/partners'
-      fullPath: '/partners'
-      preLoaderRoute: typeof PartnersRouteImport
+    '/roi-model': {
+      id: '/roi-model'
+      path: '/roi-model'
+      fullPath: '/roi-model'
+      preLoaderRoute: typeof RoiModelRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sandbox': {
@@ -105,7 +105,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ArchitectureRoute: ArchitectureRoute,
-  PartnersRoute: PartnersRoute,
+  RoiModelRoute: RoiModelRoute,
   SandboxRoute: SandboxRoute,
 }
 export const routeTree = rootRouteImport

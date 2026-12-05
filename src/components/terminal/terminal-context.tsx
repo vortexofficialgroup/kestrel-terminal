@@ -1,5 +1,6 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import type { InstitutionalDossier } from "@/lib/dossier";
+import { PRESET_DOSSIERS } from "@/lib/presets";
 
 interface TerminalState {
   activeDossier: InstitutionalDossier;
@@ -13,36 +14,7 @@ interface TerminalState {
 const Ctx = createContext<TerminalState | null>(null);
 
 export function TerminalProvider({ children }: { children: ReactNode }) {
-  const [activeDossier, setActiveDossier] = useState<InstitutionalDossier>({
-    entityName: "Sandbox Ready",
-    sector: "UAE Financial Services",
-    jurisdiction: "UAE",
-    segment: "FINANCIAL_CORE_SYSTEMS",
-    lastUpdatedIso: new Date().toISOString(),
-    executiveSummary: "Select a sandbox preset to begin telemetry evaluation.",
-    executiveBriefAudioScript: "Ready for evaluation.",
-    auditPosture: {
-      systemCriticalityTier: "Tier-1",
-      controlMaturityPct: 0,
-      openAuditFindingsRatio: 0,
-      iso20000ComplianceScore: 0,
-      meanTimeToRemediateDays: 0,
-      auditRiskPosture: "LOW_RISK",
-    },
-    evidenceFlow: {
-      evidenceCollectionDays: 0,
-      logRetentionDays: 0,
-      findingClosureDays: 0,
-      openRiskExposureAEDMillions: 0,
-      auditToolingMaturity: "Synthetic",
-    },
-    remediationRoadmap: [],
-    preDeploymentCoveragePct: 0,
-    regulatoryCoverage: [],
-    eisaaPillarRouting: [],
-    governanceRiskRadar: [],
-    sources: [],
-  });
+  const [activeDossier, setActiveDossier] = useState<InstitutionalDossier>(PRESET_DOSSIERS[1]!);
   const [deskOpen, setDeskOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const value = useMemo(

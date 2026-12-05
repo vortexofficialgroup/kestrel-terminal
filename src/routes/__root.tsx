@@ -11,8 +11,13 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { EISAA_COPY } from "../lib/eisaa-references";
 import { Toaster } from "@/components/ui/sonner";
+import { AppHeader } from "@/components/terminal/app-header";
 import { AmbientBackdrop } from "@/components/terminal/ambient-backdrop";
+import { CommandPalette } from "@/components/terminal/command-palette";
+import { DealDeskDock } from "@/components/terminal/deal-desk";
+import { TerminalProvider } from "@/components/terminal/terminal-context";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -41,8 +46,9 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
   useEffect(() => {
-    reportLovableError(error, { boundary: "root_error_component" });
+    reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
@@ -50,7 +56,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
           This page didn't load
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong. Try refreshing or head back home.
+          Something went wrong on our end. You can try refreshing or head back home.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
@@ -76,27 +82,34 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
+    // Each content route, / included, sets its own head(). Never add og:image or twitter:image here.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Kestrel Terminal — AI-Native Financial Spreadsheet & Receipt Capture" },
+      { title: "Kestrel Terminal — IS Audit, IT Governance & Cyber Risk Intelligence" },
       {
         name: "description",
         content:
-          "AI-native financial spreadsheet, receipt capture & document organizer for accountants, founders & analysts.",
+          "IS audit, IT governance and cyber risk intelligence terminal for UAE IAA members: cited system dossiers, Lead Auditor briefs and control-gap modelling.",
       },
       { name: "author", content: "Kestrel Terminal" },
-      { property: "og:title", content: "Kestrel Terminal — AI-Native Financial Spreadsheet" },
+      {
+        property: "og:title",
+        content: "Kestrel Terminal — IS Audit, IT Governance & Cyber Risk Intelligence",
+      },
       {
         property: "og:description",
         content:
-          "Snap receipts, drop messy PDFs & Excel, clean & reconcile with plain-English live formulas, export formula-intact .xlsx.",
+          "Cited audit dossiers, Lead Auditor voice briefs and control-gap modelling for UAE public and private sector IS audit teams.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
-      { rel: "stylesheet", href: appCss },
+      {
+        rel: "stylesheet",
+        href: appCss,
+      },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "icon", href: "/favicon.ico", sizes: "any" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
@@ -116,7 +129,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className="dark">
       <head>
         <HeadContent />
       </head>
@@ -130,13 +143,32 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+
   return (
-    <QueryClientProvider client={queryClient}>
+    <>
       <AmbientBackdrop />
-      <div className="relative min-h-screen">
-        <Outlet />
-      </div>
-      <Toaster />
-    </QueryClientProvider>
+      <QueryClientProvider client={queryClient}>
+        <TerminalProvider>
+          <div className="relative flex min-h-screen flex-col">
+            <AppHeader />
+            <main className="flex-1">
+              {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+              <Outlet />
+            </main>
+            <footer className="border-t border-white/[0.06] no-print">
+              <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 py-4 text-[11px] text-muted-foreground lg:px-6">
+                <span>
+                  Kestrel Terminal · IS Audit, IT Governance & Cyber Risk Intelligence prototype
+                </span>
+                <span className="num">{EISAA_COPY.footerFigures}</span>
+              </div>
+            </footer>
+          </div>
+          <CommandPalette />
+          <DealDeskDock />
+          <Toaster />
+        </TerminalProvider>
+      </QueryClientProvider>
+    </>
   );
 }
