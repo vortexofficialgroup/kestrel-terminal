@@ -3,7 +3,6 @@ import { requirePublishableKey } from "../_shared/auth.ts";
 import { decodeBase64 } from "../_shared/base64.ts";
 import { corsHeaders, originAllowed, preflight } from "../_shared/cors.ts";
 import { composeDealDeskAnswer, type DealDeskDossier } from "../_shared/dealdesk.ts";
-import { transcribe } from "../_shared/deepgram.ts";
 import { errorMessage, json } from "../_shared/http.ts";
 
 const inputSchema = z.object({
@@ -16,7 +15,7 @@ const inputSchema = z.object({
 });
 
 /**
- * dealdesk-qa: Deepgram Nova speech-to-text plus dossier-grounded answers.
+ * dealdesk-qa: Dossier-grounded answers.
  * Public web search is retired; FX uses a separate reference-rate cache.
  */
 
@@ -79,10 +78,7 @@ Deno.serve(async (req) => {
 
     let transcript = questionText ?? "";
     if (audio) {
-      transcript = await transcribe(audio, mime);
-      if (!transcript) {
-        return json({ ok: false, error: "stt-empty" }, 200, cors);
-      }
+      return json({ ok: false, error: "stt-retired" }, 200, cors);
     }
 
     if (transcribeOnly) return json({ ok: true, transcript }, 200, cors);

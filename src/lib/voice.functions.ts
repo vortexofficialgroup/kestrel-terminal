@@ -63,27 +63,14 @@ export const synthesizeSpeech = async ({
 };
 
 /**
- * Deepgram Nova transcription. The AuditDesk UI transcribes first, then asks,
- * so this calls dealdesk-qa in transcribe-only mode (it is the only function
- * that touches Deepgram speech-to-text).
+ * Speech transcription is retired; AI models are strictly gemini-3.5-flash-lite and Tavily.
  */
 export const transcribeAudio = async ({
-  data,
+  data: _data,
 }: {
   data: { audioBase64: string; mime: string };
 }): Promise<{ ok: true; transcript: string } | { ok: false; error: string }> => {
-  try {
-    const res = await invokeEdge<DealDeskQaResponse>("dealdesk-qa", {
-      audioBase64: data.audioBase64,
-      mime: data.mime,
-      transcribeOnly: true,
-    });
-    if (!res?.ok || !res.transcript) return { ok: false, error: res?.error ?? "stt-failed" };
-    return { ok: true, transcript: res.transcript };
-  } catch (error) {
-    console.error("Speech-to-text failed", error);
-    return { ok: false, error: "stt-failed" };
-  }
+  return { ok: false, error: "Speech-to-text is retired. Please use text queries." };
 };
 
 /**
