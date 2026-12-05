@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -72,6 +73,13 @@ export function WorkspaceOverview({
               <span className="rounded-full border border-white/10 bg-white/[0.035] px-3 py-1 text-[10px] font-medium text-muted-foreground">
                 {workspace.name}
               </span>
+              <Link
+                to="/agents"
+                className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.035] px-3 py-1 text-[10px] font-medium text-muted-foreground transition-colors hover:border-mint/30 hover:text-mint"
+              >
+                Agent packages
+                <ArrowUpRight className="size-3" />
+              </Link>
             </div>
 
             <h1 className="display mt-7 max-w-3xl text-[2.6rem] font-semibold leading-[0.98] text-foreground sm:text-6xl xl:text-[4.4rem]">
