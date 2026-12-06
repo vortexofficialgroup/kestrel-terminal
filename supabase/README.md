@@ -3,14 +3,14 @@
 Project ref: `jovejkbnutimnpjprsva` (independent Supabase project, no Lovable Cloud,
 no Drizzle, no external AI gateway).
 
-| Path                          | Purpose                                                                                 |
-| ----------------------------- | --------------------------------------------------------------------------------------- |
-| `migrations/`                 | Postgres schema, indexes, grants, RLS                                                   |
-| `functions/research-entity/`  | Tavily deep research + direct Gemini JSON synthesis, cached in `institutional_dossiers` |
-| `functions/voice-brief/`      | Deepgram Aura TTS only — returns raw `audio/mpeg`; optionally accepts `voice: "female"` |
-| `functions/dealdesk-qa/`      | Deepgram Nova STT + SerpAPI Google search — **no Gemini**                               |
-| `functions/pilot-simulation/` | Snapshots for the IS Audit Capacity & Risk-Mitigation Simulator                         |
-| `functions/_shared/`          | CORS, publishable-key gate, admin client, provider adapters, schema, ROI model          |
+| Path                          | Purpose                                                                                      |
+| ----------------------------- | -------------------------------------------------------------------------------------------- |
+| `migrations/`                 | Postgres schema and the purge/revoke migration for deprecated dossier and simulation tables |
+| `functions/research-entity/`  | Tavily retrieval + Gemini structured, paraphrased dossier synthesis; no database writes     |
+| `functions/voice-brief/`      | Deepgram Aura TTS for the Gemini-generated ~30-second brief; returns raw `audio/mpeg`        |
+| `functions/dealdesk-qa/`      | Deepgram Nova transcription + SerpAPI live search for AuditDesk; **no Gemini**              |
+| `functions/pilot-simulation/` | Stateless compatibility endpoint; the app stores scenarios in browser local storage         |
+| `functions/_shared/`          | CORS, publishable-key gate, provider adapters, schema, ROI model                             |
 
 ## 1. Secrets
 
@@ -33,31 +33,21 @@ Optional: `ALLOWED_ORIGINS` (comma-separated list; unset means `*`),
 **One `GEMINI_API_KEY` covers every Gemini model.** Tier selection is only a model
 name in the request path (`functions/_shared/gemini.ts`):
 
-| Mode                               | Model                   | Behaviour                              |
-| ---------------------------------- | ----------------------- | -------------------------------------- |
-| Standard synthesis (`deep: false`) | `gemini-3.5-flash-lite` | cached when possible                   |
-| Deep synthesis (`deep: true`)      | `gemini-3.5-flash-lite` | forces a refresh, larger prompt budget |
+| Mode                               | Model                   | Behaviour                         |
+| ---------------------------------- | ----------------------- | --------------------------------- |
+| Standard synthesis (`deep: false`) | `gemini-3.5-flash-lite` | standard research synthesis      |
+| Deep synthesis (`deep: true`)      | `gemini-3.5-flash-lite` | expanded research prompt budget  |
 
 There is **no** fallback model and no Pro tier: the Pro tier is paused to
 protect the token quota and `gemini-2.5-flash` is retired. Failures are retried
 twice on `429`/`5xx` (a rejected call costs no tokens), then return
 `502 synthesis_unavailable`.
 
-`research-entity` returns `synthesisModel` so the model that answered is explicit.
-Cached rows are only reused when `dossier_payload.schemaVersion === 2`; anything
-older is treated as a cache miss and re-synthesised against the current audit
-schema.
-
-`pilot_simulations` keeps its original column names so no migration is needed.
-The IS audit inputs are mapped onto them in `functions/pilot-simulation/index.ts`:
-
-| Column                          | Now stores                                  |
-| ------------------------------- | ------------------------------------------- |
-| `rm_count`                      | active IS auditors                          |
-| `weekly_hours_saved`            | manual scoping hours saved / auditor / week |
-| `avg_mandate_fee_aed`           | average ICT loss prevented per audit (AED)  |
-| `win_rate_lift_pct`             | control-gap detection lift (%)              |
-| `projected_incremental_fee_aed` | projected loss prevented (AED)              |
+`research-entity` returns a synthesized dossier directly to the browser. The app
+stores recent dossiers and pilot inputs in browser `localStorage` only. Tavily
+retrieves research, Gemini structures and rewrites it into an original draft,
+SerpAPI handles live AuditDesk searches, and Deepgram voices the generated brief.
+Search and synthesis outputs are preliminary and require independent validation.
 
 Never put any of these keys in Vercel or in the repo. The browser only ever holds
 the publishable key.
@@ -72,10 +62,9 @@ npx supabase@latest link --project-ref jovejkbnutimnpjprsva
 npx supabase@latest db push
 ```
 
-The migration is idempotent. `institutional_dossiers` is publicly readable (RLS
-select policy for `anon`/`authenticated`); `pilot_simulations` has no policy at
-all, so only the secret key can reach it. Both tables are written only by Edge
-Functions using the secret key.
+The follow-up migration purges existing dossier and simulation rows and revokes
+table access from `anon`, `authenticated`, and `service_role`. The tables are
+retained for compatibility but the app and Edge Functions do not use them.
 
 ## 3. Deploy the functions
 
@@ -100,14 +89,10 @@ provider can never reach the 150s wall-clock kill (which surfaces as HTTP 546).
 BASE=https://jovejkbnutimnpjprsva.supabase.co/functions/v1
 KEY=$SUPABASE_PUBLISHABLE_KEY
 
-# Research Agent — Tavily + Gemini (slow, ~10-25s)
+# Research Agent — Tavily retrieval + Gemini synthesis (slow, ~10-25s)
 curl -s -X POST "$BASE/research-entity" -H "apikey: $KEY" \
   -H "content-type: application/json" \
-  -d '{"query":"e&","forceRefresh":false}'
-
-# Same call again must return {"ok":true,"cached":true,...}
-curl -s -X POST "$BASE/research-entity" -H "apikey: $KEY" \
-  -H "content-type: application/json" -d '{"query":"e&"}'
+  -d '{"query":"fictional B2B payments API sample"}'
 
 # Voice Agent — Deepgram Aura, expect audio/mpeg bytes
 curl -s -o brief.mp3 -w '%{http_code} %{content_type} %{size_download}\n' \
@@ -124,7 +109,7 @@ curl -s -o auditdesk.mp3 -w '%{http_code} %{content_type} %{size_download}\n' \
 # Search Agent — SerpAPI only, no LLM
 curl -s -X POST "$BASE/dealdesk-qa" -H "apikey: $KEY" \
   -H "content-type: application/json" \
-  -d '{"questionText":"latest TDRA cyber directive","entityName":"e&"}'
+  -d '{"questionText":"recent payment API security guidance","entityName":"FablePay (Fictional Sample)"}'
 ```
 
 A missing or wrong `apikey` must return `401 {"ok":false,"error":"Unauthorized"}`.

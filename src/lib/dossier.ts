@@ -1,19 +1,18 @@
 // Canonical Kestrel dossier schema (client-safe; shared by UI, server functions and presets).
 
-export type InstitutionalSegment =
-  "PUBLIC_SECTOR_INFRA" | "FINANCIAL_CORE_SYSTEMS" | "TELECOM_CLOUD_ITSM" | "ENTERPRISE_ERP_GOV";
+export type InstitutionalSegment = "FINANCIAL_CORE_SYSTEMS" | "TELECOM_CLOUD_ITSM" | "B2B_SAAS";
 
 export type AuditRiskPosture = "LOW_RISK" | "MODERATE_WATCH" | "ELEVATED_REVIEW";
-export type EisaaPillar =
+export type AuditWorkstream =
   | "Pre-Development System Audit"
   | "Post-Development & Fraud Audit"
   | "ISO 20000 & ITSM Governance"
   | "IS Auditor Capacity & Training";
 export type RadarCategory =
-  | "TDRA / National Cyber Policy"
-  | "Federal Decree-Law No. 35 of 2021 & Governance"
+  | "Cybersecurity & Data Protection"
   | "Fraud & Internal Control Risk"
-  | "ISO 20000 / Service Continuity";
+  | "ISO 20000 / Service Continuity"
+  | "Security & Governance";
 export type Severity = "INFO" | "WATCH" | "CRITICAL";
 export type SearchProvider = "RESEARCH" | "SEARCH" | "REFERENCE";
 export type RemediationWorkstream =
@@ -74,8 +73,8 @@ export interface InstitutionalDossier {
     regulator: string;
     ecosystemPartner: string;
   }>;
-  eisaaPillarRouting: Array<{
-    pillar: EisaaPillar;
+  auditWorkstreamRouting: Array<{
+    pillar: AuditWorkstream;
     recommendedService: string;
     triggerSignal: string;
     estimatedRiskExposureAED: string;
@@ -95,24 +94,19 @@ export interface InstitutionalDossier {
 
 export const SEGMENTS: Array<{ id: InstitutionalSegment; label: string; short: string }> = [
   {
-    id: "PUBLIC_SECTOR_INFRA",
-    label: "Public Sector & National Digital Infrastructure",
-    short: "Public",
-  },
-  {
     id: "FINANCIAL_CORE_SYSTEMS",
-    label: "Banking, Payments & FinTech Core Systems",
+    label: "Financial Services & FinTech",
     short: "FinTech",
   },
   {
     id: "TELECOM_CLOUD_ITSM",
-    label: "Telecom, Cloud & IT Service Management",
-    short: "ITSM",
+    label: "Telecom & Cloud Infrastructure",
+    short: "Telecom",
   },
   {
-    id: "ENTERPRISE_ERP_GOV",
-    label: "Enterprise ERP & Fraud Control",
-    short: "ERP",
+    id: "B2B_SAAS",
+    label: "B2B SaaS & Enterprise Software",
+    short: "B2B SaaS",
   },
 ];
 

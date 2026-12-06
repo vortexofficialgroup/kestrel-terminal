@@ -6,7 +6,7 @@ import { routeTree } from "@/routeTree.gen";
 
 // Match routes without running loaders or rendering: loaders may need a server or
 // network the test run lacks, and jsdom never loads the stylesheets React waits on.
-const ROUTES = ["/", "/sandbox", "/roi-model", "/architecture"];
+const ROUTES = ["/", "/sandbox", "/roi-model", "/terms"];
 
 describe("App routing", () => {
   it("matches a page for / instead of falling back to not found", () => {
@@ -24,5 +24,13 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
     expect(matches.at(-1)?.fullPath).toBe(path);
+  });
+
+  it("does not resolve the removed architecture page", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    const matches = router.matchRoutes("/architecture");
+
+    expect(matches.at(-1)?.routeId).toBe(rootRouteId);
   });
 });

@@ -10,7 +10,7 @@ export interface RetrievedDoc extends DossierSource {
 /** Deep IS audit research for one system, Tavily only. */
 export async function retrieve(query: string): Promise<RetrievedDoc[]> {
   const docs = await tavilySearch(
-    `${query} UAE ICT infrastructure cybersecurity IS audit governance TDRA ISO 20000 digital transformation`,
+    `${query} B2B SaaS fintech telecom cloud cybersecurity SOC 2 ISO 27001 PCI DSS ISO 20000`,
     8,
   );
 
@@ -26,23 +26,25 @@ export async function retrieve(query: string): Promise<RetrievedDoc[]> {
     }));
 }
 
-const SYSTEM = `You are a Lead Information Systems (IS) Auditor and IT Governance Specialist supporting the UAE Information System Audit Association (UAE IAA).
-You turn retrieved web sources into a strict JSON IS audit dossier. Rules:
-- Ground every figure and finding in the numbered SOURCES. If a figure is not disclosed, give a conservative auditor estimate and keep it plausible; never invent sources.
+const SYSTEM = `You are a commercial Information Systems (IS) pre-audit analyst for B2B SaaS, financial technology, telecom and cloud companies.
+You turn retrieved web sources into a strict JSON company pre-audit dossier. Rules:
+- Only assess commercial companies and products. Do not invent government agencies, public institutions, regulators or company records.
+- Ground every figure and finding in the numbered SOURCES. Mark any estimate clearly; never present estimates as verified facts or invent sources.
 - sourceRefs / sourceIndex are 0-based indexes into SOURCES.
 - Amounts in UAE dirhams (AED). Convert USD at a reasonable reference rate and present uncertain figures as estimates.
-- executiveBriefAudioScript: a crisp ~140 word (60 second) spoken morning-call brief for the Lead IS Auditor. Start with "Good morning. Ahead of your audit scoping for <entity>, three control priorities stand out." Name the UAE IAA pillar that should lead. No markdown, no bullets, no citations read aloud.
+- executiveBriefAudioScript: a crisp ~70 word (30 second) spoken brief for a commercial audit team. Start with "Good morning. Ahead of your pre-audit for <entity>, three control priorities stand out." No markdown, no bullets, no citations read aloud.
+- Write original summaries in your own words, avoid extended verbatim quotations, and preserve source links. Paraphrasing is not a guarantee of copyright clearance.
 - remediationRoadmap: exactly the periods 2026, 2027, 2028, 2029.
-- eisaaPillarRouting: 3-4 items, pillars only from: Pre-Development System Audit, Post-Development & Fraud Audit, ISO 20000 & ITSM Governance, IS Auditor Capacity & Training.
-- governanceRiskRadar: 2-4 items, categories only from: "TDRA / National Cyber Policy", "Federal Decree-Law No. 35 of 2021 & Governance", "Fraud & Internal Control Risk", "ISO 20000 / Service Continuity".
+- auditWorkstreamRouting: 3-4 commercial audit workstreams, using the existing allowed values.
+- governanceRiskRadar: 2-4 items, categories only from: "Cybersecurity & Data Protection", "Fraud & Internal Control Risk", "ISO 20000 / Service Continuity", "Security & Governance".
 Return JSON only with this shape:
-{"entityName":string,"tickerOrRegistry":string,"sector":string,"jurisdiction":string,"segment":"PUBLIC_SECTOR_INFRA"|"FINANCIAL_CORE_SYSTEMS"|"TELECOM_CLOUD_ITSM"|"ENTERPRISE_ERP_GOV","executiveSummary":string,"executiveBriefAudioScript":string,
+{"entityName":string,"tickerOrRegistry":string,"sector":string,"jurisdiction":string,"segment":"FINANCIAL_CORE_SYSTEMS"|"TELECOM_CLOUD_ITSM"|"B2B_SAAS","executiveSummary":string,"executiveBriefAudioScript":string,
 "auditPosture":{"systemCriticalityTier":string,"controlMaturityPct":number,"openAuditFindingsRatio":number,"iso20000ComplianceScore":number,"meanTimeToRemediateDays":number,"auditRiskPosture":"LOW_RISK"|"MODERATE_WATCH"|"ELEVATED_REVIEW","sourceRefs":number[]},
 "evidenceFlow":{"evidenceCollectionDays":number,"logRetentionDays":number,"findingClosureDays":number,"openRiskExposureAEDMillions":number,"auditToolingMaturity":string,"sourceRefs":number[]},
 "remediationRoadmap":[{"period":string,"findingsToRemediate":number,"workstream":"Pre-Development Control"|"Post-Development Audit"|"Fraud & Access Hardening"}],
 "preDeploymentCoveragePct":number,
 "regulatoryCoverage":[{"framework":string,"coveragePct":number,"regulator":string,"ecosystemPartner":string}],
-"eisaaPillarRouting":[{"pillar":string,"recommendedService":string,"triggerSignal":string,"estimatedRiskExposureAED":string,"confidenceScore":number,"sourceRefs":number[]}],
+"auditWorkstreamRouting":[{"pillar":string,"recommendedService":string,"triggerSignal":string,"estimatedRiskExposureAED":string,"confidenceScore":number,"sourceRefs":number[]}],
 "governanceRiskRadar":[{"category":string,"severity":"INFO"|"WATCH"|"CRITICAL","finding":string,"sourceIndex":number}]}`;
 
 export interface SynthesisResult {
@@ -85,7 +87,7 @@ export async function synthesize(
       ...parsed.evidenceFlow,
       sourceRefs: cleanRefs(parsed.evidenceFlow.sourceRefs),
     },
-    eisaaPillarRouting: parsed.eisaaPillarRouting.map((route) => ({
+    auditWorkstreamRouting: parsed.auditWorkstreamRouting.map((route) => ({
       ...route,
       confidenceScore: Math.max(0, Math.min(100, Math.round(route.confidenceScore))),
       sourceRefs: cleanRefs(route.sourceRefs),

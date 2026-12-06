@@ -1,7 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { Command, Mic } from "lucide-react";
-import { EISAA_COPY } from "@/lib/eisaa-references";
+import { PRODUCT_COPY } from "@/lib/product-copy";
 import { KestrelMark } from "./kestrel-mark";
 import { MacroTicker } from "./macro-ticker";
 import { useTerminal } from "./terminal-context";
@@ -10,7 +10,6 @@ const NAV = [
   { to: "/", label: "Command Center", pillar: "P1" },
   { to: "/sandbox", label: "Audit Sandbox", pillar: "P2" },
   { to: "/roi-model", label: "Impact Model", pillar: "P5" },
-  { to: "/architecture", label: "Architecture", pillar: "P3·4" },
 ] as const;
 
 export function AppHeader() {
@@ -26,7 +25,7 @@ export function AppHeader() {
           </span>
           <div className="leading-none">
             <div className="text-[15px] font-semibold tracking-tight">Kestrel Terminal</div>
-            <div className="eyebrow !text-[9px] mt-1">{EISAA_COPY.headerSubtitle}</div>
+            <div className="eyebrow !text-[9px] mt-1">{PRODUCT_COPY.headerSubtitle}</div>
           </div>
         </Link>
         <nav className="hidden flex-1 items-center gap-1 md:flex">

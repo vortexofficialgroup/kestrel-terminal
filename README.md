@@ -6,7 +6,7 @@
   </a>
 
   <p align="center">
-    <strong>A high-velocity, modern web terminal & workspace interface built with TypeScript, TanStack Start, and Supabase.</strong>
+    <strong>A commercial B2B pre-audit workspace for SaaS, financial technology, telecom, and cloud teams.</strong>
   </p>
 
   <!-- Live Status & Tech Stack Badges -->
@@ -38,7 +38,7 @@
 
   ⚡ Booting Kestrel Terminal v1.0...
   ✔ TanStack Router & SSR engine initialized
-  ✔ Supabase real-time client connected
+  ✔ Supabase Edge Function client connected
   ✔ UI primitives & design tokens mounted
 
   🚀 Ready at https://kestrel-terminal.vercel.app
@@ -50,7 +50,7 @@
 
 ## ✦ Overview
 
-**Kestrel Terminal** is a sleek, keyboard-first web application engineered for speed, clarity, and seamless execution. Designed with a sharp terminal-inspired aesthetic and backed by a type-safe full-stack architecture, it bridges low-latency client interactions with persistent cloud state.
+**Kestrel Terminal** is a B2B pre-audit workspace for commercial software and technology teams. Research and provider calls run through Supabase Edge Functions; generated dossiers and pilot scenarios are saved in browser storage, not the application database.
 
 > 🌐 **Live Deployment:** [kestrel-terminal.vercel.app](https://kestrel-terminal.vercel.app)
 
@@ -62,7 +62,7 @@
 | :--- | :--- | :--- |
 | **Core Language** | `TypeScript` (94.6%) | End-to-end type safety across client, routes, and database schemas |
 | **Framework & Routing** | `TanStack Start` + `Vite` | Type-safe routing, fast HMR, and optimized production builds |
-| **Backend & Auth** | `Supabase` | Real-time database, authentication, and edge persistence |
+| **Backend & APIs** | `Supabase Edge Functions` | Server-side provider calls; no dossier or simulation persistence |
 | **UI & Styling** | `Tailwind CSS` + `shadcn/ui` | Composable, accessible component primitives (`components.json`) |
 | **Runtime & Testing** | `Bun` / `Node.js` + `Vitest` | Ultra-fast package resolution and unit/integration testing |
 

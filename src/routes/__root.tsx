@@ -11,7 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { EISAA_COPY } from "../lib/eisaa-references";
+import { PRODUCT_COPY } from "../lib/product-copy";
 import { Toaster } from "@/components/ui/sonner";
 import { AppHeader } from "@/components/terminal/app-header";
 import { AmbientBackdrop } from "@/components/terminal/ambient-backdrop";
@@ -90,7 +90,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "IS audit, IT governance and cyber risk intelligence terminal for UAE IAA members: cited system dossiers, Lead Auditor briefs and control-gap modelling.",
+          "Commercial IS pre-audit intelligence for B2B SaaS, financial technology, telecom and cloud companies.",
       },
       { name: "author", content: "Kestrel Terminal" },
       {
@@ -100,7 +100,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         property: "og:description",
         content:
-          "Cited audit dossiers, Lead Auditor voice briefs and control-gap modelling for UAE public and private sector IS audit teams.",
+          "Pre-deployment risk reviews, source-linked findings and concise audit briefs for commercial technology teams.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -157,10 +157,14 @@ function RootComponent() {
             </main>
             <footer className="border-t border-white/[0.06] no-print">
               <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 py-4 text-[11px] text-muted-foreground lg:px-6">
-                <span>
-                  Kestrel Terminal · IS Audit, IT Governance & Cyber Risk Intelligence prototype
-                </span>
-                <span className="num">{EISAA_COPY.footerFigures}</span>
+                <span>Kestrel Terminal · Commercial B2B pre-audit intelligence</span>
+                <span className="num">{PRODUCT_COPY.footerFigures}</span>
+                <Link
+                  to="/terms"
+                  className="text-muted-foreground transition-colors hover:text-gold"
+                >
+                  Terms & Conditions
+                </Link>
               </div>
             </footer>
           </div>

@@ -1,18 +1,45 @@
-import { invokeEdge } from "./edge";
 import type { RoiInputs } from "./roi";
 
-export type PilotSimulationResult = { ok: true; id: string; createdAt: string } | { ok: false };
+const STORAGE_KEY = "kestrel:pilot-simulations:v1";
+const MAX_SAVED_SIMULATIONS = 20;
 
-/** Persists an audit-impact run through the `pilot-simulation` Edge Function. */
-export const savePilotSimulation = async ({
-  data,
-}: {
-  data: RoiInputs;
-}): Promise<PilotSimulationResult> => {
-  try {
-    return await invokeEdge<PilotSimulationResult>("pilot-simulation", data);
-  } catch (error) {
-    console.error("Pilot simulation save failed", error);
-    return { ok: false };
+export type PilotSimulationResult =
+  { ok: true; id: string; createdAt: string } | { ok: false; error: string };
+
+interface SavedSimulation {
+  id: string;
+  createdAt: string;
+  inputs: RoiInputs;
+}
+
+/** Saves the current scenario in this browser only. */
+export function savePilotSimulation({ data }: { data: RoiInputs }): PilotSimulationResult {
+  if (typeof window === "undefined") {
+    return { ok: false, error: "Browser storage is only available in a browser." };
   }
-};
+
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(parsed)) {
+      throw new Error("Browser simulation storage has an invalid format.");
+    }
+
+    const result: SavedSimulation = {
+      id: window.crypto.randomUUID(),
+      createdAt: new Date().toISOString(),
+      inputs: data,
+    };
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify([...parsed, result].slice(-MAX_SAVED_SIMULATIONS)),
+    );
+    return { ok: true, id: result.id, createdAt: result.createdAt };
+  } catch (error) {
+    console.error("Browser simulation save failed", error);
+    return {
+      ok: false,
+      error: "Browser storage is unavailable or full. The charter remains a draft.",
+    };
+  }
+}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { queryOptions, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { motion } from "framer-motion";
 import { History, Loader2, Search, Zap } from "lucide-react";
@@ -9,31 +9,32 @@ import { DossierSkeleton, DossierView } from "@/components/terminal/dossier-view
 import { useTerminal } from "@/components/terminal/terminal-context";
 import { SEGMENTS, type InstitutionalDossier } from "@/lib/dossier";
 import { findPreset, PRESET_DOSSIERS } from "@/lib/presets";
-import { getDossier, listRecentDossiers, runResearch } from "@/lib/research.functions";
-
-const recentQuery = queryOptions({
-  queryKey: ["recent-dossiers"],
-  queryFn: () => listRecentDossiers(),
-});
+import {
+  getDossier,
+  listRecentDossiers,
+  runResearch,
+  saveDossierLocally,
+  type RecentDossier,
+} from "@/lib/research.functions";
 
 export const Route = createFileRoute("/sandbox")({
   validateSearch: (s: Record<string, unknown>): { entity?: string; focus?: string } => ({
     ...(typeof s["entity"] === "string" ? { entity: s["entity"] } : {}),
     ...(typeof s["focus"] === "string" ? { focus: s["focus"] } : {}),
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(recentQuery),
   head: () => ({
     meta: [
-      { title: "IS Audit & Governance Sandbox — Kestrel Terminal" },
+      { title: "Company Pre-Audit Sandbox — Kestrel Terminal" },
       {
         name: "description",
         content:
-          "Generate cited IS audit dossiers for UAE public sector systems, financial core platforms, telecom and cloud services, and enterprise ERP — with control gaps, remediation roadmaps and UAE IAA pillar routing.",
+          "Generate source-linked pre-audit dossiers for fictional or commercial B2B SaaS, financial technology, telecom and cloud companies.",
       },
-      { property: "og:title", content: "IS Audit & Governance Sandbox — Kestrel Terminal" },
+      { property: "og:title", content: "Company Pre-Audit Sandbox — Kestrel Terminal" },
       {
         property: "og:description",
-        content: "Cited audit dossiers in seconds, routed to the UAE IAA pillar that should lead.",
+        content:
+          "Source-linked company pre-audits in seconds, with control gaps and remediation priorities.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -45,11 +46,10 @@ export const Route = createFileRoute("/sandbox")({
 function Sandbox() {
   const { entity, focus } = Route.useSearch();
   const navigate = useNavigate({ from: "/sandbox" });
-  const qc = useQueryClient();
-  const { data: recent } = useSuspenseQuery(recentQuery);
   const { setActiveDossier } = useTerminal();
   const research = useServerFn(runResearch);
 
+  const [recent, setRecent] = useState<RecentDossier[]>([]);
   const [query, setQuery] = useState("");
   const [deep, setDeep] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -57,7 +57,7 @@ function Sandbox() {
   const [live, setLive] = useState<{ slug: string; dossier: InstitutionalDossier } | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const preset = findPreset(entity) ?? (!entity ? PRESET_DOSSIERS[1] : undefined);
+  const preset = findPreset(entity) ?? (!entity ? PRESET_DOSSIERS[0] : undefined);
   const needsFetch = !!entity && !preset && live?.slug !== entity;
   const saved = useQuery({
     queryKey: ["dossier", entity],
@@ -79,6 +79,15 @@ function Sandbox() {
   }, [current?.key]);
 
   useEffect(() => {
+    try {
+      setRecent(listRecentDossiers());
+    } catch (error) {
+      console.error("Browser-saved dossiers unavailable", error);
+      toast.error("Saved browser dossiers couldn't be loaded.");
+    }
+  }, []);
+
+  useEffect(() => {
     if (focus === "search") inputRef.current?.focus();
   }, [focus]);
 
@@ -89,7 +98,7 @@ function Sandbox() {
     return () => timers.forEach(clearTimeout);
   }, [loading]);
 
-  const activeSegment = current?.dossier.segment ?? "PUBLIC_SECTOR_INFRA";
+  const activeSegment = current?.dossier.segment ?? "FINANCIAL_CORE_SYSTEMS";
 
   const runSearch = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -103,10 +112,16 @@ function Sandbox() {
       return;
     }
     setLive({ slug: res.slug, dossier: res.dossier });
-    toast.success(
-      `Dossier ready · ${res.sourceCount} sources · ${(res.elapsedMs / 1000).toFixed(1)}s`,
-    );
-    void qc.invalidateQueries({ queryKey: ["recent-dossiers"] });
+    try {
+      saveDossierLocally(res.slug, res.dossier);
+      setRecent(listRecentDossiers());
+      toast.success(
+        `Dossier ready · ${res.sourceCount} sources · ${(res.elapsedMs / 1000).toFixed(1)}s`,
+      );
+    } catch (error) {
+      console.error("Browser dossier save failed", error);
+      toast.error("Dossier is ready for this session, but browser storage couldn't save it.");
+    }
     void navigate({ search: { entity: res.slug } });
   };
 
@@ -114,8 +129,8 @@ function Sandbox() {
     <div className="mx-auto max-w-[1440px] px-4 py-6 lg:px-6 lg:py-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="eyebrow">Pillar 2 · IS Audit, IT Governance & Cyber Risk</div>
-          <h1 className="mt-2 text-3xl font-semibold">IS Audit & Governance Sandbox</h1>
+          <div className="eyebrow">Commercial B2B · IS pre-audit</div>
+          <h1 className="mt-2 text-3xl font-semibold">Company Pre-Audit Sandbox</h1>
         </div>
       </div>
 
@@ -160,7 +175,7 @@ function Sandbox() {
             ref={inputRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Live system search — e.g. UAE Pass, e&, Dubai interbank switch, Federal Customs Authority"
+            placeholder="Search a B2B company or product — e.g. payments API, telecom platform, SaaS workflow"
             className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
             maxLength={120}
           />
@@ -211,7 +226,7 @@ function Sandbox() {
           <DossierSkeleton stage={3} />
         ) : (
           <div className="panel p-10 text-center text-muted-foreground">
-            That audit dossier isn't available. Pick a segment above or run a live system search.
+            That company dossier isn't available. Pick a sector above or run a live company search.
           </div>
         )}
       </div>

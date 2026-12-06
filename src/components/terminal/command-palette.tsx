@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Calculator, Landmark, LayoutDashboard, Mic, Network, Search } from "lucide-react";
+import { Calculator, Landmark, LayoutDashboard, Mic, Search } from "lucide-react";
 import {
   CommandDialog,
   CommandEmpty,
@@ -36,10 +36,10 @@ export function CommandPalette() {
 
   return (
     <CommandDialog open={paletteOpen} onOpenChange={setPaletteOpen}>
-      <CommandInput placeholder="Search audit dossiers, views, actions…" />
+      <CommandInput placeholder="Search sample companies, views, actions…" />
       <CommandList>
         <CommandEmpty>No match.</CommandEmpty>
-        <CommandGroup heading="UAE IS audit dossiers">
+        <CommandGroup heading="Fictional company samples">
           {PRESET_DOSSIERS.map((d) => (
             <CommandItem
               key={d.slug}
@@ -76,12 +76,6 @@ export function CommandPalette() {
         <CommandGroup heading="Views">
           <CommandItem value="command center home" onSelect={() => go(() => navigate({ to: "/" }))}>
             <LayoutDashboard /> Command Center
-          </CommandItem>
-          <CommandItem
-            value="architecture sovereign governance"
-            onSelect={() => go(() => navigate({ to: "/architecture" }))}
-          >
-            <Network /> Sovereign audit architecture
           </CommandItem>
         </CommandGroup>
       </CommandList>

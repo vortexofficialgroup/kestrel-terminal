@@ -1,21 +1,20 @@
 // Canonical server-side dossier types, mirrored from src/lib/dossier.ts.
 
-export type InstitutionalSegment =
-  "PUBLIC_SECTOR_INFRA" | "FINANCIAL_CORE_SYSTEMS" | "TELECOM_CLOUD_ITSM" | "ENTERPRISE_ERP_GOV";
+export type InstitutionalSegment = "FINANCIAL_CORE_SYSTEMS" | "TELECOM_CLOUD_ITSM" | "B2B_SAAS";
 
 export type AuditRiskPosture = "LOW_RISK" | "MODERATE_WATCH" | "ELEVATED_REVIEW";
 
-export type EisaaPillar =
+export type AuditWorkstream =
   | "Pre-Development System Audit"
   | "Post-Development & Fraud Audit"
   | "ISO 20000 & ITSM Governance"
   | "IS Auditor Capacity & Training";
 
 export type RadarCategory =
-  | "TDRA / National Cyber Policy"
-  | "Federal Decree-Law No. 35 of 2021 & Governance"
+  | "Cybersecurity & Data Protection"
   | "Fraud & Internal Control Risk"
-  | "ISO 20000 / Service Continuity";
+  | "ISO 20000 / Service Continuity"
+  | "Security & Governance";
 
 export type Severity = "INFO" | "WATCH" | "CRITICAL";
 export type SearchProvider = "RESEARCH" | "SEARCH" | "REFERENCE";
@@ -70,8 +69,8 @@ export interface InstitutionalDossier {
     regulator: string;
     ecosystemPartner: string;
   }>;
-  eisaaPillarRouting: Array<{
-    pillar: EisaaPillar;
+  auditWorkstreamRouting: Array<{
+    pillar: AuditWorkstream;
     recommendedService: string;
     triggerSignal: string;
     estimatedRiskExposureAED: string;

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { computeRoi, ROI_DEFAULTS } from "./roi";
 
 describe("IS audit capacity & risk-mitigation model", () => {
-  it("uses the UAE IAA defaults: 150 auditors, 5.0 hrs/week, AED 2.5M loss, 18% lift", () => {
+  it("uses the default commercial audit scenario inputs", () => {
     expect(ROI_DEFAULTS).toEqual({
       auditorCount: 150,
       weeklyHoursSaved: 5.0,

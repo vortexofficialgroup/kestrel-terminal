@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { AlertTriangle, ExternalLink, Globe2, Landmark, ShieldCheck } from "lucide-react";
+import { AlertTriangle, ExternalLink, Globe2, ShieldCheck } from "lucide-react";
 import type { InstitutionalDossier, Severity } from "@/lib/dossier";
 import { SEGMENTS, PROVIDER_LABEL } from "@/lib/dossier";
 import { AudioBrief } from "./audio-brief";
@@ -122,7 +122,7 @@ export function DossierView({
               {fm.auditRiskPosture}
             </span>
             {d.isPreset ? (
-              <span className="eyebrow !text-[10px]">Illustrative scenario</span>
+              <span className="eyebrow !text-[10px]">Fictional sample scenario</span>
             ) : (
               <span className="eyebrow !text-[10px] text-emerald">
                 Live · {d.sources.length} sources
@@ -289,20 +289,20 @@ export function DossierView({
           </div>
         </Module>
 
-        {/* 5 UAE IAA pillar routing */}
-        <Module index={4} title="UAE IAA Pillar Routing" code="M-05" className="lg:col-span-7">
+        {/* 5 commercial audit workstream routing */}
+        <Module index={4} title="Audit Focus Routing" code="M-05" className="lg:col-span-7">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="eyebrow !text-[9.5px] text-left">
-                  <th className="pb-2 font-normal">UAE IAA pillar / service</th>
+                  <th className="pb-2 font-normal">Audit workstream / service</th>
                   <th className="pb-2 font-normal">Trigger</th>
                   <th className="pb-2 text-right font-normal">Risk exposure</th>
                   <th className="pb-2 pl-3 text-right font-normal">Conf.</th>
                 </tr>
               </thead>
               <tbody>
-                {d.eisaaPillarRouting.map((r, i) => (
+                {d.auditWorkstreamRouting.map((r, i) => (
                   <tr key={i} className="border-t border-border align-top">
                     <td className="py-2.5 pr-3">
                       <div className="text-[11px] text-gold">{r.pillar}</div>
@@ -328,13 +328,8 @@ export function DossierView({
           </div>
         </Module>
 
-        {/* 4 Regulatory coverage */}
-        <Module
-          index={5}
-          title="Regulatory Coverage & Ecosystem Interfaces"
-          code="M-04"
-          className="lg:col-span-5"
-        >
+        {/* 4 Industry framework coverage */}
+        <Module index={5} title="Industry Framework Coverage" code="M-04" className="lg:col-span-5">
           <ul className="space-y-2.5">
             {d.regulatoryCoverage.map((c) => (
               <li key={c.framework} className="flex items-center gap-3">
@@ -363,7 +358,7 @@ export function DossierView({
         {/* 6 Governance radar */}
         <Module
           index={6}
-          title="TDRA / Cyber & Governance Risk Radar"
+          title="Security & Governance Risk Radar"
           code="M-06"
           className="lg:col-span-7"
         >
@@ -375,8 +370,6 @@ export function DossierView({
               >
                 {c.severity === "CRITICAL" ? (
                   <AlertTriangle className="mt-0.5 size-4 shrink-0 text-crimson" />
-                ) : c.category === "TDRA / National Cyber Policy" ? (
-                  <Landmark className="mt-0.5 size-4 shrink-0 text-azure" />
                 ) : (
                   <ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald" />
                 )}

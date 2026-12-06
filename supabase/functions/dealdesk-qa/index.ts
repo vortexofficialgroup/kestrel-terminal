@@ -89,7 +89,7 @@ Deno.serve(async (req) => {
 
     if (transcribeOnly) return json({ ok: true, transcript }, 200, cors);
 
-    const leadPillar = (dossier?.eisaaPillarRouting ?? [])
+    const leadPillar = (dossier?.auditWorkstreamRouting ?? [])
       .filter((item) => !!item.pillar)
       .sort((a, b) => (b.confidenceScore ?? 0) - (a.confidenceScore ?? 0))[0]?.pillar;
 

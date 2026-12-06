@@ -1,7 +1,21 @@
-import { supabase } from "@/integrations/supabase/client";
-import type { Database } from "@/integrations/supabase/types";
 import { invokeEdge } from "./edge";
-import type { InstitutionalDossier, SearchProvider } from "./dossier";
+import type { InstitutionalDossier } from "./dossier";
+
+const STORAGE_KEY = "kestrel:company-dossiers:v1";
+const MAX_SAVED_DOSSIERS = 12;
+
+interface StoredDossier {
+  slug: string;
+  updatedAt: string;
+  dossier: InstitutionalDossier;
+}
+
+export interface RecentDossier {
+  entity_slug: string;
+  entity_name: string;
+  segment: InstitutionalDossier["segment"];
+  updated_at: string;
+}
 
 export type ResearchResult =
   | {
@@ -13,12 +27,71 @@ export type ResearchResult =
     }
   | { ok: false; error: string };
 
-type DossierRow = Database["public"]["Tables"]["institutional_dossiers"]["Row"];
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
 
-/**
- * Calls the `research-entity` Edge Function: Tavily deep research, direct
- * Gemini synthesis and the dossier upsert all happen server-side.
- */
+function isStoredDossier(value: unknown): value is StoredDossier {
+  if (!isRecord(value) || typeof value.slug !== "string" || typeof value.updatedAt !== "string") {
+    return false;
+  }
+  if (!isRecord(value.dossier)) return false;
+  return (
+    value.dossier.schemaVersion === 2 &&
+    typeof value.dossier.entityName === "string" &&
+    typeof value.dossier.segment === "string"
+  );
+}
+
+function readStoredDossiers(): StoredDossier[] {
+  if (typeof window === "undefined") {
+    throw new Error("Company dossiers can only be read in a browser.");
+  }
+
+  const raw = window.localStorage.getItem(STORAGE_KEY);
+  if (!raw) return [];
+
+  const parsed: unknown = JSON.parse(raw);
+  if (!Array.isArray(parsed)) {
+    throw new Error("Browser dossier storage has an invalid format.");
+  }
+
+  const valid = parsed.filter(isStoredDossier);
+  if (valid.length !== parsed.length) {
+    console.warn("Ignoring malformed records in browser dossier storage.");
+  }
+  return valid;
+}
+
+export function saveDossierLocally(slug: string, dossier: InstitutionalDossier): void {
+  if (typeof window === "undefined") {
+    throw new Error("Company dossiers can only be saved in a browser.");
+  }
+
+  const next: StoredDossier[] = [
+    { slug, updatedAt: new Date().toISOString(), dossier },
+    ...readStoredDossiers().filter((saved) => saved.slug !== slug),
+  ].slice(0, MAX_SAVED_DOSSIERS);
+
+  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+}
+
+export function listRecentDossiers(): RecentDossier[] {
+  return readStoredDossiers()
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+    .map(({ slug, updatedAt, dossier }) => ({
+      entity_slug: slug,
+      entity_name: dossier.entityName,
+      segment: dossier.segment,
+      updated_at: updatedAt,
+    }));
+}
+
+export function getDossier({ data }: { data: { slug: string } }): InstitutionalDossier | null {
+  return readStoredDossiers().find((saved) => saved.slug === data.slug)?.dossier ?? null;
+}
+
+/** Calls the research Edge Function; generated results are stored only by the browser. */
 export const runResearch = async ({
   data,
 }: {
@@ -27,8 +100,6 @@ export const runResearch = async ({
   try {
     return await invokeEdge<ResearchResult>("research-entity", {
       query: data.entity,
-      // "Deep synthesis" also forces a refresh so the Pro model is used on new data.
-      forceRefresh: data.deep ?? false,
       deep: data.deep ?? false,
     });
   } catch (error) {
@@ -40,72 +111,5 @@ export const runResearch = async ({
         ? `The research pipeline couldn't complete this dossier (${detail}). Please try again.`
         : "The research pipeline couldn't complete this dossier. Please try again.",
     };
-  }
-};
-
-/** Reads the recent dossier strip directly from PostgREST (public RLS select). */
-export const listRecentDossiers = async (): Promise<
-  Array<Pick<DossierRow, "entity_slug" | "entity_name" | "segment" | "updated_at">>
-> => {
-  try {
-    const { data, error } = await supabase
-      .from("institutional_dossiers")
-      .select("entity_slug, entity_name, segment, updated_at")
-      .eq("is_preset", false)
-      .order("updated_at", { ascending: false })
-      .limit(12);
-
-    if (error) {
-      console.error("Recent dossiers unavailable", error);
-      return [];
-    }
-
-    return data ?? [];
-  } catch (error) {
-    console.error("Recent dossiers unavailable", error);
-    return [];
-  }
-};
-
-/**
- * Reads a saved dossier directly from PostgREST and normalises provider names
- * stored by older versions of the app. Payloads written before `schemaVersion`
- * 2 are treated as missing so the caller re-runs the research pipeline.
- */
-export const getDossier = async ({
-  data,
-}: {
-  data: { slug: string };
-}): Promise<InstitutionalDossier | null> => {
-  try {
-    const { data: row, error } = await supabase
-      .from("institutional_dossiers")
-      .select("id, dossier_payload")
-      .eq("entity_slug", data.slug)
-      .maybeSingle();
-
-    if (error || !row) return null;
-
-    const payload = row.dossier_payload as unknown as InstitutionalDossier;
-    if (payload?.schemaVersion !== 2) return null;
-
-    const provider = (value: string) =>
-      (value === "TAVILY" ? "RESEARCH" : value === "SERPAPI" ? "SEARCH" : value) as SearchProvider;
-
-    return {
-      ...payload,
-      id: row.id,
-      sources: (payload.sources ?? []).map((source) => ({
-        ...source,
-        provider: provider(source.provider),
-      })),
-      governanceRiskRadar: (payload.governanceRiskRadar ?? []).map((item) => ({
-        ...item,
-        searchProvider: provider(item.searchProvider),
-      })),
-    };
-  } catch (error) {
-    console.error("Dossier lookup unavailable", error);
-    return null;
   }
 };

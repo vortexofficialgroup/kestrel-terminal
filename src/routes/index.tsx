@@ -18,7 +18,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Governance telemetry and the IS audit bottleneck across UAE's public and private sectors, with the live research pipeline that resolves it.",
+          "Commercial pre-audit intelligence for B2B SaaS, financial technology, telecom and cloud companies.",
       },
       { property: "og:title", content: "Command Center — Kestrel Terminal" },
       {
@@ -35,18 +35,18 @@ export const Route = createFileRoute("/")({
 
 const KPIS = [
   {
-    label: "Association charter",
-    value: "Federal Decree-Law No. 35 of 2021",
-    sub: "registered October 2021",
+    label: "Commercial focus",
+    value: "B2B SaaS & digital services",
+    sub: "pre-deployment assurance",
   },
-  { label: "Audit scope", value: "Pre & post-development", sub: "information system audits" },
-  { label: "Core frameworks", value: "ISO 20000 · COBIT", sub: "TDRA cyber standards" },
+  { label: "Audit scope", value: "Pre-deployment & controls", sub: "systems and integrations" },
+  { label: "Core frameworks", value: "SOC 2 · ISO 27001", sub: "PCI DSS · ISO 20000" },
   {
-    label: "Ecosystem partners",
-    value: "TDRA · UAE Cybersecurity Council",
-    sub: "Khazna · Emirates NBD · e&",
+    label: "Use cases",
+    value: "FinTech · Telecom · Cloud",
+    sub: "fictional sample companies",
   },
-  { label: "Primary mandate", value: "ICT protection", sub: "fraud prevention & governance" },
+  { label: "Product mandate", value: "Pre-audit intelligence", sub: "risk mapping & evidence" },
 ];
 
 const NODES = [
@@ -56,15 +56,15 @@ const NODES = [
     ring: "border-azure/40",
     eyebrow: "01 · Ingestion",
     title: "Live multi-source retrieval",
-    body: "TDRA directives, proclamations, vulnerability advisories and audit guidance, with an independent search fallback for niche systems.",
+    body: "Product documentation, industry standards and security advisories, with independent search for niche systems.",
   },
   {
     icon: Sparkles,
     tone: "text-gold",
     ring: "border-gold/50",
     eyebrow: "02 · Synthesis",
-    title: "Sovereign audit synthesis",
-    body: "One governed orchestration core over approved models — repointable to an on-premise or sovereign cloud endpoint.",
+    title: "Commercial pre-audit synthesis",
+    body: "A governed orchestration core over approved models, with support for private or hosted deployment.",
   },
   {
     icon: AudioLines,
@@ -76,11 +76,9 @@ const NODES = [
   },
 ];
 
-const PILLARS = [
+const VIEWS = [
   { n: "P1", t: "Strategic problem fit", to: "/", d: "Command Center" },
   { n: "P2", t: "Product depth", to: "/sandbox", d: "Audit Sandbox" },
-  { n: "P3", t: "Technical architecture", to: "/architecture", d: "Sovereign blueprint" },
-  { n: "P4", t: "Security & compliance", to: "/architecture", d: "TDRA / Federal law matrix" },
   { n: "P5", t: "Capacity & risk impact", to: "/roi-model", d: "Audit impact simulator" },
 ] as const;
 
@@ -107,8 +105,8 @@ function CommandCenter() {
             already mapped.
           </h1>
           <p className="mt-5 max-w-2xl text-base text-muted-foreground md:text-lg">
-            Kestrel turns live governance intelligence into cited audit dossiers for UAE IAA members
-            — routed to the right UAE IAA pillar, and briefed aloud in sixty seconds.
+            Kestrel turns live product and security intelligence into source-linked pre-audit
+            dossiers for B2B software, finance, telecom and cloud teams.
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Button asChild variant="gold" size="lg">
@@ -152,15 +150,14 @@ function CommandCenter() {
         <div className="panel glow-hover p-6 lg:col-span-2">
           <div className="eyebrow">Executive problem thesis</div>
           <h2 className="mt-3 text-2xl font-semibold md:text-3xl">
-            IS auditors spend half a day assembling what the institution already holds in its
+            Commercial audit teams spend hours assembling evidence already scattered across their
             systems.
           </h2>
           <p className="mt-4 max-w-3xl text-muted-foreground">
-            Across UAE's public and private sectors, IS auditors and IT governance teams stitch
-            together system documentation, regulatory directives, prior audit findings and
-            vulnerability advisories by hand before every pre- or post-development review. The
-            result: slower assurance, inconsistent control framing, and fraud or continuity risks
-            that surface after deployment rather than before.
+            B2B SaaS, financial technology and telecom teams stitch together product documentation,
+            control evidence, prior findings and security advisories by hand before each release.
+            The result: slower assurance, inconsistent control framing, and risks that surface after
+            deployment rather than before.
           </p>
         </div>
         <div className="panel glow-hover flex flex-col justify-between p-6">
@@ -168,7 +165,7 @@ function CommandCenter() {
           <div>
             <div className="num text-5xl text-foreground">4–6 hrs</div>
             <div className="mt-2 text-sm text-muted-foreground">
-              manual audit scoping per system review, per auditor
+              manual pre-audit scoping per system review
             </div>
           </div>
           <div className="mt-6 border-t border-white/[0.07] pt-4">
@@ -189,12 +186,6 @@ function CommandCenter() {
               Three nodes from signal to audit assurance
             </h2>
           </div>
-          <Link
-            to="/architecture"
-            className="hidden text-sm text-muted-foreground hover:text-gold md:block"
-          >
-            Full sovereign blueprint →
-          </Link>
         </div>
         <div className="relative mt-6 grid gap-4 md:grid-cols-3">
           <svg
@@ -237,14 +228,12 @@ function CommandCenter() {
         </div>
       </section>
 
-      {/* Pillars */}
+      {/* Views */}
       <section className="mt-14">
-        <div className="eyebrow">Evaluation map</div>
-        <h2 className="mt-2 text-2xl font-semibold">
-          Every view answers one of the five innovation pillars
-        </h2>
-        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {PILLARS.map((p) => (
+        <div className="eyebrow">Explore Kestrel</div>
+        <h2 className="mt-2 text-2xl font-semibold">Choose a live workspace</h2>
+        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {VIEWS.map((p) => (
             <Link
               key={p.n}
               to={p.to}

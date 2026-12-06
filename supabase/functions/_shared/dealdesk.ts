@@ -3,7 +3,7 @@
  *
  * The AuditDesk path is SerpAPI-only, so a web snippet is the only thing it can
  * quote. That cannot answer questions about *this* system's audit file ("which
- * UAE IAA pillar should lead?") and Google has no answer box for them either. When
+ * audit workstream should lead?") and web search has no direct answer for them. When
  * a question asks for analysis the dossier already holds, the answer is
  * assembled from those researched facts verbatim; SerpAPI is not called at all,
  * and the citations come from the dossier.
@@ -34,7 +34,7 @@ export interface DealDeskDossier {
   entityName?: string;
   governanceRiskRadar?: DossierRisk[];
   remediationRoadmap?: DossierRemediation[];
-  eisaaPillarRouting?: DossierPillarRoute[];
+  auditWorkstreamRouting?: DossierPillarRoute[];
 }
 
 export interface DealDeskComposition {
@@ -136,7 +136,7 @@ function remediationParagraph(dossier: DealDeskDossier): string | null {
 }
 
 function pillarParagraph(dossier: DealDeskDossier): string | null {
-  const routes = (dossier.eisaaPillarRouting ?? []).filter((item) => !!item.pillar);
+  const routes = (dossier.auditWorkstreamRouting ?? []).filter((item) => !!item.pillar);
   if (routes.length === 0) return null;
 
   const lead = [...routes].sort((a, b) => (b.confidenceScore ?? 0) - (a.confidenceScore ?? 0))[0];

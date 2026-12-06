@@ -21,7 +21,7 @@ interface DealDeskQaResponse {
 
 interface DossierLite {
   entityName?: string;
-  eisaaPillarRouting?: Array<{ pillar?: string }>;
+  auditWorkstreamRouting?: Array<{ pillar?: string }>;
   sources?: Array<{ url?: string }>;
 }
 
@@ -89,7 +89,7 @@ export const transcribeAudio = async ({
 /**
  * dealdesk-qa: dossier answers for audit-file questions, SerpAPI Google search
  * for everything else (no Gemini). The edge function returns a single answer
- * plus the lead UAE IAA pillar and source URLs; those map onto the UI's shape.
+ * plus the lead audit workstream and source URLs; those map onto the UI's shape.
  */
 export const askDealDesk = async ({
   data,
@@ -131,7 +131,9 @@ export const askDealDesk = async ({
       answer: firstSentence(res.answerText),
       spoken: firstSentence(res.spokenText ?? res.answerText),
       leadPillar:
-        res.leadPillar ?? dossier.eisaaPillarRouting?.[0]?.pillar ?? "Pre-Development System Audit",
+        res.leadPillar ??
+        dossier.auditWorkstreamRouting?.[0]?.pillar ??
+        "Pre-Development System Audit",
       sourceRefs,
     };
   } catch (error) {

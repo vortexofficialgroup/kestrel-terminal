@@ -9,7 +9,7 @@ import { useTerminal } from "./terminal-context";
 type Phase = "idle" | "recording" | "transcribing" | "thinking" | "speaking";
 
 const SUGGESTED =
-  "What are the top two control gaps and fraud risks for this system, and which UAE IAA pillar should lead?";
+  "What are the top two control gaps and fraud risks for this company, and which audit workstream should lead?";
 
 function blobToBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -235,7 +235,7 @@ export function DealDeskDock() {
                   <span className="num">
                     {phase === "transcribing"
                       ? "Transcribing · Voice Agent"
-                      : "Reasoning over dossier · Research Agent"}
+                      : "Checking dossier & live sources"}
                   </span>
                 </div>
               )}

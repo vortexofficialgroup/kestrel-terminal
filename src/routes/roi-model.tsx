@@ -1,16 +1,5 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
-import {
-  CartesianGrid,
-  Line,
-  LineChart,
-  ReferenceDot,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 import { FileText, Printer, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -22,7 +11,6 @@ import {
   formatAEDCompact,
   ROI_ASSUMPTIONS,
   ROI_DEFAULTS,
-  sensitivityCurve,
   type RoiInputs,
 } from "@/lib/roi";
 
@@ -33,7 +21,7 @@ export const Route = createFileRoute("/roi-model")({
       {
         name: "description",
         content:
-          "Model audit hours reclaimed, ICT loss and downtime prevented, and 90-day pilot break-even for UAE IAA member organisations.",
+          "Model audit capacity, risk reduction and pilot break-even for B2B SaaS, financial technology, telecom and cloud companies.",
       },
       {
         property: "og:title",
@@ -41,7 +29,7 @@ export const Route = createFileRoute("/roi-model")({
       },
       {
         property: "og:description",
-        content: "How many pre-deployment audits pay back the platform? Model it live.",
+        content: "How does modeled risk reduction compare with platform cost? Model it live.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -60,7 +48,7 @@ const SLIDERS: Array<{
 }> = [
   {
     key: "auditorCount",
-    label: "Active IS auditors across public & private teams",
+    label: "Active commercial audit professionals",
     min: 25,
     max: 1000,
     step: 5,
@@ -97,36 +85,39 @@ function RoiModel() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [saved, setSaved] = useState<{ id: string; createdAt: string } | null>(null);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "draft">("idle");
-  const save = useServerFn(savePilotSimulation);
   const out = useMemo(() => computeRoi(inputs), [inputs]);
-  const curve = useMemo(() => sensitivityCurve(inputs), [inputs]);
+  const annualPlatformCost = ROI_ASSUMPTIONS.annualPlatformCostAED;
+  const annualModeledBenefit = out.operationalEfficiencyAED + out.lossPreventedAED;
+  const chartScale = Math.max(annualPlatformCost, annualModeledBenefit);
+  const efficiencyWidth = (out.operationalEfficiencyAED / chartScale) * 100;
+  const lossPreventedWidth = (out.lossPreventedAED / chartScale) * 100;
+  const breakEvenPosition = (annualPlatformCost / chartScale) * 100;
 
-  const openSheet = async () => {
+  const openSheet = () => {
     setSheetOpen(true);
     setSaved(null);
     setSaveState("saving");
-    const res = await save({ data: inputs }).catch(() => null);
+    const res = savePilotSimulation({ data: inputs });
     if (res?.ok) {
       setSaved({ id: res.id, createdAt: res.createdAt });
       setSaveState("saved");
       return;
     }
     setSaveState("draft");
-    toast.error("Charter ready, but this scenario couldn't be saved.");
+    toast.error(res.error);
   };
 
   return (
     <div className="mx-auto max-w-[1440px] px-4 py-6 lg:px-6 lg:py-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="eyebrow">Pillar 5 · Capacity & risk impact</div>
+          <div className="eyebrow">B2B pre-audit · Capacity & risk impact</div>
           <h1 className="mt-2 text-3xl font-semibold">
-            IS Audit Capacity & Risk-Mitigation Simulator
+            B2B Audit Capacity & Risk-Mitigation Model
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-            ICT fraud, failed controls and unplanned downtime erode public trust and institutional
-            budgets. Move the levers to see what faster, better-evidenced IS audit coverage is worth
-            for UAE IAA member organisations.
+            Model how faster pre-audits could affect operating capacity and estimated risk exposure
+            for SaaS, financial technology, telecom and cloud companies.
           </p>
         </div>
         <div className="flex gap-2">
@@ -134,7 +125,7 @@ function RoiModel() {
             <RotateCcw /> Reset
           </Button>
           <Button variant="gold" onClick={openSheet}>
-            <FileText /> Export 90-Day UAE IAA Pilot Charter
+            <FileText /> Export 90-Day Pilot Charter
           </Button>
         </div>
       </div>
@@ -200,74 +191,87 @@ function RoiModel() {
           <div className="panel top-hairline p-5">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-semibold">
-                  Loss-prevented sensitivity to detection lift
-                </h3>
+                <h3 className="text-sm font-semibold">Annual modeled value vs. break-even cost</h3>
                 <div className="mt-0.5 text-xs text-muted-foreground">
-                  AED millions per year · current point highlighted
+                  Projected value compared with the annual platform cost
                 </div>
               </div>
               <div className="num text-right text-xs text-muted-foreground">
-                ROI multiple{" "}
-                <span className="text-lg text-emerald">{out.roiMultiple.toFixed(1)}x</span>
+                <span className="block text-lg text-emerald">
+                  {formatAEDCompact(annualModeledBenefit)}
+                </span>
+                <span>{out.roiMultiple.toFixed(1)}x annual cost</span>
               </div>
             </div>
-            <div className="mt-4 h-72">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={curve} margin={{ top: 8, right: 12, left: -8, bottom: 0 }}>
-                  <CartesianGrid stroke="var(--color-border)" vertical={false} />
-                  <XAxis
-                    dataKey="lift"
-                    type="number"
-                    domain={[0, 40]}
-                    tickFormatter={(v) => `${v}%`}
-                    tick={{
-                      fill: "var(--color-muted-foreground)",
-                      fontSize: 11,
-                      fontFamily: "var(--font-mono)",
+            <div
+              className="mt-8"
+              role="img"
+              aria-label={`Annual modeled benefit ${formatAEDCompact(annualModeledBenefit)} compared with annual platform cost ${formatAEDCompact(annualPlatformCost)}. Break-even is marked on the scale.`}
+            >
+              <div className="relative">
+                <div className="relative h-9 overflow-hidden rounded-md border border-white/10 bg-white/[0.035]">
+                  <div
+                    className="absolute inset-y-0 left-0 bg-emerald/80"
+                    style={{ width: `${efficiencyWidth}%` }}
+                  />
+                  <div
+                    className="absolute inset-y-0 bg-gold/85"
+                    style={{
+                      left: `${efficiencyWidth}%`,
+                      width: `${lossPreventedWidth}%`,
                     }}
-                    axisLine={false}
-                    tickLine={false}
                   />
-                  <YAxis
-                    tickFormatter={(v) => `${Math.round(v)}`}
-                    tick={{
-                      fill: "var(--color-muted-foreground)",
-                      fontSize: 11,
-                      fontFamily: "var(--font-mono)",
-                    }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <Tooltip
-                    contentStyle={{
-                      background: "var(--color-popover)",
-                      border: "1px solid var(--color-border)",
-                      borderRadius: 6,
-                      fontFamily: "var(--font-mono)",
-                      fontSize: 12,
-                    }}
-                    formatter={(v: number) => [`AED ${v.toFixed(1)}M`, "Loss prevented"]}
-                    labelFormatter={(l) => `Lift ${l}%`}
-                  />
-                  <Line
-                    type="monotone"
-                    dataKey="lossM"
-                    stroke="var(--color-gold)"
-                    strokeWidth={2}
-                    dot={false}
-                    isAnimationActive={false}
-                  />
-                  <ReferenceDot
-                    x={inputs.detectionLiftPct}
-                    y={out.lossPreventedAED / 1e6}
-                    r={5}
-                    fill="var(--color-gold)"
-                    stroke="var(--color-background)"
-                    strokeWidth={2}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
+                </div>
+                <div
+                  className="absolute -top-3 bottom-0 z-10 w-0.5 bg-foreground shadow-[0_0_8px_oklch(1_0_0/70%)]"
+                  style={{ left: `${breakEvenPosition}%` }}
+                >
+                  <span
+                    className={`absolute -top-6 whitespace-nowrap rounded border border-white/15 bg-background px-2 py-0.5 text-[10px] text-foreground ${
+                      breakEvenPosition < 20
+                        ? "left-0"
+                        : breakEvenPosition > 80
+                          ? "right-0"
+                          : "left-1/2 -translate-x-1/2"
+                    }`}
+                  >
+                    Break-even · {formatAEDCompact(annualPlatformCost)}
+                  </span>
+                </div>
+              </div>
+              <div className="mt-2 flex justify-between text-[10px] text-muted-foreground">
+                <span>AED 0</span>
+                <span>{formatAEDCompact(chartScale)}</span>
+              </div>
+              <div className="mt-5 grid gap-3 text-xs sm:grid-cols-3">
+                <div className="flex items-start gap-2">
+                  <span className="mt-1 size-2 shrink-0 rounded-sm bg-emerald" />
+                  <div>
+                    <div className="text-muted-foreground">Operating efficiency</div>
+                    <div className="num mt-0.5">
+                      {formatAEDCompact(out.operationalEfficiencyAED)}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-start gap-2">
+                  <span className="mt-1 size-2 shrink-0 rounded-sm bg-gold" />
+                  <div>
+                    <div className="text-muted-foreground">Modeled loss avoided</div>
+                    <div className="num mt-0.5">{formatAEDCompact(out.lossPreventedAED)}</div>
+                  </div>
+                </div>
+                <div className="flex items-start gap-2">
+                  <span className="ml-1 mt-1 h-3 w-0.5 shrink-0 bg-foreground" />
+                  <div>
+                    <div className="text-muted-foreground">Annual platform cost</div>
+                    <div className="num mt-0.5">{formatAEDCompact(annualPlatformCost)}</div>
+                  </div>
+                </div>
+              </div>
+              <p className="mt-4 text-[11px] text-muted-foreground">
+                Risk reduction is an estimate, not guaranteed cash savings. The vertical marker
+                shows the annual platform cost the modeled benefit must cover.
+              </p>
             </div>
           </div>
         </div>
@@ -276,15 +280,13 @@ function RoiModel() {
       <Dialog open={sheetOpen} onOpenChange={setSheetOpen}>
         <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>90-Day UAE IAA Member Pilot & Capacity-Building Charter</DialogTitle>
+            <DialogTitle>90-Day Commercial B2B Pre-Audit Pilot Charter</DialogTitle>
           </DialogHeader>
           <div id="term-sheet" className="space-y-4 text-sm">
             <div className="flex items-start justify-between border-b border-border pb-3">
               <div>
-                <div className="font-semibold">Kestrel Terminal × UAE IAA Member Institutions</div>
-                <div className="text-xs text-muted-foreground">
-                  Prepared for UAE IAA technical committee review
-                </div>
+                <div className="font-semibold">Kestrel Terminal × Commercial B2B Client</div>
+                <div className="text-xs text-muted-foreground">Prepared for client evaluation</div>
               </div>
               <div className="num text-right text-[11px] text-muted-foreground">
                 {saved ? (
@@ -305,10 +307,9 @@ function RoiModel() {
               </div>
             </div>
             <Section title="Scope">
-              Proof-of-value for {Math.min(30, inputs.auditorCount)} IS auditors over{" "}
-              {ROI_ASSUMPTIONS.pilotDays} days, deployed inside a sovereign or on-premise cloud
-              boundary with TDRA-aligned controls and a full audit trail for pre- and
-              post-development reviews.
+              Proof-of-value for {Math.min(30, inputs.auditorCount)} commercial audit professionals
+              over {ROI_ASSUMPTIONS.pilotDays} days, with pre-deployment control reviews and
+              browser-local scenario storage.
             </Section>
             <table className="w-full text-sm">
               <tbody>
@@ -342,9 +343,8 @@ function RoiModel() {
               </tbody>
             </table>
             <Section title="Milestones">
-              Weeks 1–2: sandbox setup with the UAE IAA technical committee · Weeks 3–6: pilot
-              cohort of 30 IS auditors & training integration · Weeks 7–12: audit hours saved &
-              pre-development risk report.
+              Weeks 1–2: scope the client environment · Weeks 3–6: run pre-deployment control
+              reviews · Weeks 7–12: evaluate hours saved and prioritized risks.
             </Section>
             <Section title="Success criteria">
               ≥ {inputs.weeklyHoursSaved.toFixed(1)} evidence hours saved per auditor per week
@@ -352,9 +352,8 @@ function RoiModel() {
               attributable pre-deployment audits in the pilot pipeline.
             </Section>
             <Section title="Governance">
-              National data sovereignty, no external model training, role-based access control, a
-              single ephemeral session token and immutable audit logs for the UAE IAA technical
-              committee.
+              Client-controlled access, data minimization, browser-local saved scenarios and
+              independent review of all generated findings before business decisions.
             </Section>
           </div>
           <div className="flex justify-end gap-2 pt-2 no-print">

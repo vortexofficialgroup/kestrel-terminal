@@ -14,7 +14,7 @@ interface TerminalState {
 const Ctx = createContext<TerminalState | null>(null);
 
 export function TerminalProvider({ children }: { children: ReactNode }) {
-  const [activeDossier, setActiveDossier] = useState<InstitutionalDossier>(PRESET_DOSSIERS[1]!);
+  const [activeDossier, setActiveDossier] = useState<InstitutionalDossier>(PRESET_DOSSIERS[0]!);
   const [deskOpen, setDeskOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const value = useMemo(

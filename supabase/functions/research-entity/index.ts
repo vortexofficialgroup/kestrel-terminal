@@ -1,33 +1,23 @@
 import { z } from "npm:zod@3";
 import { requirePublishableKey } from "../_shared/auth.ts";
 import { corsHeaders, originAllowed, preflight } from "../_shared/cors.ts";
-import { slugify, type InstitutionalDossier } from "../_shared/dossier.ts";
+import { slugify } from "../_shared/dossier.ts";
 import { GeminiError } from "../_shared/gemini.ts";
 import { errorMessage, json } from "../_shared/http.ts";
 import { retrieve, synthesize } from "../_shared/research.ts";
-import { adminClient } from "../_shared/supabase.ts";
 
-const SEGMENTS = [
-  "PUBLIC_SECTOR_INFRA",
-  "FINANCIAL_CORE_SYSTEMS",
-  "TELECOM_CLOUD_ITSM",
-  "ENTERPRISE_ERP_GOV",
-] as const;
-
-/** Bumped whenever the dossier payload shape changes; older rows are a cache miss. */
-const DOSSIER_SCHEMA_VERSION = 2;
+const SEGMENTS = ["FINANCIAL_CORE_SYSTEMS", "TELECOM_CLOUD_ITSM", "B2B_SAAS"] as const;
 
 const inputSchema = z.object({
   query: z.string().trim().min(2).max(120).optional(),
   entity: z.string().trim().min(2).max(120).optional(),
   segment: z.enum(SEGMENTS).optional(),
-  forceRefresh: z.boolean().optional().default(false),
   deep: z.boolean().optional().default(false),
 });
 
 /**
- * research-entity: Tavily deep research + Gemini structured synthesis.
- * Cached first by entity_slug, then upserted back into institutional_dossiers.
+ * research-entity: Tavily research + Gemini synthesis. Results are returned to
+ * the browser and are not read from or written to the database.
  */
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return preflight(req);
@@ -51,37 +41,6 @@ Deno.serve(async (req) => {
     const slug = slugify(query);
     if (!slug) return json({ ok: false, error: "Invalid input" }, 400, cors);
 
-    const db = adminClient();
-
-    if (!parsed.data.forceRefresh) {
-      const { data: cached, error: cacheError } = await db
-        .from("institutional_dossiers")
-        .select("id, dossier_payload")
-        .eq("entity_slug", slug)
-        .maybeSingle();
-
-      if (cacheError) console.error("Dossier cache lookup failed", cacheError.message);
-      else if (cached) {
-        const payload = cached.dossier_payload as unknown as InstitutionalDossier;
-        // Legacy dossiers were shaped for the old coverage model. Treat them as a
-        // cache miss so the entity is re-synthesised against the current schema.
-        if (payload?.schemaVersion === DOSSIER_SCHEMA_VERSION) {
-          return json(
-            {
-              ok: true,
-              cached: true,
-              slug,
-              dossier: { ...payload, id: cached.id as string },
-              sourceCount: payload.sources?.length ?? 0,
-              elapsedMs: Date.now() - started,
-            },
-            200,
-            cors,
-          );
-        }
-      }
-    }
-
     const docs = await retrieve(query);
     if (docs.length === 0) {
       return json(
@@ -98,32 +57,11 @@ Deno.serve(async (req) => {
     const segment = parsed.data.segment ?? dossier.segment;
     const record = { ...dossier, segment };
 
-    let id: string | undefined;
-    const { data: row, error: saveError } = await db
-      .from("institutional_dossiers")
-      .upsert(
-        {
-          entity_slug: slug,
-          entity_name: record.entityName,
-          segment,
-          is_preset: false,
-          dossier_payload: record,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "entity_slug" },
-      )
-      .select("id")
-      .single();
-
-    if (saveError) console.error("Dossier save failed", saveError.message);
-    else id = row?.id as string | undefined;
-
     return json(
       {
         ok: true,
-        cached: false,
         slug,
-        dossier: { ...record, id },
+        dossier: record,
         sourceCount: docs.length,
         synthesisModel: model,
         elapsedMs: Date.now() - started,

@@ -15,14 +15,7 @@ export const generatedDossierSchema = z.object({
   tickerOrRegistry: z.string().optional().catch(undefined),
   sector: z.string().catch("Undisclosed"),
   jurisdiction: z.string().catch("Undisclosed"),
-  segment: z
-    .enum([
-      "PUBLIC_SECTOR_INFRA",
-      "FINANCIAL_CORE_SYSTEMS",
-      "TELECOM_CLOUD_ITSM",
-      "ENTERPRISE_ERP_GOV",
-    ])
-    .catch("PUBLIC_SECTOR_INFRA"),
+  segment: z.enum(["FINANCIAL_CORE_SYSTEMS", "TELECOM_CLOUD_ITSM", "B2B_SAAS"]).catch("B2B_SAAS"),
   executiveSummary: z.string().catch(""),
   executiveBriefAudioScript: z.string().catch(""),
   auditPosture: z
@@ -81,7 +74,7 @@ export const generatedDossierSchema = z.object({
       }),
     )
     .catch([]),
-  eisaaPillarRouting: z
+  auditWorkstreamRouting: z
     .array(
       z.object({
         pillar: z
@@ -105,12 +98,12 @@ export const generatedDossierSchema = z.object({
       z.object({
         category: z
           .enum([
-            "TDRA / National Cyber Policy",
-            "Federal Decree-Law No. 35 of 2021 & Governance",
+            "Cybersecurity & Data Protection",
             "Fraud & Internal Control Risk",
             "ISO 20000 / Service Continuity",
+            "Security & Governance",
           ])
-          .catch("TDRA / National Cyber Policy"),
+          .catch("Cybersecurity & Data Protection"),
         severity: z.enum(["INFO", "WATCH", "CRITICAL"]).catch("INFO"),
         finding: z.string(),
         sourceIndex: z.coerce.number().int().optional().catch(undefined),

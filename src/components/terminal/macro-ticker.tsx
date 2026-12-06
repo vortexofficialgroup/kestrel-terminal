@@ -1,6 +1,6 @@
-import { EISAA_COPY, EISAA_TICKER } from "@/lib/eisaa-references";
+import { PRODUCT_COPY, PRODUCT_TICKER } from "@/lib/product-copy";
 
-const ITEMS = EISAA_TICKER;
+const ITEMS = PRODUCT_TICKER;
 
 export function MacroTicker() {
   const row = (
@@ -31,7 +31,7 @@ export function MacroTicker() {
           <span className="absolute inset-0 rounded-full bg-emerald animate-pulse-dot" />
           <span className="absolute inset-0 rounded-full bg-emerald blur-[3px] opacity-70" />
         </span>
-        <span className="eyebrow !text-[10px] text-emerald">{EISAA_COPY.tickerBadge}</span>
+        <span className="eyebrow !text-[10px] text-emerald">{PRODUCT_COPY.tickerBadge}</span>
       </div>
       <div className="flex animate-ticker">
         {row}
