@@ -45,6 +45,7 @@ type RoiSliderKey = Exclude<keyof RoiInputs, "companyRiskExposureAED">;
 const SLIDERS: Array<{
   key: RoiSliderKey;
   label: string;
+  description: string;
   min: number;
   max: number;
   step: number;
@@ -53,6 +54,7 @@ const SLIDERS: Array<{
   {
     key: "auditorCount",
     label: "Active commercial audit professionals",
+    description: "Set the team size used to estimate available audit capacity.",
     min: 25,
     max: 1000,
     step: 5,
@@ -61,6 +63,8 @@ const SLIDERS: Array<{
   {
     key: "weeklyHoursSaved",
     label: "Manual scoping & evidence hours saved / auditor / week",
+    description:
+      "Estimate time returned to each auditor through faster scoping and evidence collection.",
     min: 0.5,
     max: 12,
     step: 0.5,
@@ -69,6 +73,8 @@ const SLIDERS: Array<{
   {
     key: "avgLossPreventedAED",
     label: "Company risk exposure at stake per modeled audit",
+    description:
+      "Company exposure allocated to each audit; the annual result is capped at dossier exposure.",
     min: 0,
     max: 20_000_000,
     step: 1_000,
@@ -77,6 +83,7 @@ const SLIDERS: Array<{
   {
     key: "detectionLiftPct",
     label: "Pre-deployment coverage gap addressed",
+    description: "Set how much of the uncovered control area the audit program could address.",
     min: 0,
     max: 40,
     step: 0.5,
@@ -158,27 +165,40 @@ function RoiModel() {
         </div>
       </div>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-[380px_1fr]">
-        <div className="panel top-hairline space-y-7 p-5">
-          <div className="rounded-lg border border-gold/20 bg-gold/[0.04] p-3">
+      <div className="mt-8 grid gap-6 xl:grid-cols-12">
+        <section className="panel top-hairline space-y-6 p-6 xl:col-span-4">
+          <div className="border-b border-white/[0.07] pb-4">
+            <h2 className="text-base font-semibold">Scenario controls</h2>
+            <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+              Adjust the operating assumptions to explore how audit capacity and company-specific
+              risk estimates change.
+            </p>
+          </div>
+          <div className="rounded-xl border border-gold/20 bg-gold/[0.04] p-5">
             <div className="eyebrow !text-[10px]">Synthesized dossier assumptions</div>
-            <div className="mt-1 text-sm font-medium">{activeDossier.entityName}</div>
-            <div className="mt-1 text-xs text-muted-foreground">
+            <div className="mt-2 text-base font-medium">{activeDossier.entityName}</div>
+            <div className="mt-2 text-xs leading-relaxed text-muted-foreground">
               Modeled open risk exposure: {formatAEDCompact(companyRiskExposureAED)} ·
               Pre-deployment coverage: {activeDossier.preDeploymentCoveragePct.toFixed(0)}%
             </div>
-            <div className="mt-2 text-[10px] text-muted-foreground">
-              Estimates only; adjust the assumptions below before using them.
+            <div className="mt-3 border-t border-gold/15 pt-3 text-[11px] leading-relaxed text-muted-foreground">
+              Starting values come from this synthesized dossier. Figures are estimates; review the
+              assumptions below before relying on them.
             </div>
           </div>
           {SLIDERS.map((s) => (
-            <div key={s.key}>
-              <div className="flex items-baseline justify-between gap-3">
-                <label className="text-sm text-muted-foreground">{s.label}</label>
-                <span className="num text-sm text-gold">{s.fmt(inputs[s.key])}</span>
+            <div key={s.key} className="rounded-xl border border-white/[0.07] bg-white/[0.025] p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <label className="text-sm font-medium">{s.label}</label>
+                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                    {s.description}
+                  </p>
+                </div>
+                <span className="num shrink-0 text-sm text-gold">{s.fmt(inputs[s.key])}</span>
               </div>
               <Slider
-                className="mt-3"
+                className="mt-5"
                 min={s.min}
                 max={s.max}
                 step={s.step}
@@ -188,9 +208,12 @@ function RoiModel() {
               />
             </div>
           ))}
-          <div className="border-t border-border pt-4">
-            <div className="eyebrow !text-[10px]">Model assumptions</div>
-            <dl className="mt-2 grid grid-cols-2 gap-y-1.5 text-xs">
+          <div className="rounded-xl border border-white/[0.07] p-4">
+            <div className="eyebrow !text-[10px]">Fixed model assumptions</div>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+              Shared calculation constants applied to every scenario.
+            </p>
+            <dl className="mt-4 grid grid-cols-2 gap-y-2 text-xs">
               <dt className="text-muted-foreground">Working weeks / yr</dt>
               <dd className="num text-right">{ROI_ASSUMPTIONS.workingWeeksPerYear}</dd>
               <dt className="text-muted-foreground">Loaded auditor cost / hr</dt>
@@ -205,50 +228,63 @@ function RoiModel() {
               </dd>
             </dl>
           </div>
-        </div>
+        </section>
 
-        <div className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-3">
-            <OutputCard
-              eyebrow="Audit capacity reclaimed"
-              value={`${Math.round(out.annualHoursReclaimed).toLocaleString()} hrs`}
-              sub={`${formatAEDCompact(out.operationalEfficiencyAED)} operating cost efficiency / yr`}
-            />
-            <OutputCard
-              eyebrow="Estimated company exposure addressed"
-              value={formatAEDCompact(out.lossPreventedAED)}
-              sub={`${inputs.detectionLiftPct.toFixed(1)}% modeled against ${activeDossier.entityName}`}
-              gold
-            />
-            <OutputCard
-              eyebrow="Break-even coverage"
-              value={`${Number.isFinite(out.breakEvenAudits) ? out.breakEvenAudits : "—"} audits`}
-              sub={`Closing ${out.breakEvenAudits} pre-deployment audit${out.breakEvenAudits === 1 ? "" : "s"} pays back 100% of annual platform cost`}
-            />
+        <div className="space-y-6 xl:col-span-8">
+          <div>
+            <div className="mb-4 border-b border-white/[0.07] pb-4">
+              <h2 className="text-base font-semibold">Projected impact</h2>
+              <p className="mt-1.5 max-w-3xl text-xs leading-relaxed text-muted-foreground">
+                Company-specific estimates combine modeled team capacity with exposure and coverage
+                figures from the active synthesized dossier.
+              </p>
+            </div>
+            <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+              <OutputCard
+                eyebrow="Audit capacity reclaimed"
+                value={`${Math.round(out.annualHoursReclaimed).toLocaleString()} hrs`}
+                description="Estimated annual time returned to the modeled audit team."
+                sub={`${formatAEDCompact(out.operationalEfficiencyAED)} operating cost efficiency / yr`}
+              />
+              <OutputCard
+                eyebrow="Estimated company exposure addressed"
+                value={formatAEDCompact(out.lossPreventedAED)}
+                description="Modeled annual risk impact, capped at this company's dossier exposure."
+                sub={`${inputs.detectionLiftPct.toFixed(1)}% modeled against ${activeDossier.entityName}`}
+                gold
+              />
+              <OutputCard
+                eyebrow="Break-even coverage"
+                value={`${Number.isFinite(out.breakEvenAudits) ? out.breakEvenAudits : "—"} audits`}
+                description="Estimated number of audits needed to cover the annual platform-cost assumption."
+                sub={`Closing ${out.breakEvenAudits} pre-deployment audit${out.breakEvenAudits === 1 ? "" : "s"} pays back 100% of annual platform cost`}
+              />
+            </div>
           </div>
 
-          <div className="panel top-hairline p-5">
-            <div className="flex items-center justify-between">
+          <section className="panel top-hairline p-6 md:p-7">
+            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/[0.07] pb-4">
               <div>
-                <h3 className="text-sm font-semibold">Annual modeled value vs. break-even cost</h3>
-                <div className="mt-0.5 text-xs text-muted-foreground">
-                  Projected value compared with the annual platform cost
-                </div>
+                <h3 className="text-base font-semibold">Annual value vs. break-even cost</h3>
+                <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-muted-foreground">
+                  Compare estimated operating efficiency and company exposure addressed with the
+                  annual platform cost assumption. The marker shows the break-even threshold.
+                </p>
               </div>
-              <div className="num text-right text-xs text-muted-foreground">
-                <span className="block text-lg text-emerald">
+              <div className="num rounded-lg border border-emerald/20 bg-emerald/[0.05] px-4 py-3 text-right text-xs text-muted-foreground">
+                <span className="block text-xl text-emerald">
                   {formatAEDCompact(annualModeledBenefit)}
                 </span>
                 <span>{out.roiMultiple.toFixed(1)}x annual cost</span>
               </div>
             </div>
             <div
-              className="mt-8"
+              className="mt-10"
               role="img"
               aria-label={`Annual modeled benefit ${formatAEDCompact(annualModeledBenefit)} compared with annual platform cost ${formatAEDCompact(annualPlatformCost)}. Break-even is marked on the scale.`}
             >
               <div className="relative">
-                <div className="relative h-9 overflow-hidden rounded-md border border-white/10 bg-white/[0.035]">
+                <div className="relative h-12 overflow-hidden rounded-lg border border-white/10 bg-white/[0.035]">
                   <div
                     className="absolute inset-y-0 left-0 bg-emerald/80"
                     style={{ width: `${efficiencyWidth}%` }}
@@ -282,8 +318,8 @@ function RoiModel() {
                 <span>AED 0</span>
                 <span>{formatAEDCompact(chartScale)}</span>
               </div>
-              <div className="mt-5 grid gap-3 text-xs sm:grid-cols-3">
-                <div className="flex items-start gap-2">
+              <div className="mt-7 grid gap-3 text-xs sm:grid-cols-3">
+                <div className="flex items-start gap-3 rounded-lg border border-white/[0.07] p-4">
                   <span className="mt-1 size-2 shrink-0 rounded-sm bg-emerald" />
                   <div>
                     <div className="text-muted-foreground">Operating efficiency</div>
@@ -292,14 +328,14 @@ function RoiModel() {
                     </div>
                   </div>
                 </div>
-                <div className="flex items-start gap-2">
+                <div className="flex items-start gap-3 rounded-lg border border-white/[0.07] p-4">
                   <span className="mt-1 size-2 shrink-0 rounded-sm bg-gold" />
                   <div>
                     <div className="text-muted-foreground">Modeled loss avoided</div>
                     <div className="num mt-0.5">{formatAEDCompact(out.lossPreventedAED)}</div>
                   </div>
                 </div>
-                <div className="flex items-start gap-2">
+                <div className="flex items-start gap-3 rounded-lg border border-white/[0.07] p-4">
                   <span className="ml-1 mt-1 h-3 w-0.5 shrink-0 bg-foreground" />
                   <div>
                     <div className="text-muted-foreground">Annual platform cost</div>
@@ -307,12 +343,12 @@ function RoiModel() {
                   </div>
                 </div>
               </div>
-              <p className="mt-4 text-[11px] text-muted-foreground">
+              <p className="mt-5 rounded-lg bg-white/[0.025] p-4 text-[11px] leading-relaxed text-muted-foreground">
                 Risk reduction is an estimate, not guaranteed cash savings. The vertical marker
                 shows the annual platform cost the modeled benefit must cover.
               </p>
             </div>
-          </div>
+          </section>
         </div>
       </div>
 
@@ -666,17 +702,19 @@ function PilotMilestone({ title, children }: { title: string; children: React.Re
 function OutputCard({
   eyebrow,
   value,
+  description,
   sub,
   gold,
 }: {
   eyebrow: string;
   value: string;
+  description: string;
   sub: string;
   gold?: boolean;
 }) {
   return (
     <div
-      className={`panel glow-hover top-hairline group relative overflow-hidden p-5 ${
+      className={`panel glow-hover top-hairline group relative flex min-h-56 flex-col overflow-hidden p-6 ${
         gold ? "shadow-gold !border-gold/35" : ""
       }`}
     >
@@ -685,13 +723,16 @@ function OutputCard({
       )}
       <div className="eyebrow !text-[10px]">{eyebrow}</div>
       <div
-        className={`num mt-2 text-3xl transition-all duration-500 ${
+        className={`num mt-4 text-3xl transition-all duration-500 ${
           gold ? "text-gold drop-shadow-[0_0_22px_oklch(0.8_0.13_90/35%)]" : "text-foreground"
         }`}
       >
         {value}
       </div>
-      <div className="mt-2 text-xs text-muted-foreground">{sub}</div>
+      <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{description}</p>
+      <div className="mt-auto border-t border-white/[0.07] pt-4 text-xs leading-relaxed text-foreground/80">
+        {sub}
+      </div>
     </div>
   );
 }
