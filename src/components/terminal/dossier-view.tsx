@@ -28,20 +28,27 @@ function Module({
   index,
   title,
   code,
+  description,
   children,
   className = "",
 }: {
   index: number;
   title: string;
   code: string;
+  description: string;
   children: React.ReactNode;
   className?: string;
 }) {
   return (
-    <motion.section {...reveal(index)} className={`panel glow-hover p-4 ${className}`}>
-      <div className="mb-3 flex items-center justify-between">
-        <h3 className="text-sm font-semibold">{title}</h3>
-        <span className="eyebrow !text-[10px]">{code}</span>
+    <motion.section {...reveal(index)} className={`panel glow-hover p-5 md:p-6 ${className}`}>
+      <div className="mb-5 flex items-start justify-between gap-4 border-b border-white/[0.07] pb-4">
+        <div>
+          <h3 className="text-base font-semibold">{title}</h3>
+          <p className="mt-1.5 max-w-3xl text-xs leading-relaxed text-muted-foreground">
+            {description}
+          </p>
+        </div>
+        <span className="eyebrow shrink-0 !text-[10px]">{code}</span>
       </div>
       {children}
     </motion.section>
@@ -115,7 +122,7 @@ export function DossierView({
   const evidenceCycleDays = ef.evidenceCollectionDays + ef.findingClosureDays;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {/* Header */}
       <motion.div {...reveal(0)} className="grid gap-4 lg:grid-cols-[1fr_380px]">
         <div className="panel top-hairline p-5">
@@ -151,15 +158,16 @@ export function DossierView({
         <AudioBrief script={d.executiveBriefAudioScript} cacheKey={cacheKey} />
       </motion.div>
 
-      <div className="grid gap-4 lg:grid-cols-12">
+      <div className="grid gap-5 xl:grid-cols-12">
         {/* 1 Control posture */}
         <Module
           index={1}
           title="Control Posture & Audit Maturity"
           code="M-01"
-          className="lg:col-span-5"
+          description="A baseline view of criticality, control maturity, unresolved findings, and readiness for pre-deployment assurance."
+          className="xl:col-span-6"
         >
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <Metric
               label="System criticality"
               value={fm.systemCriticalityTier}
@@ -193,9 +201,10 @@ export function DossierView({
           index={2}
           title="Remediation Roadmap & Control Hardening"
           code="M-03"
-          className="lg:col-span-7"
+          description="Shows how the dossier’s planned finding reductions are distributed across control, audit, and access workstreams over time."
+          className="xl:col-span-6"
         >
-          <div className="h-52">
+          <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={roadmap} margin={{ top: 4, right: 8, left: -12, bottom: 0 }}>
                 <CartesianGrid stroke="var(--color-border)" vertical={false} />
@@ -253,9 +262,10 @@ export function DossierView({
           index={3}
           title="Evidence Flow & Remediation Velocity"
           code="M-02"
-          className="lg:col-span-5"
+          description="Highlights the time needed to gather evidence, retain logs, and close findings, alongside the modeled exposure that remains open."
+          className="xl:col-span-6"
         >
-          <div className="space-y-2.5">
+          <div className="space-y-4">
             {[
               { k: "Evidence", v: ef.evidenceCollectionDays, c: "bg-azure" },
               { k: "Logs", v: ef.logRetentionDays, c: "bg-gold" },
@@ -263,7 +273,7 @@ export function DossierView({
             ].map((r) => (
               <div key={r.k} className="flex items-center gap-3">
                 <span className="num w-14 text-xs text-muted-foreground">{r.k}</span>
-                <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
+                <div className="h-3 flex-1 overflow-hidden rounded-full bg-muted">
                   <motion.div
                     initial={{ width: 0 }}
                     animate={{ width: `${Math.min(100, r.v / 3.65)}%` }}
@@ -275,7 +285,7 @@ export function DossierView({
               </div>
             ))}
           </div>
-          <div className="mt-4 grid grid-cols-2 gap-2">
+          <div className="mt-6 grid grid-cols-2 gap-3">
             <Metric label="Evidence-to-closure" value={`${Math.round(evidenceCycleDays)}d`} />
             <Metric
               label="Open risk exposure"
@@ -283,7 +293,7 @@ export function DossierView({
               tone="text-gold"
             />
           </div>
-          <div className="mt-3 flex items-center justify-between gap-2 text-xs text-muted-foreground">
+          <div className="mt-5 flex items-center justify-between gap-2 text-xs text-muted-foreground">
             <span>
               Audit tooling maturity:{" "}
               <span className="text-foreground">{ef.auditToolingMaturity}</span>
@@ -293,11 +303,17 @@ export function DossierView({
         </Module>
 
         {/* 5 commercial audit workstream routing */}
-        <Module index={4} title="Audit Focus Routing" code="M-05" className="lg:col-span-7">
+        <Module
+          index={4}
+          title="Audit Focus Routing"
+          code="M-05"
+          description="Maps observed signals to recommended audit services, explains why each workstream is relevant, and shows its estimated exposure and confidence."
+          className="xl:col-span-12"
+        >
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="eyebrow !text-[9.5px] text-left">
+                <tr className="eyebrow !text-[10px] text-left">
                   <th className="pb-2 font-normal">Audit workstream / service</th>
                   <th className="pb-2 font-normal">Trigger</th>
                   <th className="pb-2 text-right font-normal">Risk exposure</th>
@@ -307,17 +323,17 @@ export function DossierView({
               <tbody>
                 {auditWorkstreamRouting.map((r, i) => (
                   <tr key={i} className="border-t border-border align-top">
-                    <td className="py-2.5 pr-3">
-                      <div className="text-[11px] text-gold">{r.pillar}</div>
-                      <div className="mt-0.5">{r.recommendedService}</div>
+                    <td className="py-4 pr-5">
+                      <div className="text-xs text-gold">{r.pillar}</div>
+                      <div className="mt-1 text-sm">{r.recommendedService}</div>
                     </td>
-                    <td className="py-2.5 pr-3 text-muted-foreground">
+                    <td className="py-4 pr-5 text-sm leading-relaxed text-muted-foreground">
                       {r.triggerSignal} <SourceBadges refs={r.sourceRefs} sources={sources} />
                     </td>
-                    <td className="num py-2.5 text-right whitespace-nowrap">
+                    <td className="num py-4 text-right text-sm whitespace-nowrap">
                       {r.estimatedRiskExposureAED}
                     </td>
-                    <td className="py-2.5 pl-3 text-right">
+                    <td className="py-4 pl-5 text-right">
                       <span
                         className={`num text-xs ${r.confidenceScore >= 75 ? "text-emerald" : r.confidenceScore >= 55 ? "text-amber" : "text-muted-foreground"}`}
                       >
@@ -332,8 +348,14 @@ export function DossierView({
         </Module>
 
         {/* 4 Industry framework coverage */}
-        <Module index={5} title="Industry Framework Coverage" code="M-04" className="lg:col-span-5">
-          <ul className="space-y-2.5">
+        <Module
+          index={5}
+          title="Industry Framework Coverage"
+          code="M-04"
+          description="Summarizes the dossier’s estimated alignment with relevant standards and the regulator or ecosystem associated with each framework."
+          className="xl:col-span-6"
+        >
+          <ul className="space-y-4">
             {regulatoryCoverage.map((c) => (
               <li key={c.framework} className="flex items-center gap-3">
                 <Globe2 className="size-3.5 shrink-0 text-azure" />
@@ -363,13 +385,14 @@ export function DossierView({
           index={6}
           title="Security & Governance Risk Radar"
           code="M-06"
-          className="lg:col-span-7"
+          description="Prioritized security, fraud, governance, and continuity signals to validate with company stakeholders before treating them as confirmed findings."
+          className="xl:col-span-6"
         >
-          <ul className="space-y-2">
+          <ul className="grid gap-3 md:grid-cols-2">
             {governanceRiskRadar.map((c, i) => (
               <li
                 key={i}
-                className="flex gap-3 rounded-md border border-border bg-background/40 p-2.5"
+                className="flex min-h-32 gap-3 rounded-lg border border-border bg-background/40 p-4"
               >
                 {c.severity === "CRITICAL" ? (
                   <AlertTriangle className="mt-0.5 size-4 shrink-0 text-crimson" />
@@ -385,7 +408,7 @@ export function DossierView({
                       {c.severity}
                     </span>
                   </div>
-                  <p className="mt-1 text-sm">{c.finding}</p>
+                  <p className="mt-2 text-sm leading-relaxed">{c.finding}</p>
                   {c.sourceUrl && (
                     <a
                       href={c.sourceUrl}
@@ -405,12 +428,18 @@ export function DossierView({
       </div>
 
       {/* Sources */}
-      <motion.section {...reveal(7)} className="panel p-4">
-        <div className="mb-3 flex items-center justify-between">
-          <h3 className="text-sm font-semibold">Source ledger</h3>
-          <span className="eyebrow !text-[10px]">Every badge resolves to a URL</span>
+      <motion.section {...reveal(7)} className="panel p-5 md:p-6">
+        <div className="mb-5 flex items-start justify-between gap-4 border-b border-white/[0.07] pb-4">
+          <div>
+            <h3 className="text-base font-semibold">Source ledger</h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+              Trace cited claims and recommendations back to their originating references. Select
+              any source to inspect it.
+            </p>
+          </div>
+          <span className="eyebrow shrink-0 !text-[10px]">{sources.length} references</span>
         </div>
-        <ol className="grid gap-x-6 gap-y-1.5 md:grid-cols-2">
+        <ol className="grid gap-x-8 gap-y-3 md:grid-cols-2">
           {sources.map((s, i) => (
             <li key={s.url + i} className="flex items-start gap-2 text-xs">
               <SourceBadge index={i} source={s} />
