@@ -575,6 +575,10 @@
   }
 }
 
+@page {
+  margin: 14mm 13mm;
+}
+
 @media print {
   html, body {
     background: #fff !important;
@@ -614,5 +618,28 @@
     box-shadow: none !important;
   }
   [role="dialog"] .no-print { display: none !important; }
-  #term-sheet { page-break-inside: avoid; }
+  #term-sheet {
+    max-width: none !important;
+    padding: 0 !important;
+    font-size: 10pt;
+    page-break-inside: auto;
+    break-inside: auto;
+  }
+  #term-sheet a {
+    color: #1e40af !important;
+    text-decoration: underline !important;
+  }
+  #term-sheet table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  #term-sheet tr,
+  #term-sheet .report-section,
+  #term-sheet li {
+    page-break-inside: avoid;
+    break-inside: avoid-page;
+  }
+  [role="dialog"] [data-slot="dialog-close"] {
+    display: none !important;
+  }
 }

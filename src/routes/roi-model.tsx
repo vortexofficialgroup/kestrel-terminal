@@ -14,6 +14,7 @@ import {
   ROI_ASSUMPTIONS,
   type RoiInputs,
 } from "@/lib/roi";
+import { PROVIDER_LABEL } from "@/lib/dossier";
 
 export const Route = createFileRoute("/roi-model")({
   head: () => ({
@@ -109,6 +110,16 @@ function RoiModel() {
   const lossPreventedWidth = (out.lossPreventedAED / chartScale) * 100;
   const breakEvenPosition = (annualPlatformCost / chartScale) * 100;
   const companyRiskExposureAED = companyInputs.companyRiskExposureAED ?? 0;
+  const sources = activeDossier.sources ?? [];
+  const sourceNumbers = new Map(sources.map((source, index) => [source.url, index + 1]));
+  const sourceCitations = (refs?: number[]) =>
+    (refs ?? [])
+      .filter((index) => Number.isInteger(index) && index >= 0 && index < sources.length)
+      .map((index) => `[${index + 1}]`)
+      .join(", ");
+  const breakEvenLabel = Number.isFinite(out.breakEvenAudits)
+    ? `${out.breakEvenAudits} pre-deployment audits`
+    : "Not reached under current assumptions";
 
   const openSheet = () => {
     setSheetOpen(true);
@@ -306,20 +317,32 @@ function RoiModel() {
       </div>
 
       <Dialog open={sheetOpen} onOpenChange={setSheetOpen}>
-        <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
+        <DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto bg-white p-2 text-slate-900 sm:p-6">
           <DialogHeader>
-            <DialogTitle>90-Day {activeDossier.entityName} Pre-Audit Pilot Charter</DialogTitle>
+            <DialogTitle className="text-slate-950">
+              Executive Audit Impact & Pilot Brief
+            </DialogTitle>
           </DialogHeader>
-          <div id="term-sheet" className="space-y-4 text-sm">
-            <div className="flex items-start justify-between border-b border-border pb-3">
+          <div
+            id="term-sheet"
+            className="report-sheet space-y-7 bg-white p-6 text-sm text-slate-900"
+          >
+            <div className="flex items-start justify-between gap-6 border-b border-slate-200 pb-5">
               <div>
-                <div className="font-semibold">Kestrel Terminal × {activeDossier.entityName}</div>
-                <div className="text-xs text-muted-foreground">Prepared for client evaluation</div>
+                <div className="eyebrow !text-[10px] !text-amber-700">
+                  Kestrel Terminal · Confidential draft
+                </div>
+                <h2 className="mt-2 text-2xl font-semibold text-slate-950">
+                  {activeDossier.entityName}
+                </h2>
+                <p className="mt-1 text-sm text-slate-600">
+                  Company-specific audit impact assessment and 90-day pilot charter
+                </p>
               </div>
-              <div className="num text-right text-[11px] text-muted-foreground">
+              <div className="num shrink-0 text-right text-[11px] text-slate-500">
                 {saved ? (
                   <>
-                    Ref {saved.id.slice(0, 8).toUpperCase()}
+                    Ref · {saved.id.slice(0, 8).toUpperCase()}
                     <br />
                     {new Date(saved.createdAt).toLocaleDateString("en-GB")}
                   </>
@@ -327,65 +350,237 @@ function RoiModel() {
                   "Saving…"
                 ) : (
                   <>
-                    Draft
+                    Draft · prepared
                     <br />
                     {new Date().toLocaleDateString("en-GB")}
                   </>
                 )}
               </div>
             </div>
-            <Section title="Scope">
-              Proof-of-value for {Math.min(30, inputs.auditorCount)} commercial audit professionals
-              over {ROI_ASSUMPTIONS.pilotDays} days, with pre-deployment control reviews and
-              browser-local scenario storage.
-            </Section>
-            <table className="w-full text-sm">
-              <tbody>
-                {[
-                  ["Active IS auditors modelled", `${inputs.auditorCount}`],
+            <ReportSection title="Executive summary">
+              {activeDossier.executiveSummary}
+            </ReportSection>
+
+            <section className="report-section">
+              <ReportHeading>Modeled impact snapshot</ReportHeading>
+              <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+                <ReportMetric
+                  label="Annual capacity reclaimed"
+                  value={`${Math.round(out.annualHoursReclaimed).toLocaleString()} hrs`}
+                />
+                <ReportMetric
+                  label="Modeled annual exposure addressed"
+                  value={formatAEDCompact(out.lossPreventedAED)}
+                />
+                <ReportMetric
+                  label={`${ROI_ASSUMPTIONS.pilotDays}-day modeled impact`}
+                  value={formatAEDCompact(out.pilotLossPreventedAED)}
+                />
+                <ReportMetric
+                  label="Modeled value / platform cost"
+                  value={`${out.roiMultiple.toFixed(1)}×`}
+                />
+              </div>
+              <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
+                Estimates are scenario outputs, not guaranteed savings. The exposure impact is
+                capped at the total risk exposure in the synthesized dossier.
+              </p>
+            </section>
+
+            <section className="report-section">
+              <ReportHeading>Company and control profile</ReportHeading>
+              <ReportTable
+                rows={[
+                  ["Sector", activeDossier.sector],
+                  ["Jurisdiction", activeDossier.jurisdiction],
+                  ["System criticality", activeDossier.auditPosture.systemCriticalityTier],
                   [
-                    "Manual scoping & evidence hours saved / auditor / week",
-                    inputs.weeklyHoursSaved.toFixed(1),
+                    "Risk posture",
+                    `${activeDossier.auditPosture.auditRiskPosture.replaceAll("_", " ")} ${sourceCitations(activeDossier.auditPosture.sourceRefs)}`,
                   ],
                   [
-                    "Company risk exposure at stake per modeled audit",
+                    "Control maturity",
+                    `${activeDossier.auditPosture.controlMaturityPct.toFixed(0)}% ${sourceCitations(activeDossier.auditPosture.sourceRefs)}`,
+                  ],
+                  [
+                    "Pre-deployment coverage",
+                    `${activeDossier.preDeploymentCoveragePct.toFixed(0)}%`,
+                  ],
+                  [
+                    "Modeled open risk exposure",
+                    `${formatAEDCompact(companyRiskExposureAED)} ${sourceCitations(activeDossier.evidenceFlow.sourceRefs)}`,
+                  ],
+                  [
+                    "Dossier last updated",
+                    new Date(activeDossier.lastUpdatedIso).toLocaleDateString("en-GB"),
+                  ],
+                ]}
+              />
+            </section>
+
+            <section className="report-section">
+              <ReportHeading>Impact model assumptions</ReportHeading>
+              <ReportTable
+                rows={[
+                  ["Active IS auditors modeled", `${inputs.auditorCount}`],
+                  [
+                    "Scoping and evidence hours saved / auditor / week",
+                    `${inputs.weeklyHoursSaved.toFixed(1)} hrs`,
+                  ],
+                  [
+                    "Company risk exposure allocated / modeled audit",
                     formatAEDCompact(inputs.avgLossPreventedAED),
                   ],
+                  ["Coverage gap addressed", `${inputs.detectionLiftPct.toFixed(1)}%`],
                   [
-                    "Pre-deployment coverage gap addressed",
-                    `${inputs.detectionLiftPct.toFixed(1)}%`,
+                    "Baseline audits / auditor / year",
+                    `${ROI_ASSUMPTIONS.baselineAuditsPerAuditorPerYear}`,
                   ],
                   [
-                    "Annual audit capacity reclaimed",
-                    `${Math.round(out.annualHoursReclaimed).toLocaleString()} hrs`,
+                    "Loaded auditor cost",
+                    `AED ${ROI_ASSUMPTIONS.loadedCostPerHourAED.toLocaleString()} / hour`,
                   ],
-                  ["Projected loss prevented / yr", formatAEDCompact(out.lossPreventedAED)],
-                  [
-                    "Projected loss prevented in pilot window",
-                    formatAEDCompact(out.pilotLossPreventedAED),
-                  ],
-                  ["Break-even", `${out.breakEvenAudits} pre-deployment audits`],
-                ].map(([k, v]) => (
-                  <tr key={k} className="border-t border-border">
-                    <td className="py-1.5 text-muted-foreground">{k}</td>
-                    <td className="num py-1.5 text-right">{v}</td>
-                  </tr>
+                  ["Annual platform cost assumption", formatAEDCompact(annualPlatformCost)],
+                  ["Break-even estimate", breakEvenLabel],
+                ]}
+              />
+              <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
+                Company risk exposure is allocated across the modeled annual audit volume.
+                Operational efficiency uses the loaded hourly-cost assumption. Validate all
+                assumptions with the company before making decisions.
+              </p>
+            </section>
+
+            <section className="report-section">
+              <ReportHeading>Priority risk signals</ReportHeading>
+              {activeDossier.governanceRiskRadar.length > 0 ? (
+                <ol className="mt-3 space-y-3">
+                  {activeDossier.governanceRiskRadar.map((finding, index) => {
+                    const sourceIndex = sourceNumbers.get(finding.sourceUrl);
+                    return (
+                      <li
+                        key={`${finding.category}-${index}`}
+                        className="rounded-lg border border-slate-200 p-3"
+                      >
+                        <div className="flex flex-wrap items-center gap-2 text-xs">
+                          <span className="font-semibold uppercase tracking-wide text-slate-700">
+                            {finding.severity}
+                          </span>
+                          <span className="text-slate-500">{finding.category}</span>
+                          {sourceIndex && (
+                            <span className="num text-amber-800">[{sourceIndex}]</span>
+                          )}
+                        </div>
+                        <p className="mt-1 text-[13px] leading-relaxed text-slate-800">
+                          {finding.finding}
+                        </p>
+                      </li>
+                    );
+                  })}
+                </ol>
+              ) : (
+                <p className="mt-2 text-slate-600">No risk signals are listed in this dossier.</p>
+              )}
+            </section>
+
+            <section className="report-section">
+              <ReportHeading>Recommended audit workstreams</ReportHeading>
+              <div className="mt-3 space-y-3">
+                {activeDossier.auditWorkstreamRouting.map((route, index) => (
+                  <div
+                    key={`${route.pillar}-${index}`}
+                    className="rounded-lg border border-slate-200 p-3"
+                  >
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <h3 className="font-semibold text-slate-900">{route.pillar}</h3>
+                      <span className="num text-xs text-slate-500">
+                        {route.confidenceScore}% confidence
+                        {sourceCitations(route.sourceRefs) &&
+                          ` · ${sourceCitations(route.sourceRefs)}`}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-[13px] font-medium text-slate-800">
+                      {route.recommendedService}
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                      {route.triggerSignal}
+                    </p>
+                    <p className="mt-1 text-xs text-slate-600">
+                      Estimated exposure: {route.estimatedRiskExposureAED}
+                    </p>
+                  </div>
                 ))}
-              </tbody>
-            </table>
-            <Section title="Milestones">
-              Weeks 1–2: scope the client environment · Weeks 3–6: run pre-deployment control
-              reviews · Weeks 7–12: evaluate hours saved and prioritized risks.
-            </Section>
-            <Section title="Success criteria">
-              ≥ {inputs.weeklyHoursSaved.toFixed(1)} evidence hours saved per auditor per week
-              (time-logged), 100% of dossier findings source-cited, and ≥ {out.breakEvenAudits}{" "}
-              attributable pre-deployment audits in the pilot pipeline.
-            </Section>
-            <Section title="Governance">
-              Client-controlled access, data minimization, browser-local saved scenarios and
-              independent review of all generated findings before business decisions.
-            </Section>
+              </div>
+            </section>
+
+            <section className="report-section">
+              <ReportHeading>Framework coverage</ReportHeading>
+              <ReportTable
+                rows={activeDossier.regulatoryCoverage.map((item) => [
+                  item.framework,
+                  `${item.coveragePct.toFixed(0)}%`,
+                  `${item.regulator} · ${item.ecosystemPartner}`,
+                ])}
+                headers={["Framework", "Coverage", "Regulator / ecosystem"]}
+              />
+            </section>
+
+            <section className="report-section">
+              <ReportHeading>90-day pilot plan</ReportHeading>
+              <div className="mt-3 grid gap-3 md:grid-cols-3">
+                <PilotMilestone title="Weeks 1–2 · Scope">
+                  Confirm company systems, stakeholders, risk tolerance, and evidence access.
+                </PilotMilestone>
+                <PilotMilestone title="Weeks 3–6 · Assess">
+                  Run prioritized pre-deployment reviews against the dossier’s risk signals and
+                  selected workstreams.
+                </PilotMilestone>
+                <PilotMilestone title="Weeks 7–12 · Evaluate">
+                  Validate findings, measure evidence hours saved, and agree remediation owners and
+                  next steps.
+                </PilotMilestone>
+              </div>
+              <p className="mt-3 text-xs leading-relaxed text-slate-600">
+                Success measures: time-logged evidence hours saved, validation and ownership of
+                prioritized findings, and documented disposition of recommended controls.
+              </p>
+            </section>
+
+            <section className="report-section">
+              <ReportHeading>Source register</ReportHeading>
+              {sources.length > 0 ? (
+                <ol className="mt-3 space-y-2">
+                  {sources.map((source, index) => (
+                    <li key={`${source.url}-${index}`} className="break-inside-avoid text-xs">
+                      <div className="font-medium text-slate-800">
+                        <span className="num mr-1 text-amber-800">[{index + 1}]</span>
+                        {source.title}
+                        <span className="ml-1 font-normal text-slate-500">
+                          · {PROVIDER_LABEL[source.provider]}
+                        </span>
+                      </div>
+                      <a
+                        href={source.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-0.5 block break-all text-[10px] text-blue-800 underline"
+                      >
+                        {source.url}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <p className="mt-2 text-xs text-slate-600">
+                  No source URLs were provided in this dossier.
+                </p>
+              )}
+              <p className="mt-3 text-[10px] leading-relaxed text-slate-500">
+                Dossier sections and recommendations are synthesized research outputs. Source
+                citations identify supporting references where provided; independently verify
+                claims, assumptions, and applicability before relying on this report.
+              </p>
+            </section>
           </div>
           <div className="flex justify-end gap-2 pt-2 no-print">
             <Button variant="terminal" onClick={() => window.print()}>
@@ -398,11 +593,72 @@ function RoiModel() {
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function ReportSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div>
-      <div className="eyebrow !text-[10px]">{title}</div>
-      <p className="mt-1 leading-relaxed">{children}</p>
+    <section className="report-section">
+      <ReportHeading>{title}</ReportHeading>
+      <p className="mt-2 leading-relaxed text-slate-700">{children}</p>
+    </section>
+  );
+}
+
+function ReportHeading({ children }: { children: React.ReactNode }) {
+  return (
+    <h3 className="border-b border-slate-200 pb-2 text-xs font-semibold uppercase tracking-[0.12em] text-slate-800">
+      {children}
+    </h3>
+  );
+}
+
+function ReportTable({ rows, headers }: { rows: string[][]; headers?: string[] }) {
+  return (
+    <table className="mt-3 w-full border-collapse text-left text-xs">
+      {headers && (
+        <thead>
+          <tr>
+            {headers.map((header) => (
+              <th
+                key={header}
+                className="border-b border-slate-300 px-2 py-2 font-semibold text-slate-700"
+              >
+                {header}
+              </th>
+            ))}
+          </tr>
+        </thead>
+      )}
+      <tbody>
+        {rows.map((row) => (
+          <tr key={row.join("|")} className="border-b border-slate-200 last:border-0">
+            {row.map((cell, index) => (
+              <td
+                key={`${cell}-${index}`}
+                className={`px-2 py-2 align-top text-slate-700 ${index === 0 && !headers ? "font-medium text-slate-500" : ""}`}
+              >
+                {cell}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function ReportMetric({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+      <div className="text-[10px] font-medium uppercase tracking-wide text-slate-500">{label}</div>
+      <div className="num mt-1 text-lg font-semibold text-slate-950">{value}</div>
+    </div>
+  );
+}
+
+function PilotMilestone({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+      <h4 className="text-xs font-semibold text-slate-900">{title}</h4>
+      <p className="mt-1 text-xs leading-relaxed text-slate-600">{children}</p>
     </div>
   );
 }
