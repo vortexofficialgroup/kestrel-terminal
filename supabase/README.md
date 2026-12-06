@@ -43,8 +43,9 @@ protect the token quota and `gemini-2.5-flash` is retired. Failures are retried
 twice on `429`/`5xx` (a rejected call costs no tokens), then return
 `502 synthesis_unavailable`.
 
-`research-entity` returns a synthesized dossier directly to the browser. The app
-stores recent dossiers and pilot inputs in browser `localStorage` only. Tavily
+`research-entity` returns a synthesized dossier directly to the browser. Recent
+dossiers stay in browser memory and are cleared on refresh; pilot inputs use
+browser `localStorage`. Tavily
 retrieves research, Gemini structures and rewrites it into an original draft,
 SerpAPI handles live AuditDesk searches, and Deepgram voices the generated brief.
 Search and synthesis outputs are preliminary and require independent validation.

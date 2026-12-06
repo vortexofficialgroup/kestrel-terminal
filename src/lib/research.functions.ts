@@ -3,6 +3,9 @@ import type { InstitutionalDossier } from "./dossier";
 
 const STORAGE_KEY = "kestrel:company-dossiers:v1";
 const MAX_SAVED_DOSSIERS = 12;
+const savedDossiers = new Map<string, StoredDossier>();
+
+let legacyStorageCleared = false;
 
 interface StoredDossier {
   slug: string;
@@ -27,57 +30,49 @@ export type ResearchResult =
     }
   | { ok: false; error: string };
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
+function clearLegacyStorage(): void {
+  if (legacyStorageCleared || typeof window === "undefined") return;
+  legacyStorageCleared = true;
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+  } catch (error) {
+    console.error("Could not clear previously saved company dossiers", error);
+  }
 }
 
-function isStoredDossier(value: unknown): value is StoredDossier {
-  if (!isRecord(value) || typeof value.slug !== "string" || typeof value.updatedAt !== "string") {
-    return false;
-  }
-  if (!isRecord(value.dossier)) return false;
-  return (
-    value.dossier.schemaVersion === 2 &&
-    typeof value.dossier.entityName === "string" &&
-    typeof value.dossier.segment === "string"
-  );
-}
-
-function readStoredDossiers(): StoredDossier[] {
-  if (typeof window === "undefined") {
-    throw new Error("Company dossiers can only be read in a browser.");
-  }
-
-  const raw = window.localStorage.getItem(STORAGE_KEY);
-  if (!raw) return [];
-
-  const parsed: unknown = JSON.parse(raw);
-  if (!Array.isArray(parsed)) {
-    throw new Error("Browser dossier storage has an invalid format.");
-  }
-
-  const valid = parsed.filter(isStoredDossier);
-  if (valid.length !== parsed.length) {
-    console.warn("Ignoring malformed records in browser dossier storage.");
-  }
-  return valid;
+function withCollectionDefaults(dossier: InstitutionalDossier): InstitutionalDossier {
+  return {
+    ...dossier,
+    remediationRoadmap: Array.isArray(dossier.remediationRoadmap) ? dossier.remediationRoadmap : [],
+    regulatoryCoverage: Array.isArray(dossier.regulatoryCoverage) ? dossier.regulatoryCoverage : [],
+    auditWorkstreamRouting: Array.isArray(dossier.auditWorkstreamRouting)
+      ? dossier.auditWorkstreamRouting
+      : [],
+    governanceRiskRadar: Array.isArray(dossier.governanceRiskRadar)
+      ? dossier.governanceRiskRadar
+      : [],
+    sources: Array.isArray(dossier.sources) ? dossier.sources : [],
+  };
 }
 
 export function saveDossierLocally(slug: string, dossier: InstitutionalDossier): void {
   if (typeof window === "undefined") {
     throw new Error("Company dossiers can only be saved in a browser.");
   }
+  clearLegacyStorage();
 
   const next: StoredDossier[] = [
-    { slug, updatedAt: new Date().toISOString(), dossier },
-    ...readStoredDossiers().filter((saved) => saved.slug !== slug),
+    { slug, updatedAt: new Date().toISOString(), dossier: withCollectionDefaults(dossier) },
+    ...Array.from(savedDossiers.values()).filter((saved) => saved.slug !== slug),
   ].slice(0, MAX_SAVED_DOSSIERS);
 
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  savedDossiers.clear();
+  for (const saved of next) savedDossiers.set(saved.slug, saved);
 }
 
 export function listRecentDossiers(): RecentDossier[] {
-  return readStoredDossiers()
+  clearLegacyStorage();
+  return Array.from(savedDossiers.values())
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
     .map(({ slug, updatedAt, dossier }) => ({
       entity_slug: slug,
@@ -88,7 +83,9 @@ export function listRecentDossiers(): RecentDossier[] {
 }
 
 export function getDossier({ data }: { data: { slug: string } }): InstitutionalDossier | null {
-  return readStoredDossiers().find((saved) => saved.slug === data.slug)?.dossier ?? null;
+  clearLegacyStorage();
+  const saved = savedDossiers.get(data.slug);
+  return saved ? withCollectionDefaults(saved.dossier) : null;
 }
 
 /** Calls the research Edge Function; generated results are stored only by the browser. */
@@ -98,10 +95,11 @@ export const runResearch = async ({
   data: { entity: string; deep?: boolean };
 }): Promise<ResearchResult> => {
   try {
-    return await invokeEdge<ResearchResult>("research-entity", {
+    const result = await invokeEdge<ResearchResult>("research-entity", {
       query: data.entity,
       deep: data.deep ?? false,
     });
+    return result.ok ? { ...result, dossier: withCollectionDefaults(result.dossier) } : result;
   } catch (error) {
     console.error("Research failed", error);
     const detail = error instanceof Error ? error.message : "";

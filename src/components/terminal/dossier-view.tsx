@@ -79,6 +79,13 @@ export function DossierView({
   cacheKey: string;
 }) {
   const d = dossier;
+  const remediationRoadmap = Array.isArray(d.remediationRoadmap) ? d.remediationRoadmap : [];
+  const regulatoryCoverage = Array.isArray(d.regulatoryCoverage) ? d.regulatoryCoverage : [];
+  const auditWorkstreamRouting = Array.isArray(d.auditWorkstreamRouting)
+    ? d.auditWorkstreamRouting
+    : [];
+  const governanceRiskRadar = Array.isArray(d.governanceRiskRadar) ? d.governanceRiskRadar : [];
+  const sources = Array.isArray(d.sources) ? d.sources : [];
   const fm = d.auditPosture;
   const ef = d.evidenceFlow;
   const seg = SEGMENTS.find((s) => s.id === d.segment);
@@ -97,7 +104,7 @@ export function DossierView({
       "Post-Development Audit": 0,
       "Fraud & Access Hardening": 0,
     };
-    d.remediationRoadmap
+    remediationRoadmap
       .filter((m) => m.period === y)
       .forEach((m) => {
         row[m.workstream] = (row[m.workstream] as number) + m.findingsToRemediate;
@@ -125,7 +132,7 @@ export function DossierView({
               <span className="eyebrow !text-[10px]">Fictional sample scenario</span>
             ) : (
               <span className="eyebrow !text-[10px] text-emerald">
-                Live · {d.sources.length} sources
+                Live · {sources.length} sources
               </span>
             )}
           </div>
@@ -141,11 +148,7 @@ export function DossierView({
             Updated {new Date(d.lastUpdatedIso).toUTCString().replace(" GMT", " UTC")}
           </div>
         </div>
-        <AudioBrief
-          script={d.executiveBriefAudioScript}
-          cacheKey={cacheKey}
-          isPreset={Boolean(d.isPreset)}
-        />
+        <AudioBrief script={d.executiveBriefAudioScript} cacheKey={cacheKey} />
       </motion.div>
 
       <div className="grid gap-4 lg:grid-cols-12">
@@ -181,7 +184,7 @@ export function DossierView({
             />
           </div>
           <div className="mt-3">
-            <SourceBadges refs={fm.sourceRefs} sources={d.sources} />
+            <SourceBadges refs={fm.sourceRefs} sources={sources} />
           </div>
         </Module>
 
@@ -285,7 +288,7 @@ export function DossierView({
               Audit tooling maturity:{" "}
               <span className="text-foreground">{ef.auditToolingMaturity}</span>
             </span>
-            <SourceBadges refs={ef.sourceRefs} sources={d.sources} />
+            <SourceBadges refs={ef.sourceRefs} sources={sources} />
           </div>
         </Module>
 
@@ -302,14 +305,14 @@ export function DossierView({
                 </tr>
               </thead>
               <tbody>
-                {d.auditWorkstreamRouting.map((r, i) => (
+                {auditWorkstreamRouting.map((r, i) => (
                   <tr key={i} className="border-t border-border align-top">
                     <td className="py-2.5 pr-3">
                       <div className="text-[11px] text-gold">{r.pillar}</div>
                       <div className="mt-0.5">{r.recommendedService}</div>
                     </td>
                     <td className="py-2.5 pr-3 text-muted-foreground">
-                      {r.triggerSignal} <SourceBadges refs={r.sourceRefs} sources={d.sources} />
+                      {r.triggerSignal} <SourceBadges refs={r.sourceRefs} sources={sources} />
                     </td>
                     <td className="num py-2.5 text-right whitespace-nowrap">
                       {r.estimatedRiskExposureAED}
@@ -331,7 +334,7 @@ export function DossierView({
         {/* 4 Industry framework coverage */}
         <Module index={5} title="Industry Framework Coverage" code="M-04" className="lg:col-span-5">
           <ul className="space-y-2.5">
-            {d.regulatoryCoverage.map((c) => (
+            {regulatoryCoverage.map((c) => (
               <li key={c.framework} className="flex items-center gap-3">
                 <Globe2 className="size-3.5 shrink-0 text-azure" />
                 <div className="min-w-0 flex-1">
@@ -363,7 +366,7 @@ export function DossierView({
           className="lg:col-span-7"
         >
           <ul className="space-y-2">
-            {d.governanceRiskRadar.map((c, i) => (
+            {governanceRiskRadar.map((c, i) => (
               <li
                 key={i}
                 className="flex gap-3 rounded-md border border-border bg-background/40 p-2.5"
@@ -408,7 +411,7 @@ export function DossierView({
           <span className="eyebrow !text-[10px]">Every badge resolves to a URL</span>
         </div>
         <ol className="grid gap-x-6 gap-y-1.5 md:grid-cols-2">
-          {d.sources.map((s, i) => (
+          {sources.map((s, i) => (
             <li key={s.url + i} className="flex items-start gap-2 text-xs">
               <SourceBadge index={i} source={s} />
               <a

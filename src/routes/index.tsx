@@ -72,7 +72,7 @@ const NODES = [
     ring: "border-emerald/40",
     eyebrow: "03 · Delivery",
     title: "Cited audit dossier + Lead Auditor brief",
-    body: "Six audit modules, source-level citations and a 60-second spoken brief for the audit lead.",
+    body: "Six audit modules, source-level citations and a 30-second spoken brief for the audit lead.",
   },
 ];
 

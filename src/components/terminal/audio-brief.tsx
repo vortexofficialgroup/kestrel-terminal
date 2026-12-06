@@ -4,20 +4,13 @@ import { Loader2, Pause, Play } from "lucide-react";
 import { synthesizeSpeech } from "@/lib/voice.functions";
 
 const audioCache = new Map<string, string>();
+const MAX_CACHED_AUDIO = 12;
 
-export function AudioBrief({
-  script,
-  cacheKey,
-  isPreset,
-}: {
-  script: string;
-  cacheKey: string;
-  isPreset: boolean;
-}) {
+export function AudioBrief({ script, cacheKey }: { script: string; cacheKey: string }) {
   const tts = useServerFn(synthesizeSpeech);
   const [state, setState] = useState<"idle" | "loading" | "playing" | "paused">("idle");
   const [progress, setProgress] = useState(0);
-  const [engine, setEngine] = useState<"preset" | "neural" | "browser" | null>(null);
+  const [engine, setEngine] = useState<"neural" | "browser" | null>(null);
   const [playbackError, setPlaybackError] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const words = useMemo(() => script.split(/\s+/).filter(Boolean), [script]);
@@ -59,34 +52,51 @@ export function AudioBrief({
   };
 
   const start = async () => {
+    if (state === "loading") return;
     if (state === "playing") {
       if (engine !== "browser") audioRef.current?.pause();
       else window.speechSynthesis.pause();
       return setState("paused");
     }
     if (state === "paused") {
-      if (engine !== "browser") await audioRef.current?.play();
-      else window.speechSynthesis.resume();
+      if (engine === "browser") {
+        window.speechSynthesis.resume();
+      } else if (audioRef.current) {
+        try {
+          await audioRef.current.play();
+        } catch {
+          setPlaybackError("Couldn't resume the audio brief. Please try again.");
+          setState("paused");
+          return;
+        }
+      } else {
+        setPlaybackError("The audio brief is no longer available. Please play it again.");
+        setState("idle");
+        return;
+      }
       return setState("playing");
     }
     setState("loading");
     setPlaybackError(null);
 
-    let src: string | undefined;
-    if (isPreset) {
-      src = "/audio/lead-auditor-brief.mp3";
-      setEngine("preset");
+    const audioKey = `${cacheKey}:${script}`;
+    let src = audioCache.get(audioKey);
+    if (src) {
+      audioCache.delete(audioKey);
+      audioCache.set(audioKey, src);
     } else {
-      src = audioCache.get(cacheKey);
-      if (!src) {
-        const res = await tts({ data: { text: script } }).catch(() => null);
-        if (res?.ok) {
-          src = `data:${res.mime};base64,${res.audioBase64}`;
-          audioCache.set(cacheKey, src);
+      const res = await tts({ data: { text: script } }).catch(() => null);
+      if (res?.ok) {
+        src = `data:${res.mime};base64,${res.audioBase64}`;
+        audioCache.set(audioKey, src);
+        if (audioCache.size > MAX_CACHED_AUDIO) {
+          const oldestKey = audioCache.keys().next().value;
+          if (oldestKey) audioCache.delete(oldestKey);
         }
       }
     }
     if (!src) return playBrowser();
+    setEngine("neural");
     const audio = new Audio(src);
     audioRef.current = audio;
     audio.ontimeupdate = () => audio.duration && setProgress(audio.currentTime / audio.duration);
@@ -94,17 +104,11 @@ export function AudioBrief({
       setState("idle");
       setProgress(1);
     };
-    if (!isPreset) setEngine("neural");
     try {
       await audio.play();
       setState("playing");
     } catch {
-      if (isPreset) {
-        setPlaybackError("Couldn't play the preset audio brief.");
-        setState("idle");
-      } else {
-        playBrowser();
-      }
+      playBrowser();
     }
   };
 
@@ -117,7 +121,7 @@ export function AudioBrief({
         <button
           onClick={start}
           aria-label={
-            state === "playing" ? "Pause audio brief" : "Play 60-second Lead Auditor brief"
+            state === "playing" ? "Pause 30-second dossier brief" : "Play 30-second dossier brief"
           }
           className="sheen flex size-10 shrink-0 items-center justify-center rounded-full bg-gold-gradient text-gold-foreground shadow-gold transition-all duration-300 hover:-translate-y-px hover:brightness-110 hover:shadow-[0_0_38px_-8px_oklch(0.8_0.13_90/75%)]"
         >
@@ -130,13 +134,9 @@ export function AudioBrief({
           )}
         </button>
         <div className="min-w-0 flex-1">
-          <div className="text-sm font-medium">Play 60s Lead Auditor Brief</div>
+          <div className="text-sm font-medium">Play 30s Dossier Brief</div>
           <div className="eyebrow !text-[10px] mt-0.5">
-            {engine === "preset"
-              ? "Preset MP3 · Lead Auditor brief"
-              : engine === "browser"
-                ? "Browser voice fallback"
-                : "Voice Agent · lead auditor voice"}
+            {engine === "browser" ? "Browser voice fallback" : "Voice Agent · Gemini dossier brief"}
           </div>
         </div>
         <div className="flex h-8 items-center gap-[3px]" aria-hidden="true">

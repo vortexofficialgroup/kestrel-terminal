@@ -50,7 +50,7 @@
 
 ## ✦ Overview
 
-**Kestrel Terminal** is a B2B pre-audit workspace for commercial software and technology teams. Research and provider calls run through Supabase Edge Functions; generated dossiers and pilot scenarios are saved in browser storage, not the application database.
+**Kestrel Terminal** is a B2B pre-audit workspace for commercial software and technology teams. Research and provider calls run through Supabase Edge Functions; generated company dossiers stay in browser memory and are cleared on refresh, while pilot scenarios are saved in browser storage, not the application database.
 
 > 🌐 **Live Deployment:** [kestrel-terminal.vercel.app](https://kestrel-terminal.vercel.app)
 

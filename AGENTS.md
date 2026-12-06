@@ -12,7 +12,7 @@ Backend: independent Supabase project (`jovejkbnutimnpjprsva`).
 
 | Function           | Providers                     | Notes                                                            |
 | ------------------ | ----------------------------- | ---------------------------------------------------------------- |
-| `research-entity`  | Tavily + Gemini               | Deep research, JSON audit dossier, 60s brief, cached by `entity_slug` |
+| `research-entity`  | Tavily + Gemini               | Deep research, JSON audit dossier, 60s brief, returned to browser only |
 | `voice-brief`      | Deepgram Aura (TTS)           | Returns raw `audio/mpeg`                                         |
 | `dealdesk-qa`      | Deepgram Nova (STT) + SerpAPI | AuditDesk answer + citations; **no Gemini on this path**         |
 | `pilot-simulation` | none                          | IS audit capacity & risk snapshot persistence                    |
@@ -24,9 +24,9 @@ Backend: independent Supabase project (`jovejkbnutimnpjprsva`).
   publishable key.
 - Visible UI wording: Research Agent (Tavily), Search Agent (SerpAPI), Voice Agent
   (Deepgram), Internal Database (Supabase).
-- Dossier payloads carry `schemaVersion: 2`. `research-entity` and the client's
-  `getDossier` both treat anything older as a cache miss and re-synthesise, so the
-  audit shape can change without a data migration.
+- Dossier payloads carry `schemaVersion: 2`. Generated company dossiers are held
+  in browser memory only and are cleared on refresh; the research endpoint does
+  not read or write dossier records in the database.
 - `pilot_simulations` keeps its legacy column names (`rm_count`,
   `avg_mandate_fee_aed`, `win_rate_lift_pct`, `projected_incremental_fee_aed`) and
   maps the IS audit inputs onto them in `functions/pilot-simulation/index.ts`.
