@@ -8,7 +8,7 @@ describe("browser pilot-simulation storage", () => {
   });
 
   it("saves scenario inputs to browser storage", () => {
-    const result = savePilotSimulation({ data: ROI_DEFAULTS });
+    const result = savePilotSimulation({ data: ROI_DEFAULTS, companyName: "Example Corp" });
 
     expect(result.ok).toBe(true);
     expect(JSON.parse(window.localStorage.getItem("kestrel:pilot-simulations:v1") ?? "[]")).toEqual(
@@ -17,6 +17,7 @@ describe("browser pilot-simulation storage", () => {
           id: expect.any(String),
           createdAt: expect.any(String),
           inputs: ROI_DEFAULTS,
+          companyName: "Example Corp",
         },
       ],
     );

@@ -5,6 +5,7 @@ export interface RoiInputs {
   weeklyHoursSaved: number;
   avgLossPreventedAED: number;
   detectionLiftPct: number;
+  companyRiskExposureAED?: number;
 }
 
 export const ROI_DEFAULTS: RoiInputs = {
@@ -23,6 +24,28 @@ export const ROI_ASSUMPTIONS = {
   pilotDays: 90,
 };
 
+export interface CompanyRoiContext {
+  openRiskExposureAEDMillions: number;
+  preDeploymentCoveragePct: number;
+}
+
+export function companyRoiDefaults(company: CompanyRoiContext): RoiInputs {
+  const exposureAED = Number.isFinite(company.openRiskExposureAEDMillions)
+    ? Math.max(0, company.openRiskExposureAEDMillions * 1_000_000)
+    : 0;
+  const annualAudits = ROI_DEFAULTS.auditorCount * ROI_ASSUMPTIONS.baselineAuditsPerAuditorPerYear;
+  const coverageGapPct = Number.isFinite(company.preDeploymentCoveragePct)
+    ? 100 - company.preDeploymentCoveragePct
+    : 0;
+
+  return {
+    ...ROI_DEFAULTS,
+    avgLossPreventedAED: exposureAED / annualAudits,
+    detectionLiftPct: Math.max(0, Math.min(40, coverageGapPct)),
+    companyRiskExposureAED: exposureAED,
+  };
+}
+
 export interface RoiOutputs {
   annualHoursReclaimed: number;
   operationalEfficiencyAED: number;
@@ -39,10 +62,18 @@ export function computeRoi(i: RoiInputs, a = ROI_ASSUMPTIONS): RoiOutputs {
   const operationalEfficiencyAED = annualHoursReclaimed * a.loadedCostPerHourAED;
   const auditsPerYear = i.auditorCount * a.baselineAuditsPerAuditorPerYear;
   const incrementalDetectionsPerYear = auditsPerYear * (i.detectionLiftPct / 100);
-  const lossPreventedAED = incrementalDetectionsPerYear * i.avgLossPreventedAED;
+  const modeledLossPreventedAED = incrementalDetectionsPerYear * i.avgLossPreventedAED;
+  const lossPreventedAED =
+    i.companyRiskExposureAED === undefined
+      ? modeledLossPreventedAED
+      : Math.min(Math.max(0, i.companyRiskExposureAED), modeledLossPreventedAED);
+  const expectedLossPreventedPerAudit =
+    i.companyRiskExposureAED === undefined
+      ? i.avgLossPreventedAED
+      : (i.avgLossPreventedAED * i.detectionLiftPct) / 100;
   const breakEvenAudits =
-    i.avgLossPreventedAED > 0
-      ? Math.ceil(a.annualPlatformCostAED / i.avgLossPreventedAED)
+    expectedLossPreventedPerAudit > 0
+      ? Math.ceil(a.annualPlatformCostAED / expectedLossPreventedPerAudit)
       : Infinity;
   const pilotLossPreventedAED = lossPreventedAED * (a.pilotDays / 365);
   const roiMultiple = (lossPreventedAED + operationalEfficiencyAED) / a.annualPlatformCostAED;

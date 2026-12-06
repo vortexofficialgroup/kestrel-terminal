@@ -1,16 +1,17 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { FileText, Printer, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Slider } from "@/components/ui/slider";
+import { useTerminal } from "@/components/terminal/terminal-context";
 import { savePilotSimulation } from "@/lib/pilot.functions";
 import {
+  companyRoiDefaults,
   computeRoi,
   formatAEDCompact,
   ROI_ASSUMPTIONS,
-  ROI_DEFAULTS,
   type RoiInputs,
 } from "@/lib/roi";
 
@@ -38,8 +39,10 @@ export const Route = createFileRoute("/roi-model")({
   component: RoiModel,
 });
 
+type RoiSliderKey = Exclude<keyof RoiInputs, "companyRiskExposureAED">;
+
 const SLIDERS: Array<{
-  key: keyof RoiInputs;
+  key: RoiSliderKey;
   label: string;
   min: number;
   max: number;
@@ -64,15 +67,15 @@ const SLIDERS: Array<{
   },
   {
     key: "avgLossPreventedAED",
-    label: "Avg. ICT fraud / downtime loss prevented per pre-deployment audit",
-    min: 250_000,
+    label: "Company risk exposure at stake per modeled audit",
+    min: 0,
     max: 20_000_000,
-    step: 250_000,
+    step: 1_000,
     fmt: (v) => formatAEDCompact(v),
   },
   {
     key: "detectionLiftPct",
-    label: "Control-gap detection lift from continuous intelligence",
+    label: "Pre-deployment coverage gap addressed",
     min: 0,
     max: 40,
     step: 0.5,
@@ -81,10 +84,23 @@ const SLIDERS: Array<{
 ];
 
 function RoiModel() {
-  const [inputs, setInputs] = useState<RoiInputs>(ROI_DEFAULTS);
+  const { activeDossier } = useTerminal();
+  const companyInputs = useMemo(
+    () =>
+      companyRoiDefaults({
+        openRiskExposureAEDMillions: activeDossier.evidenceFlow.openRiskExposureAEDMillions,
+        preDeploymentCoveragePct: activeDossier.preDeploymentCoveragePct,
+      }),
+    [
+      activeDossier.evidenceFlow.openRiskExposureAEDMillions,
+      activeDossier.preDeploymentCoveragePct,
+    ],
+  );
+  const [inputs, setInputs] = useState<RoiInputs>(companyInputs);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [saved, setSaved] = useState<{ id: string; createdAt: string } | null>(null);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "draft">("idle");
+  useEffect(() => setInputs(companyInputs), [companyInputs]);
   const out = useMemo(() => computeRoi(inputs), [inputs]);
   const annualPlatformCost = ROI_ASSUMPTIONS.annualPlatformCostAED;
   const annualModeledBenefit = out.operationalEfficiencyAED + out.lossPreventedAED;
@@ -92,12 +108,13 @@ function RoiModel() {
   const efficiencyWidth = (out.operationalEfficiencyAED / chartScale) * 100;
   const lossPreventedWidth = (out.lossPreventedAED / chartScale) * 100;
   const breakEvenPosition = (annualPlatformCost / chartScale) * 100;
+  const companyRiskExposureAED = companyInputs.companyRiskExposureAED ?? 0;
 
   const openSheet = () => {
     setSheetOpen(true);
     setSaved(null);
     setSaveState("saving");
-    const res = savePilotSimulation({ data: inputs });
+    const res = savePilotSimulation({ data: inputs, companyName: activeDossier.entityName });
     if (res?.ok) {
       setSaved({ id: res.id, createdAt: res.createdAt });
       setSaveState("saved");
@@ -113,15 +130,15 @@ function RoiModel() {
         <div>
           <div className="eyebrow">B2B pre-audit · Capacity & risk impact</div>
           <h1 className="mt-2 text-3xl font-semibold">
-            B2B Audit Capacity & Risk-Mitigation Model
+            {activeDossier.entityName} · Audit Impact Model
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-            Model how faster pre-audits could affect operating capacity and estimated risk exposure
-            for SaaS, financial technology, telecom and cloud companies.
+            Model audit capacity and estimated risk mitigation using this company dossier’s risk
+            exposure and pre-deployment coverage.
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="terminal" onClick={() => setInputs(ROI_DEFAULTS)}>
+          <Button variant="terminal" onClick={() => setInputs(companyInputs)}>
             <RotateCcw /> Reset
           </Button>
           <Button variant="gold" onClick={openSheet}>
@@ -132,6 +149,17 @@ function RoiModel() {
 
       <div className="mt-6 grid gap-4 lg:grid-cols-[380px_1fr]">
         <div className="panel top-hairline space-y-7 p-5">
+          <div className="rounded-lg border border-gold/20 bg-gold/[0.04] p-3">
+            <div className="eyebrow !text-[10px]">Synthesized dossier assumptions</div>
+            <div className="mt-1 text-sm font-medium">{activeDossier.entityName}</div>
+            <div className="mt-1 text-xs text-muted-foreground">
+              Modeled open risk exposure: {formatAEDCompact(companyRiskExposureAED)} ·
+              Pre-deployment coverage: {activeDossier.preDeploymentCoveragePct.toFixed(0)}%
+            </div>
+            <div className="mt-2 text-[10px] text-muted-foreground">
+              Estimates only; adjust the assumptions below before using them.
+            </div>
+          </div>
           {SLIDERS.map((s) => (
             <div key={s.key}>
               <div className="flex items-baseline justify-between gap-3">
@@ -176,9 +204,9 @@ function RoiModel() {
               sub={`${formatAEDCompact(out.operationalEfficiencyAED)} operating cost efficiency / yr`}
             />
             <OutputCard
-              eyebrow="ICT loss & downtime prevented"
+              eyebrow="Estimated company exposure addressed"
               value={formatAEDCompact(out.lossPreventedAED)}
-              sub={`${out.incrementalDetectionsPerYear.toFixed(0)} control gaps caught / yr`}
+              sub={`${inputs.detectionLiftPct.toFixed(1)}% modeled against ${activeDossier.entityName}`}
               gold
             />
             <OutputCard
@@ -280,12 +308,12 @@ function RoiModel() {
       <Dialog open={sheetOpen} onOpenChange={setSheetOpen}>
         <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>90-Day Commercial B2B Pre-Audit Pilot Charter</DialogTitle>
+            <DialogTitle>90-Day {activeDossier.entityName} Pre-Audit Pilot Charter</DialogTitle>
           </DialogHeader>
           <div id="term-sheet" className="space-y-4 text-sm">
             <div className="flex items-start justify-between border-b border-border pb-3">
               <div>
-                <div className="font-semibold">Kestrel Terminal × Commercial B2B Client</div>
+                <div className="font-semibold">Kestrel Terminal × {activeDossier.entityName}</div>
                 <div className="text-xs text-muted-foreground">Prepared for client evaluation</div>
               </div>
               <div className="num text-right text-[11px] text-muted-foreground">
@@ -320,10 +348,13 @@ function RoiModel() {
                     inputs.weeklyHoursSaved.toFixed(1),
                   ],
                   [
-                    "Avg. ICT loss / downtime prevented per pre-deployment audit",
+                    "Company risk exposure at stake per modeled audit",
                     formatAEDCompact(inputs.avgLossPreventedAED),
                   ],
-                  ["Control-gap detection lift", `${inputs.detectionLiftPct.toFixed(1)}%`],
+                  [
+                    "Pre-deployment coverage gap addressed",
+                    `${inputs.detectionLiftPct.toFixed(1)}%`,
+                  ],
                   [
                     "Annual audit capacity reclaimed",
                     `${Math.round(out.annualHoursReclaimed).toLocaleString()} hrs`,

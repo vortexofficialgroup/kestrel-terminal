@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeRoi, ROI_DEFAULTS } from "./roi";
+import { companyRoiDefaults, computeRoi, ROI_DEFAULTS } from "./roi";
 
 describe("IS audit capacity & risk-mitigation model", () => {
   it("uses the default commercial audit scenario inputs", () => {
@@ -25,5 +25,20 @@ describe("IS audit capacity & risk-mitigation model", () => {
     expect(out.incrementalDetectionsPerYear).toBeCloseTo(216, 5);
     expect(out.lossPreventedAED).toBeCloseTo(540_000_000, 0);
     expect(out.roiMultiple).toBeCloseTo(9.72, 5);
+  });
+
+  it("uses synthesized company exposure and coverage to seed a capped impact estimate", () => {
+    const inputs = companyRoiDefaults({
+      openRiskExposureAEDMillions: 10,
+      preDeploymentCoveragePct: 60,
+    });
+
+    expect(inputs).toMatchObject({
+      avgLossPreventedAED: 10_000_000 / (150 * 8),
+      detectionLiftPct: 40,
+      companyRiskExposureAED: 10_000_000,
+    });
+    expect(computeRoi(inputs).lossPreventedAED).toBeCloseTo(4_000_000, 5);
+    expect(computeRoi({ ...inputs, auditorCount: 1000 }).lossPreventedAED).toBe(10_000_000);
   });
 });

@@ -10,10 +10,17 @@ interface SavedSimulation {
   id: string;
   createdAt: string;
   inputs: RoiInputs;
+  companyName?: string;
 }
 
 /** Saves the current scenario in this browser only. */
-export function savePilotSimulation({ data }: { data: RoiInputs }): PilotSimulationResult {
+export function savePilotSimulation({
+  data,
+  companyName,
+}: {
+  data: RoiInputs;
+  companyName?: string;
+}): PilotSimulationResult {
   if (typeof window === "undefined") {
     return { ok: false, error: "Browser storage is only available in a browser." };
   }
@@ -29,6 +36,7 @@ export function savePilotSimulation({ data }: { data: RoiInputs }): PilotSimulat
       id: window.crypto.randomUUID(),
       createdAt: new Date().toISOString(),
       inputs: data,
+      ...(companyName ? { companyName } : {}),
     };
     window.localStorage.setItem(
       STORAGE_KEY,
