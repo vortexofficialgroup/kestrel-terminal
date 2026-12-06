@@ -2,7 +2,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { AnimatePresence, motion } from "framer-motion";
 import { Loader2, Mic, Send, Square, X } from "lucide-react";
-import { askDealDesk, synthesizeSpeech, transcribeAudio } from "@/lib/voice.functions";
+import {
+  askDealDesk,
+  synthesizeSpeech,
+  transcribeAudio,
+  type DealDeskSearchResult,
+} from "@/lib/voice.functions";
 import { SourceBadges } from "./source-badge";
 import { useTerminal } from "./terminal-context";
 
@@ -32,6 +37,7 @@ export function DealDeskDock() {
     answer: string;
     leadPillar: string;
     sourceRefs: number[];
+    searchResults: DealDeskSearchResult[];
   } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const recorder = useRef<MediaRecorder | null>(null);
@@ -72,19 +78,24 @@ export function DealDeskDock() {
   );
 
   const submit = useCallback(
-    async (q: string) => {
+    async (q: string, forceSearch = false) => {
       if (q.trim().length < 3) return;
       setError(null);
       setAnswer(null);
       setPhase("thinking");
       const res = await ask({
-        data: { question: q, dossierJson: JSON.stringify(activeDossier) },
+        data: { question: q, dossierJson: JSON.stringify(activeDossier), forceSearch },
       }).catch(() => null);
       if (!res?.ok) {
         setError(res && !res.ok ? res.error : "The AuditDesk couldn't answer right now.");
         return setPhase("idle");
       }
-      setAnswer({ answer: res.answer, leadPillar: res.leadPillar, sourceRefs: res.sourceRefs });
+      setAnswer({
+        answer: res.answer,
+        leadPillar: res.leadPillar,
+        sourceRefs: res.sourceRefs,
+        searchResults: res.searchResults,
+      });
       void speak(res.spoken);
     },
     [activeDossier, ask, speak],
@@ -119,7 +130,7 @@ export function DealDeskDock() {
           return setError("Couldn't hear that clearly — try again or type your question.");
         }
         setQuestion(res.transcript);
-        void submit(res.transcript);
+        void submit(res.transcript, true);
       };
       recorder.current = rec;
       rec.start();
@@ -265,6 +276,25 @@ export function DealDeskDock() {
                   <div className="mt-2">
                     <SourceBadges refs={answer.sourceRefs} sources={activeDossier.sources} />
                   </div>
+                  {answer.searchResults.length > 0 && (
+                    <ul className="mt-2 space-y-1 border-t border-white/10 pt-2">
+                      {answer.searchResults.map((result) => (
+                        <li key={result.url} className="text-xs">
+                          <a
+                            href={result.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-azure hover:text-foreground"
+                          >
+                            {result.title}
+                          </a>
+                          {result.snippet && (
+                            <p className="mt-0.5 text-muted-foreground">{result.snippet}</p>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </motion.div>
               )}
               {error && <p className="text-xs text-crimson">{error}</p>}

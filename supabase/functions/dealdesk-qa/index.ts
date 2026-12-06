@@ -14,6 +14,7 @@ const inputSchema = z.object({
   audioBase64: z.string().min(10).max(8_000_000).optional(),
   mime: z.string().max(80).optional(),
   transcribeOnly: z.boolean().optional().default(false),
+  forceSearch: z.boolean().optional().default(false),
 });
 
 /**
@@ -50,6 +51,7 @@ Deno.serve(async (req) => {
     let audio: Uint8Array | undefined;
     let mime = "audio/webm";
     let transcribeOnly = false;
+    let forceSearch = false;
 
     if (contentType.includes("multipart/form-data")) {
       const form = await req.formData();
@@ -73,6 +75,7 @@ Deno.serve(async (req) => {
       entityName = parsed.data.entityName;
       dossier = parseDossier(parsed.data.dossierJson);
       transcribeOnly = parsed.data.transcribeOnly;
+      forceSearch = parsed.data.forceSearch;
       mime = parsed.data.mime ?? mime;
       if (parsed.data.audioBase64) audio = decodeBase64(parsed.data.audioBase64);
     }
@@ -93,10 +96,9 @@ Deno.serve(async (req) => {
       .filter((item) => !!item.pillar)
       .sort((a, b) => (b.confidenceScore ?? 0) - (a.confidenceScore ?? 0))[0]?.pillar;
 
-    // Questions about *this* system's audit file ("which pillar leads?", "top
-    // control gaps?") have no web answer box. Assemble them from the researched
-    // dossier and skip SerpAPI entirely.
-    const composed = composeDealDeskAnswer(transcript, dossier);
+    // Typed audit-file questions can use the dossier directly; voice queries
+    // explicitly bypass this shortcut and always go through live search.
+    const composed = forceSearch ? null : composeDealDeskAnswer(transcript, dossier);
     if (composed) {
       return json(
         {

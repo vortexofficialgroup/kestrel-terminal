@@ -3,8 +3,21 @@ import { invokeEdge, invokeEdgeAudio } from "./edge";
 export type TtsResult =
   { ok: true; audioBase64: string; mime: string } | { ok: false; error: string };
 
+export interface DealDeskSearchResult {
+  title: string;
+  snippet: string;
+  url: string;
+}
+
 export type DealDeskAnswer =
-  | { ok: true; answer: string; spoken: string; leadPillar: string; sourceRefs: number[] }
+  | {
+      ok: true;
+      answer: string;
+      spoken: string;
+      leadPillar: string;
+      sourceRefs: number[];
+      searchResults: DealDeskSearchResult[];
+    }
   | { ok: false; error: string };
 
 interface DealDeskQaResponse {
@@ -15,7 +28,7 @@ interface DealDeskQaResponse {
   answerSource?: string;
   leadPillar?: string;
   sourceUrls?: string[];
-  results?: Array<{ title: string; snippet: string; url: string }>;
+  results?: DealDeskSearchResult[];
   error?: string;
 }
 
@@ -87,14 +100,13 @@ export const transcribeAudio = async ({
 };
 
 /**
- * dealdesk-qa: dossier answers for audit-file questions, SerpAPI Google search
- * for everything else (no Gemini). The edge function returns a single answer
- * plus the lead audit workstream and source URLs; those map onto the UI's shape.
+ * dealdesk-qa: dossier answers for typed audit-file questions, SerpAPI Google
+ * search for voice questions and everything else (no Gemini).
  */
 export const askDealDesk = async ({
   data,
 }: {
-  data: { question: string; dossierJson: string };
+  data: { question: string; dossierJson: string; forceSearch?: boolean };
 }): Promise<DealDeskAnswer> => {
   let dossier: DossierLite = {};
   try {
@@ -108,6 +120,7 @@ export const askDealDesk = async ({
       questionText: data.question,
       entityName: dossier.entityName ?? "",
       dossierJson: data.dossierJson,
+      forceSearch: data.forceSearch ?? false,
     });
 
     if (!res?.ok || !res.answerText) {
@@ -135,6 +148,7 @@ export const askDealDesk = async ({
         dossier.auditWorkstreamRouting?.[0]?.pillar ??
         "Pre-Development System Audit",
       sourceRefs,
+      searchResults: res.results ?? [],
     };
   } catch (error) {
     console.error("AuditDesk failed", error);
