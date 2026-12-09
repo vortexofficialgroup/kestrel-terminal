@@ -64,7 +64,7 @@ const NODES = [
     ring: "border-gold/50",
     eyebrow: "02 · Synthesis",
     title: "Commercial pre-audit synthesis",
-    body: "A governed orchestration core over approved models, with support for private or hosted deployment.",
+    body: "Structured synthesis over approved AI models, with every finding tied back to its public source.",
   },
   {
     icon: AudioLines,
