@@ -203,24 +203,27 @@ const NEWS_INTENT = /\b(news|latest|recent|today|this week|update|announcement|a
 
 /** Regulators, standards bodies and reputable outlets first; forums last. */
 const AUTHORITATIVE = [
-  "insa.gov.et",
-  "ecysa.gov.et",
-  "nbe.gov.et",
-  "egov.et",
-  "customs.gov.et",
-  "moj.gov.et",
-  "ethiotelecom.et",
-  "isaca.org",
+  "aicpa-cima.com",
+  "pcisecuritystandards.org",
   "iso.org",
+  "isaca.org",
   "iia.global",
-  "itu.int",
-  "worldbank.org",
-  "imf.org",
-  "afdb.org",
+  "nist.gov",
+  "cisa.gov",
+  "enisa.europa.eu",
+  "cloudsecurityalliance.org",
+  "tdra.gov.ae",
+  "csc.gov.ae",
+  "centralbank.ae",
+  "dfsa.ae",
+  "adgm.com",
+  "u.ae",
   "reuters.com",
   "ft.com",
-  "thereporterethiopia.com",
-  "addisstandard.com",
+  "bloomberg.com",
+  "thenationalnews.com",
+  "gulfnews.com",
+  "khaleejtimes.com",
 ];
 
 const LOW_QUALITY = [
@@ -377,7 +380,7 @@ export async function googleSearch(
   url.searchParams.set("engine", "google");
   url.searchParams.set("q", query);
   url.searchParams.set("num", String(num));
-  url.searchParams.set("gl", "et");
+  url.searchParams.set("gl", Deno.env.get("SERPAPI_GL")?.trim() || "ae");
   url.searchParams.set("hl", "en");
   if (NEWS_INTENT.test(question)) url.searchParams.set("tbm", "nws");
   url.searchParams.set("api_key", apiKey);

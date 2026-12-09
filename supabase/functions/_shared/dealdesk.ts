@@ -47,7 +47,7 @@ export interface DealDeskComposition {
 
 const INTENT = {
   risk: /\b(risk|risks|risky|exposure|exposures|compliance|regulatory|control|controls|findings?|gaps?|weakness\w*)\b/i,
-  cyber: /\b(insa|ecysa|cyber|security|breach|incident|vulnerab\w*|threat\w*)\b/i,
+  cyber: /\b(cyber|security|breach|incident|vulnerab\w*|threat\w*)\b/i,
   fraud: /\b(fraud|segregation|maker[- ]checker|access|privileg\w*|misappropriat\w*)\b/i,
   remediation: /\b(remediat\w*|closure|close|roadmap|fix|fixes|timeline|backlog)\b/i,
   itsm: /\b(iso ?20000|itsm|service management|incident|change|continuity|sla)\b/i,
