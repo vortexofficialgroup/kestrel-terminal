@@ -89,6 +89,15 @@ const SLIDERS: Array<{
     step: 0.5,
     fmt: (v) => `${v.toFixed(1)}%`,
   },
+  {
+    key: "seatPriceAED",
+    label: "Kestrel price per auditor seat / year",
+    description: "Subscription price assumption. Platform cost = seats × price.",
+    min: 1_000,
+    max: 30_000,
+    step: 500,
+    fmt: (v) => `AED ${v.toLocaleString()}`,
+  },
 ];
 
 function RoiModel() {
@@ -110,7 +119,7 @@ function RoiModel() {
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "draft">("idle");
   useEffect(() => setInputs(companyInputs), [companyInputs]);
   const out = useMemo(() => computeRoi(inputs), [inputs]);
-  const annualPlatformCost = ROI_ASSUMPTIONS.annualPlatformCostAED;
+  const annualPlatformCost = out.annualPlatformCostAED;
   const annualModeledBenefit = out.operationalEfficiencyAED + out.lossPreventedAED;
   const chartScale = Math.max(annualPlatformCost, annualModeledBenefit);
   const efficiencyWidth = (out.operationalEfficiencyAED / chartScale) * 100;
@@ -223,9 +232,7 @@ function RoiModel() {
               <dt className="text-muted-foreground">Baseline audits / auditor / yr</dt>
               <dd className="num text-right">{ROI_ASSUMPTIONS.baselineAuditsPerAuditorPerYear}</dd>
               <dt className="text-muted-foreground">Annual platform cost</dt>
-              <dd className="num text-right">
-                {formatAEDCompact(ROI_ASSUMPTIONS.annualPlatformCostAED)}
-              </dd>
+              <dd className="num text-right">{formatAEDCompact(annualPlatformCost)}</dd>
             </dl>
           </div>
         </section>

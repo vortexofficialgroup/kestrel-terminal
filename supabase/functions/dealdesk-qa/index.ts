@@ -1,5 +1,6 @@
 import { z } from "npm:zod@3";
 import { requirePublishableKey } from "../_shared/auth.ts";
+import { enforceBudget } from "../_shared/ratelimit.ts";
 import { decodeBase64 } from "../_shared/base64.ts";
 import { corsHeaders, originAllowed, preflight } from "../_shared/cors.ts";
 import { composeDealDeskAnswer, type DealDeskDossier } from "../_shared/dealdesk.ts";
@@ -43,6 +44,14 @@ Deno.serve(async (req) => {
   const authError = requirePublishableKey(req, cors);
   if (authError) return authError;
 
+  const limited = await enforceBudget(
+    req,
+    "dealdesk-qa",
+    { perIp: { max: 40, windowSeconds: 600 }, global: { max: 1_500, windowSeconds: 86_400 } },
+    cors,
+  );
+  if (limited) return limited;
+
   try {
     const contentType = req.headers.get("content-type") ?? "";
     let questionText: string | undefined;
@@ -63,6 +72,14 @@ Deno.serve(async (req) => {
         dossier = parseDossier(String(form.get("dossierJson")));
       }
       if (file instanceof File) {
+        // Same ceiling as the JSON path (8 MB of base64 is roughly 6 MB of audio).
+        if (file.size > 6_000_000) {
+          return json(
+            { ok: false, error: "Recording is too long. Keep questions under a minute." },
+            413,
+            cors,
+          );
+        }
         audio = new Uint8Array(await file.arrayBuffer());
         mime = file.type || mime;
       }

@@ -8,6 +8,7 @@ describe("IS audit capacity & risk-mitigation model", () => {
       weeklyHoursSaved: 5.0,
       avgLossPreventedAED: 2_500_000,
       detectionLiftPct: 18,
+      seatPriceAED: 6_000,
     });
   });
 
@@ -15,8 +16,12 @@ describe("IS audit capacity & risk-mitigation model", () => {
     expect(computeRoi(ROI_DEFAULTS).annualHoursReclaimed).toBe(36_000);
   });
 
-  it("closing 24 pre-deployment audits pays back the AED 60M annual platform cost", () => {
-    expect(computeRoi(ROI_DEFAULTS).breakEvenAudits).toBe(24);
+  it("prices the platform per seat: 150 seats × AED 6,000 = AED 900K a year", () => {
+    expect(computeRoi(ROI_DEFAULTS).annualPlatformCostAED).toBe(900_000);
+  });
+
+  it("one pre-deployment audit at AED 2.5M exposure pays back the AED 900K platform cost", () => {
+    expect(computeRoi(ROI_DEFAULTS).breakEvenAudits).toBe(1);
   });
 
   it("projects loss prevented as detections × average loss per audit", () => {
@@ -24,7 +29,8 @@ describe("IS audit capacity & risk-mitigation model", () => {
     // 150 auditors × 8 audits × 18% = 216 detections × AED 2.5M
     expect(out.incrementalDetectionsPerYear).toBeCloseTo(216, 5);
     expect(out.lossPreventedAED).toBeCloseTo(540_000_000, 0);
-    expect(out.roiMultiple).toBeCloseTo(9.72, 5);
+    // (540M loss prevented + 36,000 h × AED 450) / 900K
+    expect(out.roiMultiple).toBeCloseTo(618, 5);
   });
 
   it("uses synthesized company exposure and coverage to seed a capped impact estimate", () => {

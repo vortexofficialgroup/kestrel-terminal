@@ -1,5 +1,6 @@
 import { z } from "npm:zod@3";
 import { requirePublishableKey } from "../_shared/auth.ts";
+import { enforceBudget } from "../_shared/ratelimit.ts";
 import { corsHeaders, originAllowed, preflight } from "../_shared/cors.ts";
 import { slugify } from "../_shared/dossier.ts";
 import { GeminiError } from "../_shared/gemini.ts";
@@ -27,6 +28,14 @@ Deno.serve(async (req) => {
 
   const authError = requirePublishableKey(req, cors);
   if (authError) return authError;
+
+  const limited = await enforceBudget(
+    req,
+    "research-entity",
+    { perIp: { max: 10, windowSeconds: 600 }, global: { max: 300, windowSeconds: 86_400 } },
+    cors,
+  );
+  if (limited) return limited;
 
   const started = Date.now();
 

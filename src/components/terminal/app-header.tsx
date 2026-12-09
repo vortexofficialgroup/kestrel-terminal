@@ -9,7 +9,7 @@ import { useTerminal } from "./terminal-context";
 const NAV = [
   { to: "/", label: "Command Center", pillar: "P1" },
   { to: "/sandbox", label: "Audit Sandbox", pillar: "P2" },
-  { to: "/roi-model", label: "Impact Model", pillar: "P5" },
+  { to: "/roi-model", label: "Impact Model", pillar: "P3" },
 ] as const;
 
 export function AppHeader() {

@@ -4,7 +4,7 @@ import {
   ArrowRight,
   AudioLines,
   Clock,
-  Database,
+  Lock,
   FileSearch,
   ShieldCheck,
   Sparkles,
@@ -79,7 +79,7 @@ const NODES = [
 const VIEWS = [
   { n: "P1", t: "Strategic problem fit", to: "/", d: "Command Center" },
   { n: "P2", t: "Product depth", to: "/sandbox", d: "Audit Sandbox" },
-  { n: "P5", t: "Capacity & risk impact", to: "/roi-model", d: "Audit impact simulator" },
+  { n: "P3", t: "Capacity & risk impact", to: "/roi-model", d: "Audit impact simulator" },
 ] as const;
 
 function CommandCenter() {
@@ -169,9 +169,9 @@ function CommandCenter() {
             </div>
           </div>
           <div className="mt-6 border-t border-white/[0.07] pt-4">
-            <div className="num text-3xl text-emerald">~8 sec</div>
+            <div className="num text-3xl text-emerald">~10 sec</div>
             <div className="mt-1 text-sm text-muted-foreground">
-              to a cited Kestrel dossier on any named system
+              to a cited first-pass dossier on a named company
             </div>
           </div>
         </div>
@@ -255,13 +255,13 @@ function CommandCenter() {
         {[
           {
             icon: ShieldCheck,
-            t: "Zero-hallucination grounding",
-            d: "Every finding and control gap links to the exact retrieved source URL.",
+            t: "Source-linked findings",
+            d: "Each risk finding links to the public source it came from, so an auditor can check it.",
           },
           {
-            icon: Database,
-            t: "Persisted audit memory",
-            d: "Live dossiers are saved so any auditor can reopen them instantly.",
+            icon: Lock,
+            t: "Private by default",
+            d: "Dossiers stay in the auditor's browser session. Nothing is stored on our servers.",
           },
           {
             icon: AudioLines,

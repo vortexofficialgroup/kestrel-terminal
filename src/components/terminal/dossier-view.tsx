@@ -138,8 +138,8 @@ export function DossierView({
             {d.isPreset ? (
               <span className="eyebrow !text-[10px]">Fictional sample scenario</span>
             ) : (
-              <span className="eyebrow !text-[10px] text-emerald">
-                Live · {sources.length} sources
+              <span className="eyebrow !text-[10px] text-amber">
+                AI estimate · {sources.length} public sources
               </span>
             )}
           </div>
@@ -151,6 +151,13 @@ export function DossierView({
           <p className="mt-4 max-w-3xl text-[15px] leading-relaxed text-foreground/90">
             {d.executiveSummary}
           </p>
+          {!d.isPreset ? (
+            <p className="mt-4 max-w-3xl rounded-md border border-amber/30 bg-amber/[0.06] px-3 py-2 text-xs leading-relaxed text-foreground/80">
+              Scores and figures below are AI estimates drawn from public web sources, not verified
+              audit findings. Use them to scope a review, then confirm with the company&apos;s own
+              evidence.
+            </p>
+          ) : null}
           <div className="num mt-4 text-[10px] text-muted-foreground">
             Updated {new Date(d.lastUpdatedIso).toUTCString().replace(" GMT", " UTC")}
           </div>

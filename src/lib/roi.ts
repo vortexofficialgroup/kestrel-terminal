@@ -5,6 +5,8 @@ export interface RoiInputs {
   weeklyHoursSaved: number;
   avgLossPreventedAED: number;
   detectionLiftPct: number;
+  /** Kestrel subscription price per auditor seat per year. */
+  seatPriceAED: number;
   companyRiskExposureAED?: number;
 }
 
@@ -13,14 +15,14 @@ export const ROI_DEFAULTS: RoiInputs = {
   weeklyHoursSaved: 5.0,
   avgLossPreventedAED: 2_500_000,
   detectionLiftPct: 18,
+  seatPriceAED: 6_000,
 };
 
 /** Model assumptions surfaced in the UI. */
 export const ROI_ASSUMPTIONS = {
   workingWeeksPerYear: 48,
-  loadedCostPerHourAED: 1_200,
+  loadedCostPerHourAED: 450,
   baselineAuditsPerAuditorPerYear: 8,
-  annualPlatformCostAED: 60_000_000,
   pilotDays: 90,
 };
 
@@ -55,9 +57,12 @@ export interface RoiOutputs {
   breakEvenAudits: number;
   pilotLossPreventedAED: number;
   roiMultiple: number;
+  annualPlatformCostAED: number;
 }
 
 export function computeRoi(i: RoiInputs, a = ROI_ASSUMPTIONS): RoiOutputs {
+  // Per-seat pricing: the platform cost scales with the size of the audit team.
+  const annualPlatformCostAED = i.auditorCount * i.seatPriceAED;
   const annualHoursReclaimed = i.auditorCount * i.weeklyHoursSaved * a.workingWeeksPerYear;
   const operationalEfficiencyAED = annualHoursReclaimed * a.loadedCostPerHourAED;
   const auditsPerYear = i.auditorCount * a.baselineAuditsPerAuditorPerYear;
@@ -73,10 +78,13 @@ export function computeRoi(i: RoiInputs, a = ROI_ASSUMPTIONS): RoiOutputs {
       : (i.avgLossPreventedAED * i.detectionLiftPct) / 100;
   const breakEvenAudits =
     expectedLossPreventedPerAudit > 0
-      ? Math.ceil(a.annualPlatformCostAED / expectedLossPreventedPerAudit)
+      ? Math.ceil(annualPlatformCostAED / expectedLossPreventedPerAudit)
       : Infinity;
   const pilotLossPreventedAED = lossPreventedAED * (a.pilotDays / 365);
-  const roiMultiple = (lossPreventedAED + operationalEfficiencyAED) / a.annualPlatformCostAED;
+  const roiMultiple =
+    annualPlatformCostAED > 0
+      ? (lossPreventedAED + operationalEfficiencyAED) / annualPlatformCostAED
+      : Infinity;
   return {
     annualHoursReclaimed,
     operationalEfficiencyAED,
@@ -86,6 +94,7 @@ export function computeRoi(i: RoiInputs, a = ROI_ASSUMPTIONS): RoiOutputs {
     breakEvenAudits,
     pilotLossPreventedAED,
     roiMultiple,
+    annualPlatformCostAED,
   };
 }
 

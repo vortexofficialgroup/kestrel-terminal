@@ -1,5 +1,6 @@
 import { z } from "npm:zod@3";
 import { requirePublishableKey } from "../_shared/auth.ts";
+import { enforceBudget } from "../_shared/ratelimit.ts";
 import { corsHeaders, originAllowed, preflight } from "../_shared/cors.ts";
 import { speak } from "../_shared/deepgram.ts";
 import { errorMessage, json } from "../_shared/http.ts";
@@ -22,6 +23,14 @@ Deno.serve(async (req) => {
 
   const authError = requirePublishableKey(req, cors);
   if (authError) return authError;
+
+  const limited = await enforceBudget(
+    req,
+    "voice-brief",
+    { perIp: { max: 25, windowSeconds: 600 }, global: { max: 800, windowSeconds: 86_400 } },
+    cors,
+  );
+  if (limited) return limited;
 
   if (!Deno.env.get("DEEPGRAM_API_KEY")) {
     return json({ ok: false, error: "voice-not-configured" }, 200, cors);
