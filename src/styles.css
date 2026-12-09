@@ -15,8 +15,8 @@
  */
 
 @theme inline {
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   --radius-sm: calc(var(--radius) - 4px);
@@ -70,29 +70,29 @@
 }
 
 :root {
-  --radius: 0.75rem;
+  --radius: 0.625rem;
   /* #060911 obsidian canvas, #0C1220 slate cards */
-  --background: oklch(0.135 0.016 268);
-  --foreground: oklch(0.94 0.008 260);
-  --card: oklch(0.175 0.024 263);
-  --card-foreground: oklch(0.94 0.008 260);
-  --elevated: oklch(0.205 0.026 263);
-  --popover: oklch(0.19 0.026 263);
-  --popover-foreground: oklch(0.94 0.008 260);
+  --background: #0c1322;
+  --foreground: #ede8de;
+  --card: #121a2b;
+  --card-foreground: #ede8de;
+  --elevated: #172034;
+  --popover: #141d30;
+  --popover-foreground: #ede8de;
   /* Sovereign gold #D4AF37 */
-  --primary: oklch(0.77 0.13 88);
-  --primary-foreground: oklch(0.16 0.02 268);
-  --gold: oklch(0.77 0.13 88);
-  --gold-foreground: oklch(0.16 0.02 268);
+  --primary: #c9a45a;
+  --primary-foreground: #0c1322;
+  --gold: #c9a45a;
+  --gold-foreground: #0c1322;
   /* Azure telemetry #38BDF8, emerald #10B981, crimson #F43F5E */
-  --azure: oklch(0.75 0.14 233);
-  --emerald: oklch(0.7 0.15 163);
-  --crimson: oklch(0.65 0.22 16);
-  --amber: oklch(0.8 0.14 70);
+  --azure: #86abd4;
+  --emerald: #63b394;
+  --crimson: #d4746b;
+  --amber: #d8ab62;
   --secondary: oklch(0.22 0.026 263);
   --secondary-foreground: oklch(0.94 0.008 260);
   --muted: oklch(0.21 0.022 263);
-  --muted-foreground: oklch(0.66 0.025 258);
+  --muted-foreground: #9aa2b2;
   --accent: oklch(0.24 0.03 262);
   --accent-foreground: oklch(0.96 0.006 260);
   --destructive: oklch(0.65 0.22 16);
@@ -100,12 +100,12 @@
   --border: oklch(1 0 0 / 8%);
   --hairline-strong: oklch(1 0 0 / 14%);
   --input: oklch(1 0 0 / 12%);
-  --ring: oklch(0.77 0.13 88 / 60%);
-  --chart-1: oklch(0.77 0.13 88);
-  --chart-2: oklch(0.75 0.14 233);
-  --chart-3: oklch(0.7 0.15 163);
-  --chart-4: oklch(0.65 0.22 16);
-  --chart-5: oklch(0.66 0.025 258);
+  --ring: rgb(201 164 90 / 55%);
+  --chart-1: #c9a45a;
+  --chart-2: #86abd4;
+  --chart-3: #63b394;
+  --chart-4: #d4746b;
+  --chart-5: #9aa2b2;
   --sidebar: oklch(0.155 0.02 266);
   --sidebar-foreground: oklch(0.94 0.008 260);
   --sidebar-primary: oklch(0.77 0.13 88);
@@ -643,3 +643,37 @@
     display: none !important;
   }
 }
+
+
+/* ------------------------------------------------------------------
+ * Vortex house style (see BRAND.md).
+ * Navy 60% · ivory 30% · gold 10%. Solid surfaces and hairline borders;
+ * no glass, glow, gradient text, sheen or ambient motion.
+ * Unlayered on purpose so it wins over the effect utilities above.
+ * ------------------------------------------------------------------ */
+body { background-image: none; }
+.panel, .glass, .glass-strong {
+  background-image: none;
+  background-color: var(--color-card);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid rgb(255 255 255 / 8%);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 25%);
+}
+.glass-strong { background-color: var(--color-elevated); }
+.glass-bar { background-image: none; background-color: var(--color-background); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.text-gold-gradient { background-image: none; color: var(--color-gold); }
+.bg-gold-gradient { background-image: none; background-color: var(--color-gold); }
+.shadow-gold, .glow-gold, .glow-azure { box-shadow: none; }
+.text-glow { text-shadow: none; }
+.sheen::after { display: none; }
+.glow-hover:hover { box-shadow: none; border-color: rgb(201 164 90 / 35%); }
+.lift-hover:hover { transform: none; }
+.top-hairline::before { display: none; }
+.grid-lines { background-image: none; }
+.animate-pulse-dot { animation: none; }
+.kx-ambient { display: none !important; }
+[class*="backdrop-blur"] { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+[class*="shadow-[0_0_"] { box-shadow: none !important; }
+[class*="blur-["], [class~="blur-2xl"], [class~="blur-xl"], [class~="blur-3xl"] { display: none !important; }
+h1, h2, h3, h4 { letter-spacing: -0.015em; }

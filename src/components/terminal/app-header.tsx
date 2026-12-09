@@ -3,7 +3,6 @@ import { motion } from "framer-motion";
 import { Command, Mic } from "lucide-react";
 import { PRODUCT_COPY } from "@/lib/product-copy";
 import { KestrelMark } from "./kestrel-mark";
-import { MacroTicker } from "./macro-ticker";
 import { useTerminal } from "./terminal-context";
 
 const NAV = [
@@ -16,8 +15,7 @@ export function AppHeader() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { setPaletteOpen, setDeskOpen } = useTerminal();
   return (
-    <header className="glass-bar sticky top-0 z-40 border-b border-white/[0.07] shadow-[0_20px_50px_-38px_oklch(0_0_0/95%)] no-print">
-      <MacroTicker />
+    <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-background no-print">
       <div className="mx-auto flex h-14 max-w-[1440px] items-center gap-6 px-4 lg:px-6">
         <Link to="/" className="group flex items-center gap-2.5">
           <span className="relative flex size-9 items-center justify-center rounded-xl border border-gold/25 bg-gold/[0.06] transition-all duration-500 group-hover:border-gold/50 group-hover:bg-gold/[0.12] group-hover:shadow-[0_0_28px_-6px_oklch(0.8_0.13_90/45%)]">
@@ -41,12 +39,11 @@ export function AppHeader() {
                     : "text-muted-foreground hover:bg-white/[0.035] hover:text-foreground"
                 }`}
               >
-                <span className="num mr-1.5 text-[10px] text-muted-foreground">{n.pillar}</span>
                 {n.label}
                 {active && (
                   <motion.span
                     layoutId="nav-underline"
-                    className="absolute inset-x-3 -bottom-[7px] h-px rounded-full bg-gradient-to-r from-transparent via-gold to-transparent shadow-[0_0_12px_1px_oklch(0.8_0.13_90/60%)]"
+                    className="absolute inset-x-3 -bottom-[11px] h-0.5 rounded-full bg-gold"
                     transition={{ type: "spring", stiffness: 500, damping: 40 }}
                   />
                 )}
