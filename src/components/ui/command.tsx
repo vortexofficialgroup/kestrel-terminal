@@ -39,7 +39,7 @@ const CommandInput = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive.Input>,
   React.ComponentPropsWithoutRef<typeof CommandPrimitive.Input>
 >(({ className, ...props }, ref) => (
-  <div className="flex items-center gap-2 border-b border-white/[0.07] px-3" cmdk-input-wrapper="">
+  <div className="flex items-center gap-2 border-b border-foreground/[0.07] px-3" cmdk-input-wrapper="">
     <Search className="h-4 w-4 shrink-0 text-gold/70" />
     <CommandPrimitive.Input
       ref={ref}
@@ -98,7 +98,7 @@ const CommandSeparator = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <CommandPrimitive.Separator
     ref={ref}
-    className={cn("-mx-1 h-px bg-white/[0.07]", className)}
+    className={cn("-mx-1 h-px bg-foreground/[0.07]", className)}
     {...props}
   />
 ));

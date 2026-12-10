@@ -1,14 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import {
-  ArrowRight,
-  AudioLines,
-  Clock,
-  Lock,
-  FileSearch,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react";
+import { ArrowRight, AudioLines, FileSearch, Lock, ShieldCheck, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
@@ -33,251 +25,282 @@ export const Route = createFileRoute("/")({
   component: CommandCenter,
 });
 
-const KPIS = [
-  {
-    label: "Commercial focus",
-    value: "B2B SaaS & digital services",
-    sub: "pre-deployment assurance",
-  },
-  { label: "Audit scope", value: "Pre-deployment & controls", sub: "systems and integrations" },
-  { label: "Core frameworks", value: "SOC 2 · ISO 27001", sub: "PCI DSS · ISO 20000" },
-  {
-    label: "Use cases",
-    value: "FinTech · Telecom · Cloud",
-    sub: "fictional sample companies",
-  },
-  { label: "Product mandate", value: "Pre-audit intelligence", sub: "risk mapping & evidence" },
-];
-
-const NODES = [
+const STEPS = [
   {
     icon: FileSearch,
-    tone: "text-azure",
-    ring: "border-azure/40",
-    eyebrow: "01 · Ingestion",
-    title: "Live multi-source retrieval",
-    body: "Product documentation, industry standards and security advisories, with independent search for niche systems.",
+    n: "01",
+    title: "Type a company",
+    body: "Name any B2B company or product: a payments API, a telecom platform, a SaaS tool.",
   },
   {
     icon: Sparkles,
-    tone: "text-gold",
-    ring: "border-gold/50",
-    eyebrow: "02 · Synthesis",
-    title: "Commercial pre-audit synthesis",
-    body: "Structured synthesis over approved AI models, with every finding tied back to its public source.",
+    n: "02",
+    title: "Kestrel researches",
+    body: "It reads regulators, security standards, news and the company's own pages, then organises what matters.",
   },
   {
     icon: AudioLines,
-    tone: "text-emerald",
-    ring: "border-emerald/40",
-    eyebrow: "03 · Delivery",
-    title: "Cited audit dossier + Lead Auditor brief",
-    body: "Six audit modules, source-level citations and a 30-second spoken brief for the audit lead.",
+    n: "03",
+    title: "Walk in prepared",
+    body: "Six audit modules, a source on every finding, and a 30-second spoken brief for the audit lead.",
   },
 ];
 
-const VIEWS = [
-  { n: "P1", t: "Strategic problem fit", to: "/", d: "Command Center" },
-  { n: "P2", t: "Product depth", to: "/sandbox", d: "Audit Sandbox" },
-  { n: "P3", t: "Capacity & risk impact", to: "/roi-model", d: "Audit impact simulator" },
-] as const;
+const TRUST = [
+  { icon: ShieldCheck, t: "Every finding cited" },
+  { icon: Lock, t: "Private by default" },
+  { icon: AudioLines, t: "Voice brief included" },
+];
+
+const FRAMEWORKS = ["SOC 2", "ISO/IEC 27001", "PCI DSS", "ISO/IEC 20000"];
+
+const ease = [0.22, 1, 0.36, 1] as const;
 
 function CommandCenter() {
   return (
-    <div className="mx-auto max-w-[1440px] px-4 py-8 lg:px-6 lg:py-12">
+    <div className="mx-auto max-w-[1200px] px-5 lg:px-8">
       {/* Hero */}
-      <section className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-end">
+      <section className="grid items-center gap-14 pb-16 pt-14 lg:grid-cols-[1.05fr_1fr] lg:pb-24 lg:pt-24">
         <motion.div
-          initial={{ opacity: 0, y: 14 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
+          transition={{ duration: 0.7, ease }}
         >
-          <div className="eyebrow flex items-center gap-2">
-            <span className="relative flex size-1.5">
-              <span className="absolute inset-0 rounded-full bg-gold" />
-              <span className="absolute inset-0 rounded-full bg-gold blur-[4px] opacity-80" />
-            </span>
-            IS Audit, IT Governance & Cyber Risk Intelligence
-          </div>
-          <h1 className="mt-4 text-4xl font-semibold leading-[1.05] md:text-6xl">
-            Walk into every system audit with{" "}
-            <span className="text-gold-gradient text-glow">control gaps</span> and governance risks
-            already mapped.
+          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs text-muted-foreground shadow-[0_1px_2px_rgb(23_24_27/5%)]">
+            <span className="size-1.5 rounded-full bg-gold" />
+            Pre-audit intelligence for IT auditors
+          </span>
+          <h1 className="font-display mt-7 text-[52px] leading-[1.02] text-foreground md:text-[76px]">
+            Every IT audit,
+            <br />
+            <span className="italic text-gold">researched</span> in ten seconds.
           </h1>
-          <p className="mt-5 max-w-2xl text-base text-muted-foreground md:text-lg">
-            Kestrel turns live product and security intelligence into source-linked pre-audit
-            dossiers for B2B software, finance, telecom and cloud teams.
+          <p className="mt-7 max-w-[30rem] text-[17px] leading-relaxed text-muted-foreground">
+            Type a company name. Kestrel maps its likely control gaps and risks, with a source
+            behind every finding, before the audit begins.
           </p>
-          <div className="mt-7 flex flex-wrap gap-3">
+          <div className="mt-9 flex flex-wrap items-center gap-3">
             <Button asChild variant="gold" size="lg">
               <Link to="/sandbox">
                 Open Audit Sandbox <ArrowRight />
               </Link>
             </Button>
             <Button asChild variant="terminal" size="lg">
-              <Link to="/roi-model">Model the risk impact</Link>
+              <Link to="/roi-model">See the impact</Link>
             </Button>
+          </div>
+          <div className="mt-10 flex flex-wrap gap-x-6 gap-y-2">
+            {TRUST.map((t) => (
+              <span key={t.t} className="flex items-center gap-2 text-[13px] text-muted-foreground">
+                <t.icon className="size-4 text-gold" /> {t.t}
+              </span>
+            ))}
           </div>
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, y: 14 }}
+          initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="panel top-hairline grid grid-cols-2 gap-px overflow-hidden !p-0"
+          transition={{ duration: 0.9, delay: 0.15, ease }}
+          className="relative"
         >
-          {KPIS.map((k, i) => (
-            <div
-              key={k.label}
-              className={`relative p-4 transition-colors duration-500 hover:bg-white/[0.04] ${
-                i === 0
-                  ? "col-span-2 bg-gradient-to-br from-gold/[0.09] to-transparent"
-                  : "bg-white/[0.015]"
-              }`}
-            >
-              <div className="eyebrow !text-[10px]">{k.label}</div>
-              <div className={`num mt-1.5 ${i === 0 ? "text-2xl text-gold" : "text-xl"}`}>
-                {k.value}
-              </div>
-              <div className="mt-1 text-xs text-muted-foreground">{k.sub}</div>
-            </div>
-          ))}
+          <HeroPreview />
         </motion.div>
       </section>
 
-      {/* Problem thesis */}
-      <section className="mt-14 grid gap-4 lg:grid-cols-3">
-        <div className="panel glow-hover p-6 lg:col-span-2">
-          <div className="eyebrow">Executive problem thesis</div>
-          <h2 className="mt-3 text-2xl font-semibold md:text-3xl">
-            Commercial audit teams spend hours assembling evidence already scattered across their
-            systems.
-          </h2>
-          <p className="mt-4 max-w-3xl text-muted-foreground">
-            B2B SaaS, financial technology and telecom teams stitch together product documentation,
-            control evidence, prior findings and security advisories by hand before each release.
-            The result: slower assurance, inconsistent control framing, and risks that surface after
-            deployment rather than before.
-          </p>
-        </div>
-        <div className="panel glow-hover flex flex-col justify-between p-6">
-          <Clock className="size-5 text-crimson" />
-          <div>
-            <div className="num text-5xl text-foreground">4–6 hrs</div>
-            <div className="mt-2 text-sm text-muted-foreground">
-              manual pre-audit scoping per system review
-            </div>
-          </div>
-          <div className="mt-6 border-t border-white/[0.07] pt-4">
-            <div className="num text-3xl text-emerald">~10 sec</div>
-            <div className="mt-1 text-sm text-muted-foreground">
-              to a cited first-pass dossier on a named company
-            </div>
+      {/* Frameworks */}
+      <section className="mb-20 border-y border-border py-7 lg:mb-28">
+        <div className="flex flex-col items-center justify-between gap-5 md:flex-row">
+          <div className="text-[13px] text-muted-foreground">Findings are mapped to the frameworks auditors already use</div>
+          <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-3">
+            {FRAMEWORKS.map((f) => (
+              <span key={f} className="text-[15px] font-medium tracking-[-0.01em] text-foreground/70">
+                {f}
+              </span>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Architecture flow */}
-      <section className="mt-14">
-        <div className="flex items-end justify-between">
+      {/* Proof band */}
+      <motion.section
+        initial={{ opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-80px" }}
+        transition={{ duration: 0.7, ease }}
+        className="overflow-hidden rounded-[28px] bg-foreground px-8 py-12 text-background md:px-14 md:py-16"
+      >
+        <div className="grid gap-12 md:grid-cols-[1.2fr_1fr_1fr] md:items-end">
           <div>
-            <div className="eyebrow">Pipeline</div>
-            <h2 className="mt-2 text-2xl font-semibold">
-              Three nodes from signal to audit assurance
+            <div className="text-[13px] text-background/55">The problem</div>
+            <h2 className="font-display mt-3 text-4xl leading-[1.08] md:text-[44px]">
+              Auditors start every engagement with a blank page.
             </h2>
           </div>
+          <div>
+            <div className="font-display text-6xl leading-none text-background">4–6 hours</div>
+            <div className="mt-3 text-sm leading-relaxed text-background/60">
+              of manual research before each system review today
+            </div>
+          </div>
+          <div>
+            <div className="font-display text-6xl leading-none text-[#d9b46a]">10 seconds</div>
+            <div className="mt-3 text-sm leading-relaxed text-background/60">
+              to a first-pass dossier with sources, using Kestrel
+            </div>
+          </div>
         </div>
-        <div className="relative mt-6 grid gap-4 md:grid-cols-3">
-          <svg
-            className="pointer-events-none absolute left-0 top-1/2 hidden h-2 w-full -translate-y-1/2 md:block"
-            preserveAspectRatio="none"
-            viewBox="0 0 100 2"
-            aria-hidden="true"
-          >
-            <line
-              x1="10"
-              y1="1"
-              x2="90"
-              y2="1"
-              className="stroke-gold/50 animate-flow"
-              strokeWidth="0.3"
-              strokeDasharray="1.2 1.2"
-              vectorEffect="non-scaling-stroke"
-              style={{ strokeWidth: 1.5 }}
-            />
-          </svg>
-          {NODES.map((n, i) => (
+      </motion.section>
+
+      {/* How it works */}
+      <section className="py-24 lg:py-32">
+        <div className="max-w-xl">
+          <div className="text-[13px] text-gold">How it works</div>
+          <h2 className="font-display mt-3 text-4xl leading-[1.08] md:text-5xl">
+            From a name to a dossier, in three steps.
+          </h2>
+        </div>
+        <div className="mt-14 grid gap-5 md:grid-cols-3">
+          {STEPS.map((s, i) => (
             <motion.div
-              key={n.title}
-              initial={{ opacity: 0, y: 16 }}
+              key={s.n}
+              initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.12 }}
-              className="panel glow-hover group relative z-10 p-5"
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.6, delay: i * 0.1, ease }}
+              className="panel glow-hover p-8"
             >
-              <div
-                className={`flex size-10 items-center justify-center rounded-xl border bg-white/[0.03] backdrop-blur-md transition-all duration-500 group-hover:shadow-[0_0_28px_-8px_currentColor] ${n.ring}`}
-              >
-                <n.icon className={`size-5 ${n.tone}`} />
+              <div className="flex items-center justify-between">
+                <span className="flex size-11 items-center justify-center rounded-2xl bg-secondary">
+                  <s.icon className="size-5 text-gold" />
+                </span>
+                <span className="text-xs font-medium text-muted-foreground">Step {Number(s.n)}</span>
               </div>
-              <div className="eyebrow mt-4 !text-[10px]">{n.eyebrow}</div>
-              <h3 className="mt-1 text-lg font-semibold">{n.title}</h3>
-              <p className="mt-2 text-sm text-muted-foreground">{n.body}</p>
+              <h3 className="mt-8 text-lg font-semibold">{s.title}</h3>
+              <p className="mt-2.5 text-[15px] leading-relaxed text-muted-foreground">{s.body}</p>
             </motion.div>
           ))}
         </div>
       </section>
 
-      {/* Views */}
-      <section className="mt-14">
-        <div className="eyebrow">Explore Kestrel</div>
-        <h2 className="mt-2 text-2xl font-semibold">Choose a live workspace</h2>
-        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {VIEWS.map((p) => (
-            <Link
-              key={p.n}
-              to={p.to}
-              className="panel glow-hover lift-hover group relative overflow-hidden p-4 hover:border-gold/40"
-            >
-              <span className="pointer-events-none absolute -right-6 -top-6 size-16 rounded-full bg-gold/10 blur-2xl transition-opacity duration-500 group-hover:opacity-100 opacity-0" />
-              <div className="num text-xs text-gold">{p.n}</div>
-              <div className="mt-2 font-medium">{p.t}</div>
-              <div className="mt-1 flex items-center justify-between text-xs text-muted-foreground">
-                {p.d}{" "}
-                <ArrowRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:text-gold" />
-              </div>
+      {/* Closing call to action */}
+      <section className="pb-24">
+        <div className="panel flex flex-col items-start justify-between gap-8 p-10 md:flex-row md:items-center md:p-14">
+          <div className="max-w-lg">
+            <h2 className="font-display text-4xl leading-[1.08] md:text-[44px]">
+              See it on a sample company.
+            </h2>
+            <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
+              Three fictional companies are ready to explore: a payments firm, a telecom operator
+              and a SaaS platform.
+            </p>
+          </div>
+          <Button asChild variant="gold" size="lg">
+            <Link to="/sandbox">
+              Explore the sandbox <ArrowRight />
             </Link>
-          ))}
+          </Button>
         </div>
       </section>
+    </div>
+  );
+}
 
-      <section className="mt-14 grid gap-4 md:grid-cols-3">
-        {[
-          {
-            icon: ShieldCheck,
-            t: "Source-linked findings",
-            d: "Each risk finding links to the public source it came from, so an auditor can check it.",
-          },
-          {
-            icon: Lock,
-            t: "Private by default",
-            d: "Dossiers stay in the auditor's browser session. Nothing is stored on our servers.",
-          },
-          {
-            icon: AudioLines,
-            t: "Voice-first field audits",
-            d: "Brief aloud between sites; ask follow-ups hands-free.",
-          },
-        ].map((f) => (
-          <div key={f.t} className="flex gap-3 border-t border-white/[0.07] pt-4">
-            <f.icon className="mt-0.5 size-4 shrink-0 text-gold drop-shadow-[0_0_10px_oklch(0.8_0.13_90/55%)]" />
-            <div>
-              <div className="text-sm font-medium">{f.t}</div>
-              <div className="mt-1 text-sm text-muted-foreground">{f.d}</div>
+const PREVIEW_BARS = [
+  { y: "2026", a: 9, b: 6, c: 3 },
+  { y: "2027", a: 6, b: 5, c: 3 },
+  { y: "2028", a: 3, b: 3, c: 2 },
+  { y: "2029", a: 2, b: 1, c: 1 },
+];
+
+/** A live-looking dossier card for the hero, drawn in code (sample data). */
+function HeroPreview() {
+  const max = 18;
+  return (
+    <div className="relative">
+      <div className="rounded-[28px] border border-border bg-card p-7 shadow-[0_2px_4px_rgb(23_24_27/4%),0_40px_80px_-40px_rgb(23_24_27/35%)]">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <div className="text-xs text-muted-foreground">Pre-audit dossier · sample</div>
+            <div className="mt-1.5 text-xl font-semibold">FablePay</div>
+            <div className="text-[13px] text-muted-foreground">B2B payments · UAE</div>
+          </div>
+          <span className="rounded-full bg-[#a8701b]/10 px-3 py-1 text-xs font-medium text-amber">
+            Moderate watch
+          </span>
+        </div>
+
+        <div className="mt-7 grid grid-cols-3 gap-3">
+          {[
+            { k: "Control maturity", v: "72%" },
+            { k: "Coverage", v: "68%" },
+            { k: "Time to fix", v: "31 days" },
+          ].map((m) => (
+            <div key={m.k} className="rounded-2xl bg-secondary/70 px-4 py-3.5">
+              <div className="text-[11px] text-muted-foreground">{m.k}</div>
+              <div className="num mt-1 text-lg">{m.v}</div>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-7">
+          <div className="flex items-baseline justify-between">
+            <div className="text-[13px] font-medium">Findings to fix, by year</div>
+            <div className="flex gap-3 text-[11px] text-muted-foreground">
+              <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-chart-1" />Controls</span>
+              <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-chart-2" />Audit</span>
+              <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-chart-3" />Access</span>
             </div>
           </div>
-        ))}
-      </section>
+          <div className="mt-4 flex h-36 items-end gap-5 border-b border-border px-2">
+            {PREVIEW_BARS.map((b, i) => (
+              <div key={b.y} className="flex h-full flex-1 flex-col items-center justify-end">
+                <motion.div
+                  initial={{ height: 0 }}
+                  animate={{ height: `${((b.a + b.b + b.c) / max) * 100}%` }}
+                  transition={{ duration: 0.9, delay: 0.5 + i * 0.1, ease }}
+                  className="flex w-full max-w-[44px] flex-col-reverse gap-[2px] overflow-hidden rounded-t-[6px]"
+                >
+                  <div className="bg-chart-1" style={{ flex: b.a }} />
+                  <div className="bg-chart-2" style={{ flex: b.b }} />
+                  <div className="bg-chart-3" style={{ flex: b.c }} />
+                </motion.div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-2 flex gap-5 px-2 text-muted-foreground">
+            {PREVIEW_BARS.map((b) => (
+              <div key={b.y} className="num flex-1 text-center text-[11px] text-muted-foreground">
+                {b.y}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-6 rounded-2xl border border-border px-4 py-3.5">
+          <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+            <span className="size-1.5 rounded-full bg-crimson" /> Critical · Fraud & internal control
+          </div>
+          <div className="mt-1 text-[13px] leading-snug">
+            One role can both change and approve payment settings.
+          </div>
+        </div>
+      </div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, delay: 1.1, ease }}
+        className="absolute -bottom-6 -left-4 hidden items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 shadow-[0_20px_40px_-24px_rgb(23_24_27/40%)] sm:flex md:-left-8"
+      >
+        <span className="flex size-9 items-center justify-center rounded-full bg-foreground text-background">
+          <AudioLines className="size-4" />
+        </span>
+        <div>
+          <div className="text-[13px] font-medium">30-second brief</div>
+          <div className="text-[11px] text-muted-foreground">Ready to play</div>
+        </div>
+      </motion.div>
     </div>
   );
 }

@@ -1,36 +1,37 @@
 # Vortex house style
 
-One look for every Vortex product (Kestrel Terminal first). If a page doesn't follow this, it doesn't look like Vortex.
+One look for every Vortex product (Kestrel first). Calm, light and quiet, built for banks and large companies. If a page doesn't follow this, it doesn't look like Vortex.
 
 ## Colour (60 / 30 / 10)
 
 | Role | Share | Colour | Use |
 | --- | --- | --- | --- |
-| Navy (dominant) | 60% | `#0C1322` | Page background |
-| Ivory and slate (secondary) | 30% | `#EDE8DE` text, `#121A2B` cards, `#172034` raised cards | Text, cards, panels |
-| Gold (accent) | 10% | `#C9A45A` | Main buttons, active tab, key numbers only |
+| Warm white (dominant) | 60% | `#FAF8F4` page, `#FFFFFF` cards | Backgrounds and cards |
+| Ink (secondary) | 30% | `#17181B` text and main buttons, `#66635C` muted text, `#E6E1D7` borders | Text, buttons, lines |
+| Bronze (accent) | 10% | `#9A6B22` | Small labels, one highlighted word, key figures |
 
-Status colours, used only to show meaning:
+Charts use this fixed order (checked for colour blindness): bronze `#B0812F`, plum `#7A3E8C`, green `#1F8F64`.
 
-- Good: `#63B394`
-- Watch: `#D8AB62`
-- Risk: `#D4746B`
-- Info and charts: `#86ABD4`
-- Muted text: `#9AA2B2`
+Status colours, used only to show meaning, always with a word next to them:
+
+- Good: `#1F8F64`
+- Watch: `#A8701B`
+- Risk: `#B4473A`
+
+No blue anywhere.
 
 ## Type
 
-- **Inter** for headings and body text. Headings are semibold with slightly tight letter spacing.
-- **JetBrains Mono** for numbers, labels and codes.
+- **Instrument Serif** for large headlines and big figures.
+- **Inter** for everything else, including numbers (tabular figures).
 
-## Surfaces
+## Shapes
 
-- Solid cards: 1px hairline border (`rgba(255,255,255,.08)`), 10px corner radius, very soft shadow.
-- Not allowed: glass or blur, glows, gradient text, gradient blobs, animated backgrounds, emoji icons, scrolling tickers.
+- Cards: white, 1px border, 20px rounded corners, a very soft shadow.
+- Buttons: fully rounded pills. Primary is ink with white text, one per screen. Secondary is white with a border.
 
-## Buttons
+## Not allowed
 
-- **Primary:** solid gold with navy text. Use one per screen.
-- **Secondary:** outline with ivory text.
+Moving or shader backgrounds, glowing or animated borders, glass or blur, gradient text, scrolling ticker rows, emoji icons. Motion is limited to short fades and charts growing into place.
 
 Tokens live in `src/styles.css` (`:root` and the "Vortex house style" block).

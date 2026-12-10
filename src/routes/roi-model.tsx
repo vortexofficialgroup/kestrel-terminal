@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { FileText, Printer, RotateCcw } from "lucide-react";
+import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -152,12 +153,12 @@ function RoiModel() {
   };
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 py-6 lg:px-6 lg:py-8">
+    <div className="mx-auto max-w-[1200px] px-5 pb-16 pt-10 lg:px-8 lg:pt-14">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="eyebrow">B2B pre-audit · Capacity & risk impact</div>
-          <h1 className="mt-2 text-3xl font-semibold">
-            {activeDossier.entityName} · Audit Impact Model
+          <div className="text-[13px] text-gold">Impact Model · {activeDossier.entityName}</div>
+          <h1 className="font-display mt-2 text-5xl leading-[1.05] md:text-[56px]">
+            What Kestrel is worth to a team.
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
             Model audit capacity and estimated risk mitigation using this company dossier’s risk
@@ -176,7 +177,7 @@ function RoiModel() {
 
       <div className="mt-8 grid gap-6 xl:grid-cols-12">
         <section className="panel top-hairline space-y-6 p-6 xl:col-span-4">
-          <div className="border-b border-white/[0.07] pb-4">
+          <div className="border-b border-foreground/[0.07] pb-4">
             <h2 className="text-base font-semibold">Scenario controls</h2>
             <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
               Adjust the operating assumptions to explore how audit capacity and company-specific
@@ -196,7 +197,7 @@ function RoiModel() {
             </div>
           </div>
           {SLIDERS.map((s) => (
-            <div key={s.key} className="rounded-xl border border-white/[0.07] bg-white/[0.025] p-4">
+            <div key={s.key} className="rounded-xl border border-foreground/[0.07] bg-foreground/[0.025] p-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <label className="text-sm font-medium">{s.label}</label>
@@ -217,7 +218,7 @@ function RoiModel() {
               />
             </div>
           ))}
-          <div className="rounded-xl border border-white/[0.07] p-4">
+          <div className="rounded-xl border border-foreground/[0.07] p-4">
             <div className="eyebrow !text-[10px]">Fixed model assumptions</div>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
               Shared calculation constants applied to every scenario.
@@ -239,14 +240,14 @@ function RoiModel() {
 
         <div className="space-y-6 xl:col-span-8">
           <div>
-            <div className="mb-4 border-b border-white/[0.07] pb-4">
+            <div className="mb-4 border-b border-foreground/[0.07] pb-4">
               <h2 className="text-base font-semibold">Projected impact</h2>
               <p className="mt-1.5 max-w-3xl text-xs leading-relaxed text-muted-foreground">
                 Company-specific estimates combine modeled team capacity with exposure and coverage
                 figures from the active synthesized dossier.
               </p>
             </div>
-            <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-3">
               <OutputCard
                 eyebrow="Audit capacity reclaimed"
                 value={`${Math.round(out.annualHoursReclaimed).toLocaleString()} hrs`}
@@ -269,93 +270,14 @@ function RoiModel() {
             </div>
           </div>
 
-          <section className="panel top-hairline p-6 md:p-7">
-            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/[0.07] pb-4">
-              <div>
-                <h3 className="text-base font-semibold">Annual value vs. break-even cost</h3>
-                <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-muted-foreground">
-                  Compare estimated operating efficiency and company exposure addressed with the
-                  annual platform cost assumption. The marker shows the break-even threshold.
-                </p>
-              </div>
-              <div className="num rounded-lg border border-emerald/20 bg-emerald/[0.05] px-4 py-3 text-right text-xs text-muted-foreground">
-                <span className="block text-xl text-emerald">
-                  {formatAEDCompact(annualModeledBenefit)}
-                </span>
-                <span>{out.roiMultiple.toFixed(1)}x annual cost</span>
-              </div>
-            </div>
-            <div
-              className="mt-10"
-              role="img"
-              aria-label={`Annual modeled benefit ${formatAEDCompact(annualModeledBenefit)} compared with annual platform cost ${formatAEDCompact(annualPlatformCost)}. Break-even is marked on the scale.`}
-            >
-              <div className="relative">
-                <div className="relative h-12 overflow-hidden rounded-lg border border-white/10 bg-white/[0.035]">
-                  <div
-                    className="absolute inset-y-0 left-0 bg-emerald/80"
-                    style={{ width: `${efficiencyWidth}%` }}
-                  />
-                  <div
-                    className="absolute inset-y-0 bg-gold/85"
-                    style={{
-                      left: `${efficiencyWidth}%`,
-                      width: `${lossPreventedWidth}%`,
-                    }}
-                  />
-                </div>
-                <div
-                  className="absolute -top-3 bottom-0 z-10 w-0.5 bg-foreground shadow-[0_0_8px_oklch(1_0_0/70%)]"
-                  style={{ left: `${breakEvenPosition}%` }}
-                >
-                  <span
-                    className={`absolute -top-6 whitespace-nowrap rounded border border-white/15 bg-background px-2 py-0.5 text-[10px] text-foreground ${
-                      breakEvenPosition < 20
-                        ? "left-0"
-                        : breakEvenPosition > 80
-                          ? "right-0"
-                          : "left-1/2 -translate-x-1/2"
-                    }`}
-                  >
-                    Break-even · {formatAEDCompact(annualPlatformCost)}
-                  </span>
-                </div>
-              </div>
-              <div className="mt-2 flex justify-between text-[10px] text-muted-foreground">
-                <span>AED 0</span>
-                <span>{formatAEDCompact(chartScale)}</span>
-              </div>
-              <div className="mt-7 grid gap-3 text-xs sm:grid-cols-3">
-                <div className="flex items-start gap-3 rounded-lg border border-white/[0.07] p-4">
-                  <span className="mt-1 size-2 shrink-0 rounded-sm bg-emerald" />
-                  <div>
-                    <div className="text-muted-foreground">Operating efficiency</div>
-                    <div className="num mt-0.5">
-                      {formatAEDCompact(out.operationalEfficiencyAED)}
-                    </div>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3 rounded-lg border border-white/[0.07] p-4">
-                  <span className="mt-1 size-2 shrink-0 rounded-sm bg-gold" />
-                  <div>
-                    <div className="text-muted-foreground">Modeled loss avoided</div>
-                    <div className="num mt-0.5">{formatAEDCompact(out.lossPreventedAED)}</div>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3 rounded-lg border border-white/[0.07] p-4">
-                  <span className="ml-1 mt-1 h-3 w-0.5 shrink-0 bg-foreground" />
-                  <div>
-                    <div className="text-muted-foreground">Annual platform cost</div>
-                    <div className="num mt-0.5">{formatAEDCompact(annualPlatformCost)}</div>
-                  </div>
-                </div>
-              </div>
-              <p className="mt-5 rounded-lg bg-white/[0.025] p-4 text-[11px] leading-relaxed text-muted-foreground">
-                Risk reduction is an estimate, not guaranteed cash savings. The vertical marker
-                shows the annual platform cost the modeled benefit must cover.
-              </p>
-            </div>
-          </section>
+          <ValueChart
+            benefit={annualModeledBenefit}
+            multiple={out.roiMultiple}
+            efficiency={out.operationalEfficiencyAED}
+            exposure={out.lossPreventedAED}
+            cost={annualPlatformCost}
+            scale={chartScale}
+          />
         </div>
       </div>
 
@@ -721,25 +643,135 @@ function OutputCard({
 }) {
   return (
     <div
-      className={`panel glow-hover top-hairline group relative flex min-h-56 flex-col overflow-hidden p-6 ${
-        gold ? "shadow-gold !border-gold/35" : ""
+      className={`panel glow-hover group relative flex min-h-56 flex-col overflow-hidden p-6 ${
+        gold ? "!border-gold/30" : ""
       }`}
     >
       {gold && (
         <span className="pointer-events-none absolute -right-10 -top-10 size-32 rounded-full bg-gold/15 blur-3xl" />
       )}
-      <div className="eyebrow !text-[10px]">{eyebrow}</div>
+      <div className="text-[12px] text-muted-foreground">{eyebrow}</div>
       <div
-        className={`num mt-4 text-3xl transition-all duration-500 ${
-          gold ? "text-gold drop-shadow-[0_0_22px_oklch(0.8_0.13_90/35%)]" : "text-foreground"
+        className={`num mt-4 text-[28px] transition-all duration-500 ${
+          gold ? "text-gold" : "text-foreground"
         }`}
       >
         {value}
       </div>
       <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{description}</p>
-      <div className="mt-auto border-t border-white/[0.07] pt-4 text-xs leading-relaxed text-foreground/80">
+      <div className="mt-auto border-t border-foreground/[0.07] pt-4 text-xs leading-relaxed text-foreground/80">
         {sub}
       </div>
     </div>
+  );
+}
+
+/** Interactive value-vs-cost bar: hover a segment or legend card to focus it. */
+function ValueChart({
+  benefit,
+  multiple,
+  efficiency,
+  exposure,
+  cost,
+  scale,
+}: {
+  benefit: number;
+  multiple: number;
+  efficiency: number;
+  exposure: number;
+  cost: number;
+  scale: number;
+}) {
+  const [focus, setFocus] = useState<"eff" | "exp" | "cost" | null>(null);
+  const pct = (v: number) => Math.max(0, Math.min(100, (v / Math.max(scale, 1)) * 100));
+  const effW = pct(efficiency);
+  const expW = Math.min(100 - effW, pct(exposure));
+  const costX = pct(cost);
+  const items = [
+    { id: "eff" as const, label: "Time saved, in money", value: efficiency, dot: "bg-chart-3", note: "Hours returned to the team × the cost of an auditor hour." },
+    { id: "exp" as const, label: "Risk reduced", value: exposure, dot: "bg-chart-1", note: "Share of this company's estimated exposure the audit addresses." },
+    { id: "cost" as const, label: "Kestrel cost per year", value: cost, dot: "bg-foreground", note: "Seats × price per seat. The value must pass this line." },
+  ];
+  const dim = (id: string) => (focus && focus !== id ? "opacity-35" : "opacity-100");
+  return (
+    <section className="panel p-7 md:p-8">
+      <div className="text-[12px] text-gold">Value vs. cost</div>
+      <h3 className="mt-1 text-lg font-semibold">Does it pay for itself?</h3>
+      <p className="mt-1.5 max-w-xl text-[13px] leading-relaxed text-muted-foreground">
+        The bar shows the yearly value. The line shows what Kestrel costs. Hover any part to see
+        what it means.
+      </p>
+      <div className="mt-7 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        <span className="font-display text-5xl leading-none text-foreground">{formatAEDCompact(benefit)}</span>
+        <span className="text-[14px] text-muted-foreground">
+          a year in value · <span className="font-medium text-foreground">{multiple.toFixed(1)}×</span> what Kestrel costs
+        </span>
+      </div>
+
+      <div className="mt-14" role="img" aria-label={`Yearly value ${formatAEDCompact(benefit)} against a yearly cost of ${formatAEDCompact(cost)}.`}>
+        <div className="relative">
+        <div className="flex h-5 gap-[2px] overflow-hidden rounded-full bg-secondary">
+          <motion.div
+            className={`h-full cursor-pointer rounded-l-full bg-chart-3 transition-opacity ${dim("eff")}`}
+            animate={{ width: `${effW}%` }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            onMouseEnter={() => setFocus("eff")}
+            onMouseLeave={() => setFocus(null)}
+          />
+          <motion.div
+            className={`h-full cursor-pointer bg-chart-1 transition-opacity ${dim("exp")} ${effW + expW >= 99.5 ? "rounded-r-full" : ""}`}
+            animate={{ width: `${expW}%` }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            onMouseEnter={() => setFocus("exp")}
+            onMouseLeave={() => setFocus(null)}
+          />
+        </div>
+        <motion.div
+          className={`absolute -top-3 -bottom-3 z-10 w-[2px] rounded-full bg-foreground transition-opacity ${dim("cost")}`}
+          animate={{ left: `${costX}%` }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          onMouseEnter={() => setFocus("cost")}
+          onMouseLeave={() => setFocus(null)}
+        >
+          <span
+            className={`absolute -top-8 whitespace-nowrap rounded-full bg-foreground px-2.5 py-1 text-[11px] text-background ${
+              costX < 15 ? "left-0" : costX > 85 ? "right-0" : "left-1/2 -translate-x-1/2"
+            }`}
+          >
+            Cost · {formatAEDCompact(cost)}
+          </span>
+        </motion.div>
+        </div>
+        <div className="mt-5 flex justify-between text-[11px] text-muted-foreground">
+          <span>AED 0</span>
+          <span>{formatAEDCompact(scale)}</span>
+        </div>
+      </div>
+
+      <div className="mt-7 grid gap-3 sm:grid-cols-3">
+        {items.map((it) => (
+          <div
+            key={it.id}
+            onMouseEnter={() => setFocus(it.id)}
+            onMouseLeave={() => setFocus(null)}
+            className={`cursor-default rounded-2xl border p-4 transition-all ${
+              focus === it.id ? "border-hairline-strong bg-secondary/60" : "border-border"
+            }`}
+          >
+            <div className="flex items-center gap-2 text-[12px] text-muted-foreground">
+              <span className={`size-2 rounded-full ${it.dot}`} />
+              {it.label}
+            </div>
+            <div className="num mt-1.5 text-lg">{formatAEDCompact(it.value)}</div>
+            <div className={`mt-1 text-[12px] leading-snug text-muted-foreground transition-opacity ${focus === it.id ? "opacity-100" : "opacity-0"}`}>
+              {it.note}
+            </div>
+          </div>
+        ))}
+      </div>
+      <p className="mt-5 text-[12px] leading-relaxed text-muted-foreground">
+        Estimates, not guaranteed savings. Change the settings on the left to test your own team.
+      </p>
+    </section>
   );
 }

@@ -5,6 +5,8 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+@import "@fontsource/instrument-serif/400.css";
+@import "@fontsource/instrument-serif/400-italic.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -16,7 +18,7 @@
 
 @theme inline {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Instrument Serif", ui-serif, Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   --radius-sm: calc(var(--radius) - 4px);
@@ -70,50 +72,49 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  /* #060911 obsidian canvas, #0C1220 slate cards */
-  --background: #0c1322;
-  --foreground: #ede8de;
-  --card: #121a2b;
-  --card-foreground: #ede8de;
-  --elevated: #172034;
-  --popover: #141d30;
-  --popover-foreground: #ede8de;
-  /* Sovereign gold #D4AF37 */
-  --primary: #c9a45a;
-  --primary-foreground: #0c1322;
-  --gold: #c9a45a;
-  --gold-foreground: #0c1322;
-  /* Azure telemetry #38BDF8, emerald #10B981, crimson #F43F5E */
-  --azure: #86abd4;
-  --emerald: #63b394;
-  --crimson: #d4746b;
-  --amber: #d8ab62;
-  --secondary: oklch(0.22 0.026 263);
-  --secondary-foreground: oklch(0.94 0.008 260);
-  --muted: oklch(0.21 0.022 263);
-  --muted-foreground: #9aa2b2;
-  --accent: oklch(0.24 0.03 262);
-  --accent-foreground: oklch(0.96 0.006 260);
-  --destructive: oklch(0.65 0.22 16);
-  --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(1 0 0 / 8%);
-  --hairline-strong: oklch(1 0 0 / 14%);
-  --input: oklch(1 0 0 / 12%);
-  --ring: rgb(201 164 90 / 55%);
-  --chart-1: #c9a45a;
-  --chart-2: #86abd4;
-  --chart-3: #63b394;
-  --chart-4: #d4746b;
-  --chart-5: #9aa2b2;
-  --sidebar: oklch(0.155 0.02 266);
-  --sidebar-foreground: oklch(0.94 0.008 260);
-  --sidebar-primary: oklch(0.77 0.13 88);
-  --sidebar-primary-foreground: oklch(0.16 0.02 268);
-  --sidebar-accent: oklch(0.22 0.026 263);
-  --sidebar-accent-foreground: oklch(0.94 0.008 260);
-  --sidebar-border: oklch(1 0 0 / 8%);
-  --sidebar-ring: oklch(0.77 0.13 88 / 60%);
+  --radius: 1rem;
+  /* Vortex light: warm white 60% · ink 30% · bronze 10% */
+  --background: #faf8f4;
+  --foreground: #17181b;
+  --card: #ffffff;
+  --card-foreground: #17181b;
+  --elevated: #ffffff;
+  --popover: #ffffff;
+  --popover-foreground: #17181b;
+  --primary: #17181b;
+  --primary-foreground: #ffffff;
+  --gold: #9a6b22;
+  --gold-foreground: #ffffff;
+  /* Data colours (validated: bronze, plum, green) and status */
+  --azure: #7a3e8c;
+  --emerald: #1f8f64;
+  --crimson: #b4473a;
+  --amber: #a8701b;
+  --secondary: #f1ede5;
+  --secondary-foreground: #17181b;
+  --muted: #f1ede5;
+  --muted-foreground: #66635c;
+  --accent: #f1ede5;
+  --accent-foreground: #17181b;
+  --destructive: #b4473a;
+  --destructive-foreground: #ffffff;
+  --border: #e6e1d7;
+  --hairline-strong: #d6cfc2;
+  --input: #ddd7cb;
+  --ring: rgb(154 107 34 / 45%);
+  --chart-1: #b0812f;
+  --chart-2: #7a3e8c;
+  --chart-3: #1f8f64;
+  --chart-4: #b4473a;
+  --chart-5: #8f8a80;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #17181b;
+  --sidebar-primary: #17181b;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f1ede5;
+  --sidebar-accent-foreground: #17181b;
+  --sidebar-border: #e6e1d7;
+  --sidebar-ring: rgb(154 107 34 / 45%);
 
   /* Frosted-glass surface tokens */
   --glass-bg: linear-gradient(
@@ -152,7 +153,7 @@
     border-color: var(--color-border);
   }
   html {
-    color-scheme: dark;
+    color-scheme: light;
     scroll-behavior: smooth;
   }
   body {
@@ -165,21 +166,21 @@
     overflow-x: hidden;
   }
   h1, h2, h3, h4 {
-    font-family: var(--font-display);
+    font-family: var(--font-sans);
     letter-spacing: -0.02em;
   }
   ::selection {
-    background: oklch(0.77 0.13 88 / 32%);
-    color: oklch(0.99 0.01 95);
+    background: rgb(176 129 47 / 22%);
+    color: #17181b;
   }
   :focus-visible {
-    outline: 2px solid oklch(0.77 0.13 88 / 70%);
+    outline: 2px solid rgb(154 107 34 / 70%);
     outline-offset: 2px;
   }
   /* Slim, glassy scrollbars. */
   * {
     scrollbar-width: thin;
-    scrollbar-color: oklch(1 0 0 / 14%) transparent;
+    scrollbar-color: rgb(23 24 27 / 18%) transparent;
   }
   ::-webkit-scrollbar {
     width: 10px;
@@ -192,7 +193,7 @@
     border: 3px solid transparent;
     background-clip: padding-box;
     border-radius: 9999px;
-    background-color: oklch(1 0 0 / 14%);
+    background-color: rgb(23 24 27 / 18%);
   }
   ::-webkit-scrollbar-thumb:hover {
     background-color: oklch(0.77 0.13 88 / 45%);
@@ -201,9 +202,10 @@
 
 /* Financial figures: monospace + tabular numerals so values never jitter. */
 @utility num {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum" 1, "zero" 1;
+  font-feature-settings: "tnum" 1, "cv11" 1;
+  letter-spacing: -0.01em;
 }
 
 @utility panel {
@@ -647,8 +649,8 @@
 
 /* ------------------------------------------------------------------
  * Vortex house style (see BRAND.md).
- * Navy 60% · ivory 30% · gold 10%. Solid surfaces and hairline borders;
- * no glass, glow, gradient text, sheen or ambient motion.
+ * Warm white 60% · ink 30% · bronze 10%. Solid white cards, hairline
+ * borders, soft shadows; no glass, glow, gradient text or ambient motion.
  * Unlayered on purpose so it wins over the effect utilities above.
  * ------------------------------------------------------------------ */
 body { background-image: none; }
@@ -657,23 +659,27 @@ body { background-image: none; }
   background-color: var(--color-card);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  border: 1px solid rgb(255 255 255 / 8%);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 25%);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 1px 2px rgb(23 24 27 / 4%), 0 8px 24px -16px rgb(23 24 27 / 12%);
 }
-.glass-strong { background-color: var(--color-elevated); }
-.glass-bar { background-image: none; background-color: var(--color-background); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.glass-bar { background-image: none; background-color: rgb(250 248 244 / 92%); backdrop-filter: none; -webkit-backdrop-filter: none; }
 .text-gold-gradient { background-image: none; color: var(--color-gold); }
-.bg-gold-gradient { background-image: none; background-color: var(--color-gold); }
+.bg-gold-gradient { background-image: none; background-color: var(--color-foreground); color: #fff; }
 .shadow-gold, .glow-gold, .glow-azure { box-shadow: none; }
 .text-glow { text-shadow: none; }
 .sheen::after { display: none; }
-.glow-hover:hover { box-shadow: none; border-color: rgb(201 164 90 / 35%); }
+.glow-hover { transition: border-color .25s ease, box-shadow .25s ease; }
+.glow-hover:hover { border-color: var(--color-hairline-strong); box-shadow: 0 1px 2px rgb(23 24 27 / 5%), 0 14px 32px -18px rgb(23 24 27 / 22%); }
 .lift-hover:hover { transform: none; }
 .top-hairline::before { display: none; }
 .grid-lines { background-image: none; }
 .animate-pulse-dot { animation: none; }
 .kx-ambient { display: none !important; }
 [class*="backdrop-blur"] { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-[class*="shadow-[0_0_"] { box-shadow: none !important; }
+[class*="shadow-[0_0_"], [class*="shadow-[inset_0_1px_0_0_oklch(1"] { box-shadow: none !important; }
 [class*="blur-["], [class~="blur-2xl"], [class~="blur-xl"], [class~="blur-3xl"] { display: none !important; }
-h1, h2, h3, h4 { letter-spacing: -0.015em; }
+[class*="drop-shadow-[0_0_"] { filter: none !important; }
+h1, h2, h3, h4 { letter-spacing: -0.022em; }
+.font-display { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.01em; }
+.panel, .glass, .glass-strong { border-radius: 1.25rem; }
+.eyebrow { font-family: var(--font-sans); font-size: 0.75rem; letter-spacing: 0; text-transform: none; color: var(--color-muted-foreground); }

@@ -128,7 +128,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en">
       <head>
         <HeadContent />
       </head>
@@ -153,10 +153,10 @@ function RootComponent() {
               {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
               <Outlet />
             </main>
-            <footer className="border-t border-white/[0.06] no-print">
-              <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 py-4 text-[11px] text-muted-foreground lg:px-6">
-                <span>Kestrel Terminal · Commercial B2B pre-audit intelligence</span>
-                <span className="num">{PRODUCT_COPY.footerFigures}</span>
+            <footer className="border-t border-border no-print">
+              <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-5 py-8 text-xs text-muted-foreground lg:px-8">
+                <span>© Kestrel · A Vortex product</span>
+                <span>{PRODUCT_COPY.footerFigures}</span>
                 <Link
                   to="/terms"
                   className="text-muted-foreground transition-colors hover:text-gold"

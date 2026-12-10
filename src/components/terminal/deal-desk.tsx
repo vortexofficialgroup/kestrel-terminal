@@ -205,7 +205,7 @@ export function DealDeskDock() {
             className="glass-strong relative w-[min(430px,calc(100vw-2.5rem))] overflow-hidden rounded-2xl !bg-popover"
           >
             <div className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
-            <div className="flex items-center justify-between gap-3 border-b border-white/[0.07] px-4 py-3">
+            <div className="flex items-center justify-between gap-3 border-b border-foreground/[0.07] px-4 py-3">
               <div className="min-w-0">
                 <div className="text-sm font-semibold">Ask the AuditDesk</div>
                 <div className="eyebrow !text-[10px] mt-0.5 truncate">
@@ -217,7 +217,7 @@ export function DealDeskDock() {
                 onClick={() => setDeskOpen(false)}
                 aria-label="Close AuditDesk"
                 title="Close AuditDesk"
-                className="group flex size-8 shrink-0 items-center justify-center rounded-full border border-white/12 bg-white/[0.06] text-muted-foreground transition-all duration-300 hover:border-crimson/50 hover:bg-crimson/15 hover:text-crimson hover:shadow-[0_0_22px_-4px_oklch(0.65_0.22_16/55%)] active:scale-95"
+                className="group flex size-8 shrink-0 items-center justify-center rounded-full border border-foreground/12 bg-foreground/[0.06] text-muted-foreground transition-all duration-300 hover:border-crimson/50 hover:bg-crimson/15 hover:text-crimson hover:shadow-[0_0_22px_-4px_oklch(0.65_0.22_16/55%)] active:scale-95"
               >
                 <X className="size-4 transition-transform duration-300 group-hover:rotate-90" />
               </button>
@@ -229,13 +229,13 @@ export function DealDeskDock() {
                     setQuestion(SUGGESTED);
                     void submit(SUGGESTED);
                   }}
-                  className="group w-full rounded-xl border border-dashed border-white/15 bg-white/[0.025] p-3 text-left text-[13px] text-muted-foreground transition-all duration-300 hover:border-gold/50 hover:bg-gold/[0.05] hover:text-foreground hover:shadow-[0_0_34px_-14px_oklch(0.8_0.13_90/60%)]"
+                  className="group w-full rounded-xl border border-dashed border-foreground/15 bg-foreground/[0.025] p-3 text-left text-[13px] text-muted-foreground transition-all duration-300 hover:border-gold/50 hover:bg-gold/[0.05] hover:text-foreground hover:shadow-[0_0_34px_-14px_oklch(0.8_0.13_90/60%)]"
                 >
                   “{SUGGESTED}”
                 </button>
               )}
               {question && (
-                <div className="ml-8 rounded-xl border border-white/[0.07] bg-white/[0.04] p-3 text-[13px]">
+                <div className="ml-8 rounded-xl border border-foreground/[0.07] bg-foreground/[0.04] p-3 text-[13px]">
                   <div className="eyebrow !text-[9.5px] mb-1">You asked</div>
                   {question}
                 </div>
@@ -277,7 +277,7 @@ export function DealDeskDock() {
                     <SourceBadges refs={answer.sourceRefs} sources={activeDossier.sources} />
                   </div>
                   {answer.searchResults.length > 0 && (
-                    <ul className="mt-2 space-y-1 border-t border-white/10 pt-2">
+                    <ul className="mt-2 space-y-1 border-t border-foreground/10 pt-2">
                       {answer.searchResults.map((result) => (
                         <li key={result.url} className="text-xs">
                           <a
@@ -304,19 +304,19 @@ export function DealDeskDock() {
                 e.preventDefault();
                 void submit(question);
               }}
-              className="flex items-center gap-2 border-t border-white/[0.07] p-3"
+              className="flex items-center gap-2 border-t border-foreground/[0.07] p-3"
             >
               <input
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
                 placeholder="Type a question, or hold Space to talk"
-                className="h-9 flex-1 rounded-full border border-white/12 bg-white/[0.05] px-3.5 text-sm outline-none transition-all duration-300 placeholder:text-muted-foreground focus:border-gold/50 focus:bg-white/[0.08] focus:shadow-[0_0_0_3px_oklch(0.8_0.13_90/12%)]"
+                className="h-9 flex-1 rounded-full border border-foreground/12 bg-foreground/[0.05] px-3.5 text-sm outline-none transition-all duration-300 placeholder:text-muted-foreground focus:border-gold/50 focus:bg-foreground/[0.08] focus:shadow-[0_0_0_3px_oklch(0.8_0.13_90/12%)]"
               />
               <button
                 type="submit"
                 disabled={busy}
                 aria-label="Send question"
-                className="flex size-9 items-center justify-center rounded-full border border-white/12 bg-white/[0.06] text-muted-foreground transition-all duration-300 hover:border-gold/55 hover:text-gold hover:shadow-[0_0_22px_-6px_oklch(0.8_0.13_90/70%)] disabled:opacity-40"
+                className="flex size-9 items-center justify-center rounded-full border border-foreground/12 bg-foreground/[0.06] text-muted-foreground transition-all duration-300 hover:border-gold/55 hover:text-gold hover:shadow-[0_0_22px_-6px_oklch(0.8_0.13_90/70%)] disabled:opacity-40"
               >
                 <Send className="size-4" />
               </button>
@@ -337,14 +337,14 @@ export function DealDeskDock() {
         className={`group relative flex items-center gap-2.5 overflow-hidden rounded-full border py-2 pl-2 pr-4 backdrop-blur-2xl transition-all duration-500 active:scale-[0.98] ${
           phase === "recording"
             ? "border-crimson/60 bg-crimson/15 shadow-[0_0_44px_-10px_oklch(0.65_0.22_16/70%)]"
-            : "border-white/12 bg-[oklch(0.2_0.026_264/72%)] shadow-[0_18px_44px_-22px_oklch(0_0_0/95%)] hover:border-gold/50 hover:shadow-[0_0_46px_-12px_oklch(0.8_0.13_90/55%)]"
+            : "border-foreground/12 bg-card shadow-[0_18px_40px_-20px_rgb(23_24_27/35%)] hover:border-gold/50 hover:shadow-[0_0_46px_-12px_oklch(0.8_0.13_90/55%)]"
         }`}
       >
         <span
           className={`flex size-9 items-center justify-center rounded-full transition-all duration-500 ${
             phase === "recording"
               ? "bg-crimson text-destructive-foreground"
-              : "bg-gradient-to-br from-azure/25 to-azure/5 text-azure shadow-[inset_0_1px_0_0_oklch(1_0_0/12%)]"
+              : "bg-foreground text-background"
           }`}
         >
           {phase === "recording" ? (
@@ -359,7 +359,7 @@ export function DealDeskDock() {
           <span className="block text-[13px] font-medium">
             {phase === "recording" ? "Listening… release to send" : "Ask the AuditDesk"}
           </span>
-          <span className="num block text-[10px] text-muted-foreground">
+          <span className="block text-[11px] text-muted-foreground">
             {deskOpen ? "Hold to talk · or hold Space" : "Voice copilot"}
           </span>
         </span>

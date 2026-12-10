@@ -1,21 +1,26 @@
-import { motion } from "framer-motion";
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { AlertTriangle, ExternalLink, Globe2, ShieldCheck } from "lucide-react";
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { AlertTriangle, ExternalLink, ShieldCheck } from "lucide-react";
 import type { InstitutionalDossier, Severity } from "@/lib/dossier";
 import { SEGMENTS, PROVIDER_LABEL } from "@/lib/dossier";
 import { AudioBrief } from "./audio-brief";
 import { SourceBadge, SourceBadges } from "./source-badge";
 
 const RATING_STYLE = {
-  LOW_RISK: "border-emerald/40 bg-emerald/10 text-emerald",
-  MODERATE_WATCH: "border-amber/40 bg-amber/10 text-amber",
-  ELEVATED_REVIEW: "border-crimson/40 bg-crimson/10 text-crimson",
+  LOW_RISK: "bg-emerald/10 text-emerald",
+  MODERATE_WATCH: "bg-amber/10 text-amber",
+  ELEVATED_REVIEW: "bg-crimson/10 text-crimson",
+} as const;
+const RATING_LABEL = {
+  LOW_RISK: "Low risk",
+  MODERATE_WATCH: "Moderate watch",
+  ELEVATED_REVIEW: "Elevated review",
 } as const;
 
 const SEVERITY_STYLE: Record<Severity, string> = {
-  INFO: "border-azure/40 text-azure",
-  WATCH: "border-amber/40 text-amber",
-  CRITICAL: "border-crimson/50 text-crimson",
+  INFO: "bg-secondary text-muted-foreground",
+  WATCH: "bg-amber/10 text-amber",
+  CRITICAL: "bg-crimson/10 text-crimson",
 };
 
 const reveal = (i: number) => ({
@@ -40,15 +45,15 @@ function Module({
   className?: string;
 }) {
   return (
-    <motion.section {...reveal(index)} className={`panel glow-hover p-5 md:p-6 ${className}`}>
-      <div className="mb-5 flex items-start justify-between gap-4 border-b border-white/[0.07] pb-4">
+    <motion.section {...reveal(index)} className={`panel p-6 md:p-8 ${className}`}>
+      <div className="mb-6 flex items-start justify-between gap-4">
         <div>
-          <h3 className="text-base font-semibold">{title}</h3>
-          <p className="mt-1.5 max-w-3xl text-xs leading-relaxed text-muted-foreground">
+          <div className="text-[12px] text-gold">Part {index}</div>
+          <h3 className="mt-1 text-lg font-semibold">{title}</h3>
+          <p className="mt-1.5 max-w-3xl text-[13px] leading-relaxed text-muted-foreground">
             {description}
           </p>
         </div>
-        <span className="eyebrow shrink-0 !text-[10px]">{code}</span>
       </div>
       {children}
     </motion.section>
@@ -67,10 +72,10 @@ function Metric({
   small?: boolean;
 }) {
   return (
-    <div className="rounded-lg border border-white/[0.07] bg-white/[0.03] p-2.5 transition-colors duration-300 hover:border-gold/25 hover:bg-white/[0.05]">
-      <div className="eyebrow !text-[9.5px]">{label}</div>
+    <div className="rounded-2xl bg-secondary/60 px-4 py-3.5 transition-colors duration-300 hover:bg-secondary">
+      <div className="text-[12px] text-muted-foreground">{label}</div>
       <div
-        className={`num mt-1 ${small ? "text-[13px] leading-tight" : "text-lg"} ${tone ?? "text-foreground"}`}
+        className={`mt-1 ${small ? "text-[14px] font-medium leading-snug" : "num text-xl"} ${tone ?? "text-foreground"}`}
       >
         {value}
       </div>
@@ -124,29 +129,29 @@ export function DossierView({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <motion.div {...reveal(0)} className="grid gap-4 lg:grid-cols-[1fr_380px]">
-        <div className="panel top-hairline p-5">
+      <motion.div {...reveal(0)} className="grid items-start gap-5 lg:grid-cols-[1fr_360px]">
+        <div className="panel p-7 md:p-8">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="eyebrow rounded-full border border-white/12 bg-white/[0.04] px-2 py-0.5 !text-[10px]">
+            <span className="rounded-full bg-secondary px-3 py-1 text-[12px] text-muted-foreground">
               {seg?.label}
             </span>
             <span
-              className={`num rounded-full border px-2 py-0.5 text-[10px] ${RATING_STYLE[fm.auditRiskPosture]}`}
+              className={`rounded-full px-3 py-1 text-[12px] font-medium ${RATING_STYLE[fm.auditRiskPosture]}`}
             >
-              {fm.auditRiskPosture}
+              {RATING_LABEL[fm.auditRiskPosture]}
             </span>
             {d.isPreset ? (
-              <span className="eyebrow !text-[10px]">Fictional sample scenario</span>
+              <span className="text-[12px] text-muted-foreground">Fictional sample</span>
             ) : (
-              <span className="eyebrow !text-[10px] text-amber">
+              <span className="text-[12px] text-amber">
                 AI estimate · {sources.length} public sources
               </span>
             )}
           </div>
-          <h2 className="mt-3 text-2xl font-semibold md:text-3xl">{d.entityName}</h2>
+          <h2 className="font-display mt-4 text-4xl md:text-5xl">{d.entityName}</h2>
           <div className="mt-1 text-sm text-muted-foreground">
             {d.sector} · {d.jurisdiction}
-            {d.tickerOrRegistry ? <span className="num"> · {d.tickerOrRegistry}</span> : null}
+            {d.tickerOrRegistry ? <span> · {d.tickerOrRegistry}</span> : null}
           </div>
           <p className="mt-4 max-w-3xl text-[15px] leading-relaxed text-foreground/90">
             {d.executiveSummary}
@@ -158,7 +163,7 @@ export function DossierView({
               evidence.
             </p>
           ) : null}
-          <div className="num mt-4 text-[10px] text-muted-foreground">
+          <div className="mt-5 text-[12px] text-muted-foreground">
             Updated {new Date(d.lastUpdatedIso).toUTCString().replace(" GMT", " UTC")}
           </div>
         </div>
@@ -211,57 +216,13 @@ export function DossierView({
           description="Shows how the dossier’s planned finding reductions are distributed across control, audit, and access workstreams over time."
           className="xl:col-span-6"
         >
-          <div className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={roadmap} margin={{ top: 4, right: 8, left: -12, bottom: 0 }}>
-                <CartesianGrid stroke="var(--color-border)" vertical={false} />
-                <XAxis
-                  dataKey="period"
-                  tick={{
-                    fill: "var(--color-muted-foreground)",
-                    fontSize: 11,
-                    fontFamily: "var(--font-mono)",
-                  }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <YAxis
-                  tick={{
-                    fill: "var(--color-muted-foreground)",
-                    fontSize: 11,
-                    fontFamily: "var(--font-mono)",
-                  }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <Tooltip
-                  cursor={{ fill: "var(--color-accent)", opacity: 0.4 }}
-                  contentStyle={{
-                    background: "var(--color-popover)",
-                    border: "1px solid var(--color-border)",
-                    borderRadius: 6,
-                    fontFamily: "var(--font-mono)",
-                    fontSize: 12,
-                  }}
-                  formatter={(v: number) => [`${v.toLocaleString()} findings`]}
-                />
-                <Bar dataKey="Pre-Development Control" stackId="a" fill="var(--color-gold)" />
-                <Bar dataKey="Post-Development Audit" stackId="a" fill="var(--color-azure)" />
-                <Bar
-                  dataKey="Fraud & Access Hardening"
-                  stackId="a"
-                  fill="var(--color-emerald)"
-                  radius={[3, 3, 0, 0]}
-                />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-          <div className="mt-2 flex flex-wrap gap-4 text-[11px] text-muted-foreground">
-            <Legend color="bg-gold" label="Pre-development control" />
-            <Legend color="bg-azure" label="Post-development audit" />
-            <Legend color="bg-emerald" label="Fraud & access hardening" />
-            <span className="num ml-auto">Findings to remediate</span>
-          </div>
+          <StackedBars
+            rows={roadmap.map((r) => ({
+              label: String(r["period"]),
+              values: SERIES.map((k) => Number(r[k.key]) || 0),
+            }))}
+            unit="findings"
+          />
         </Module>
 
         {/* 2 Evidence flow */}
@@ -272,26 +233,15 @@ export function DossierView({
           description="Highlights the time needed to gather evidence, retain logs, and close findings, alongside the modeled exposure that remains open."
           className="xl:col-span-6"
         >
-          <div className="space-y-4">
-            {[
-              { k: "Evidence", v: ef.evidenceCollectionDays, c: "bg-azure" },
-              { k: "Logs", v: ef.logRetentionDays, c: "bg-gold" },
-              { k: "Closure", v: ef.findingClosureDays, c: "bg-emerald" },
-            ].map((r) => (
-              <div key={r.k} className="flex items-center gap-3">
-                <span className="num w-14 text-xs text-muted-foreground">{r.k}</span>
-                <div className="h-3 flex-1 overflow-hidden rounded-full bg-muted">
-                  <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: `${Math.min(100, r.v / 3.65)}%` }}
-                    transition={{ duration: 0.8 }}
-                    className={`h-full ${r.c}`}
-                  />
-                </div>
-                <span className="num w-12 text-right text-xs">{Math.round(r.v)}d</span>
-              </div>
-            ))}
-          </div>
+          <HBars
+            max={365}
+            unit="days"
+            rows={[
+              { k: "Evidence collection", v: ef.evidenceCollectionDays, c: "bg-chart-2", note: "Time to gather the evidence an auditor needs." },
+              { k: "Log retention", v: ef.logRetentionDays, c: "bg-chart-1", note: "How long system logs are kept for review." },
+              { k: "Finding closure", v: ef.findingClosureDays, c: "bg-chart-3", note: "Time to fix and close a finding." },
+            ]}
+          />
           <div className="mt-6 grid grid-cols-2 gap-3">
             <Metric label="Evidence-to-closure" value={`${Math.round(evidenceCycleDays)}d`} />
             <Metric
@@ -309,9 +259,29 @@ export function DossierView({
           </div>
         </Module>
 
-        {/* 5 commercial audit workstream routing */}
+        {/* 4 Industry framework coverage */}
         <Module
           index={4}
+          title="Industry Framework Coverage"
+          code="M-04"
+          description="Summarizes the dossier’s estimated alignment with relevant standards and the regulator or ecosystem associated with each framework."
+          className="xl:col-span-6"
+        >
+          <HBars
+            max={100}
+            unit="%"
+            rows={regulatoryCoverage.map((c) => ({
+              k: c.framework,
+              v: c.coveragePct,
+              c: "bg-chart-1",
+              note: `${c.regulator} · ${c.ecosystemPartner}`,
+            }))}
+          />
+        </Module>
+
+        {/* 5 commercial audit workstream routing */}
+        <Module
+          index={5}
           title="Audit Focus Routing"
           code="M-05"
           description="Maps observed signals to recommended audit services, explains why each workstream is relevant, and shows its estimated exposure and confidence."
@@ -320,7 +290,7 @@ export function DossierView({
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="eyebrow !text-[10px] text-left">
+                <tr className="text-left text-[12px] text-muted-foreground">
                   <th className="pb-2 font-normal">Audit workstream / service</th>
                   <th className="pb-2 font-normal">Trigger</th>
                   <th className="pb-2 text-right font-normal">Risk exposure</th>
@@ -331,7 +301,7 @@ export function DossierView({
                 {auditWorkstreamRouting.map((r, i) => (
                   <tr key={i} className="border-t border-border align-top">
                     <td className="py-4 pr-5">
-                      <div className="text-xs text-gold">{r.pillar}</div>
+                      <div className="text-[12px] text-gold">{r.pillar}</div>
                       <div className="mt-1 text-sm">{r.recommendedService}</div>
                     </td>
                     <td className="py-4 pr-5 text-sm leading-relaxed text-muted-foreground">
@@ -354,52 +324,19 @@ export function DossierView({
           </div>
         </Module>
 
-        {/* 4 Industry framework coverage */}
-        <Module
-          index={5}
-          title="Industry Framework Coverage"
-          code="M-04"
-          description="Summarizes the dossier’s estimated alignment with relevant standards and the regulator or ecosystem associated with each framework."
-          className="xl:col-span-6"
-        >
-          <ul className="space-y-4">
-            {regulatoryCoverage.map((c) => (
-              <li key={c.framework} className="flex items-center gap-3">
-                <Globe2 className="size-3.5 shrink-0 text-azure" />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-baseline justify-between gap-2 text-sm">
-                    <span className="truncate">{c.framework}</span>
-                    <span className="num text-xs text-muted-foreground">{c.regulator}</span>
-                  </div>
-                  <div className="mt-1 h-1 overflow-hidden rounded-full bg-muted">
-                    <div
-                      className="h-full bg-azure"
-                      style={{ width: `${Math.min(100, c.coveragePct)}%` }}
-                    />
-                  </div>
-                </div>
-                <div className="w-24 text-right">
-                  <div className="num text-xs">{Math.round(c.coveragePct)}%</div>
-                  <div className="text-[10px] text-muted-foreground">{c.ecosystemPartner}</div>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </Module>
-
         {/* 6 Governance radar */}
         <Module
           index={6}
           title="Security & Governance Risk Radar"
           code="M-06"
           description="Prioritized security, fraud, governance, and continuity signals to validate with company stakeholders before treating them as confirmed findings."
-          className="xl:col-span-6"
+          className="xl:col-span-12"
         >
-          <ul className="grid gap-3 md:grid-cols-2">
+          <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {governanceRiskRadar.map((c, i) => (
               <li
                 key={i}
-                className="flex min-h-32 gap-3 rounded-lg border border-border bg-background/40 p-4"
+                className="flex min-h-32 gap-3 rounded-2xl border border-border p-5 transition-colors hover:bg-secondary/50"
               >
                 {c.severity === "CRITICAL" ? (
                   <AlertTriangle className="mt-0.5 size-4 shrink-0 text-crimson" />
@@ -410,9 +347,9 @@ export function DossierView({
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-[11px] text-muted-foreground">{c.category}</span>
                     <span
-                      className={`num rounded border px-1 text-[9.5px] ${SEVERITY_STYLE[c.severity]}`}
+                      className={`rounded-full px-2 py-0.5 text-[11px] font-medium capitalize ${SEVERITY_STYLE[c.severity]}`}
                     >
-                      {c.severity}
+                      {c.severity.toLowerCase()}
                     </span>
                   </div>
                   <p className="mt-2 text-sm leading-relaxed">{c.finding}</p>
@@ -435,8 +372,8 @@ export function DossierView({
       </div>
 
       {/* Sources */}
-      <motion.section {...reveal(7)} className="panel p-5 md:p-6">
-        <div className="mb-5 flex items-start justify-between gap-4 border-b border-white/[0.07] pb-4">
+      <motion.section {...reveal(7)} className="panel p-6 md:p-8">
+        <div className="mb-5 flex items-start justify-between gap-4">
           <div>
             <h3 className="text-base font-semibold">Source ledger</h3>
             <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
@@ -466,11 +403,164 @@ export function DossierView({
   );
 }
 
-function Legend({ color, label }: { color: string; label: string }) {
+const SERIES = [
+  { key: "Pre-Development Control", label: "Pre-development control", dot: "bg-chart-1" },
+  { key: "Post-Development Audit", label: "Post-development audit", dot: "bg-chart-2" },
+  { key: "Fraud & Access Hardening", label: "Fraud & access hardening", dot: "bg-chart-3" },
+] as const;
+
+/** Interactive stacked columns: hover a year for its breakdown, click a legend item to hide a series. */
+function StackedBars({ rows, unit }: { rows: { label: string; values: number[] }[]; unit: string }) {
+  const [hidden, setHidden] = useState<boolean[]>(SERIES.map(() => false));
+  const [hover, setHover] = useState<number | null>(null);
+  const totals: number[] = rows.map((r) => r.values.reduce((t, v, i) => t + (hidden[i] ? 0 : v), 0));
+  const tot = (i: number) => totals[i] ?? 0;
+  const raw = Math.max(1, ...totals);
+  const step = raw <= 10 ? 2 : raw <= 25 ? 5 : raw <= 60 ? 10 : 25;
+  const top = Math.ceil(raw / step) * step;
+  const ticks = Array.from({ length: top / step + 1 }, (_, i) => i * step);
   return (
-    <span className="flex items-center gap-1.5">
-      <span className={`size-2 rounded-sm ${color}`} /> {label}
-    </span>
+    <div>
+      <div className="mb-5 flex flex-wrap gap-2">
+        {SERIES.map((s, i) => (
+          <button
+            key={s.key}
+            onClick={() => setHidden((h) => h.map((x, j) => (j === i ? !x : x)))}
+            aria-pressed={!hidden[i]}
+            className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-[12px] transition-all ${
+              hidden[i] ? "border-border text-muted-foreground/60 line-through" : "border-border bg-card text-foreground hover:bg-secondary"
+            }`}
+          >
+            <span className={`size-2 rounded-full ${s.dot} ${hidden[i] ? "opacity-30" : ""}`} />
+            {s.label}
+          </button>
+        ))}
+      </div>
+      <div className="relative flex h-64 gap-3 pl-8">
+        <div className="pointer-events-none absolute inset-0 left-8">
+          {ticks.map((t) => (
+            <div key={t} className="absolute inset-x-0 border-t border-dashed border-border" style={{ bottom: `${(t / top) * 100}%` }}>
+              <span className="num absolute -left-8 -top-2 w-6 text-right text-[11px] text-muted-foreground">{t}</span>
+            </div>
+          ))}
+        </div>
+        {rows.map((r, ri) => (
+          <div
+            key={r.label}
+            className="relative flex h-full flex-1 cursor-default flex-col items-center justify-end"
+            onMouseEnter={() => setHover(ri)}
+            onMouseLeave={() => setHover(null)}
+          >
+            <div className={`absolute inset-x-1 inset-y-0 rounded-xl transition-colors ${hover === ri ? "bg-secondary/70" : ""}`} />
+            <motion.div
+              initial={{ height: 0 }}
+              whileInView={{ height: `${(tot(ri) / top) * 100}%` }}
+              animate={{ height: `${(tot(ri) / top) * 100}%` }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8, delay: ri * 0.08, ease: [0.22, 1, 0.36, 1] }}
+              className={`relative flex w-full max-w-[56px] flex-col-reverse gap-[2px] overflow-hidden rounded-t-[8px] transition-opacity ${hover !== null && hover !== ri ? "opacity-45" : ""}`}
+            >
+              {r.values.map((v, i) =>
+                hidden[i] || v === 0 ? null : (
+                  <div key={i} className={SERIES[i]?.dot} style={{ flex: v }} />
+                ),
+              )}
+            </motion.div>
+            <AnimatePresence>
+              {hover === ri && (
+                <motion.div
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 4 }}
+                  transition={{ duration: 0.15 }}
+                  className="absolute z-20 w-52 rounded-2xl border border-border bg-card p-3.5 text-left shadow-[0_18px_40px_-18px_rgb(23_24_27/35%)]"
+                  style={{ bottom: `calc(${(tot(ri) / top) * 100}% + 10px)` }}
+                >
+                  <div className="text-[12px] text-muted-foreground">{r.label}</div>
+                  <div className="num mt-0.5 text-lg">
+                    {tot(ri)} <span className="text-[12px] text-muted-foreground">{unit}</span>
+                  </div>
+                  <div className="mt-2 space-y-1">
+                    {SERIES.map((s, i) =>
+                      hidden[i] ? null : (
+                        <div key={s.key} className="flex items-center justify-between gap-2 text-[12px]">
+                          <span className="flex items-center gap-1.5 text-muted-foreground">
+                            <span className={`size-2 rounded-full ${s.dot}`} />
+                            {s.label}
+                          </span>
+                          <span className="num">{r.values[i]}</span>
+                        </div>
+                      ),
+                    )}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        ))}
+      </div>
+      <div className="mt-2 flex gap-3 pl-8">
+        {rows.map((r) => (
+          <div key={r.label} className="num flex-1 text-center text-[12px] text-muted-foreground">
+            {r.label}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Horizontal meters with a hover card explaining each value. */
+function HBars({
+  rows,
+  max,
+  unit,
+}: {
+  rows: { k: string; v: number; c: string; note?: string }[];
+  max: number;
+  unit: string;
+}) {
+  const [hover, setHover] = useState<number | null>(null);
+  const fmt = (v: number) => (unit === "%" ? `${Math.round(v)}%` : `${Math.round(v)} ${unit}`);
+  return (
+    <ul className="space-y-1">
+      {rows.map((r, i) => (
+        <li
+          key={r.k}
+          onMouseEnter={() => setHover(i)}
+          onMouseLeave={() => setHover(null)}
+          className={`relative rounded-2xl px-3 py-3 transition-colors ${hover === i ? "bg-secondary/70" : ""}`}
+        >
+          <div className="flex items-baseline justify-between gap-3 text-[14px]">
+            <span className="truncate">{r.k}</span>
+            <span className="num shrink-0 text-[13px]">{fmt(r.v)}</span>
+          </div>
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-secondary">
+            <motion.div
+              initial={{ width: 0 }}
+              whileInView={{ width: `${Math.min(100, (r.v / max) * 100)}%` }}
+              animate={{ width: `${Math.min(100, (r.v / max) * 100)}%` }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.9, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
+              className={`h-full rounded-full ${r.c}`}
+            />
+          </div>
+          <AnimatePresence>
+            {hover === i && r.note && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.18 }}
+                className="overflow-hidden text-[12px] text-muted-foreground"
+              >
+                <div className="pt-2">{r.note}</div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </li>
+      ))}
+    </ul>
   );
 }
 

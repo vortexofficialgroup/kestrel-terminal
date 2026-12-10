@@ -116,14 +116,14 @@ export function AudioBrief({ script, cacheKey }: { script: string; cacheKey: str
   const showTranscript = state !== "idle" || progress > 0;
 
   return (
-    <div className="panel top-hairline overflow-hidden">
-      <div className="flex items-center gap-3 p-3">
+    <div className="panel overflow-hidden">
+      <div className="flex items-center gap-4 p-5">
         <button
           onClick={start}
           aria-label={
             state === "playing" ? "Pause 30-second dossier brief" : "Play 30-second dossier brief"
           }
-          className="sheen flex size-10 shrink-0 items-center justify-center rounded-full bg-gold-gradient text-gold-foreground shadow-gold transition-all duration-300 hover:-translate-y-px hover:brightness-110 hover:shadow-[0_0_38px_-8px_oklch(0.8_0.13_90/75%)]"
+          className="flex size-12 shrink-0 items-center justify-center rounded-full bg-foreground text-background transition-colors duration-300 hover:bg-foreground/85"
         >
           {state === "loading" ? (
             <Loader2 className="size-4 animate-spin" />
@@ -134,7 +134,7 @@ export function AudioBrief({ script, cacheKey }: { script: string; cacheKey: str
           )}
         </button>
         <div className="min-w-0 flex-1">
-          <div className="text-sm font-medium">Play 30s Dossier Brief</div>
+          <div className="text-[15px] font-medium">30-second brief</div>
           <div className="eyebrow !text-[10px] mt-0.5">
             {engine === "browser" ? "Browser voice fallback" : "Voice Agent · Gemini dossier brief"}
           </div>
@@ -143,13 +143,13 @@ export function AudioBrief({ script, cacheKey }: { script: string; cacheKey: str
           {Array.from({ length: 22 }).map((_, i) => (
             <span
               key={i}
-              className={`w-[3px] rounded-full transition-colors ${state === "playing" ? "bg-gold shadow-[0_0_10px_oklch(0.8_0.13_90/80%)] animate-wave" : "bg-white/15"}`}
+              className={`w-[3px] rounded-full transition-colors ${state === "playing" ? "bg-gold shadow-[0_0_10px_oklch(0.8_0.13_90/80%)] animate-wave" : "bg-foreground/15"}`}
               style={{ height: `${30 + ((i * 37) % 70)}%`, animationDelay: `${(i % 7) * 0.09}s` }}
             />
           ))}
         </div>
       </div>
-      <div className="h-px bg-white/[0.07]">
+      <div className="h-px bg-foreground/[0.07]">
         <div
           className="h-px bg-gradient-to-r from-gold/60 via-gold to-gold/60 shadow-[0_0_10px_oklch(0.8_0.13_90/80%)] transition-[width] duration-200"
           style={{ width: `${progress * 100}%` }}

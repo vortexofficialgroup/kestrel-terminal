@@ -126,16 +126,18 @@ function Sandbox() {
   };
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 py-6 lg:px-6 lg:py-8">
+    <div className="mx-auto max-w-[1200px] px-5 pb-16 pt-10 lg:px-8 lg:pt-14">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="eyebrow">Commercial B2B · IS pre-audit</div>
-          <h1 className="mt-2 text-3xl font-semibold">Company Pre-Audit Sandbox</h1>
+          <div className="text-[13px] text-gold">Audit Sandbox</div>
+          <h1 className="font-display mt-2 text-5xl leading-[1.05] md:text-[56px]">
+            Research any company, before the audit.
+          </h1>
         </div>
       </div>
 
       {/* Segment tabs */}
-      <div className="mt-6 flex gap-1.5 overflow-x-auto rounded-2xl border border-white/[0.07] bg-white/[0.025] p-1.5 backdrop-blur-xl">
+      <div className="mt-6 flex gap-1.5 overflow-x-auto rounded-[22px] border border-border bg-card p-1.5 shadow-[0_1px_2px_rgb(23_24_27/5%)]">
         {SEGMENTS.map((s) => {
           const p = PRESET_DOSSIERS.find((d) => d.segment === s.id)!;
           const active =
@@ -144,21 +146,12 @@ function Sandbox() {
             <button
               key={s.id}
               onClick={() => navigate({ search: { entity: p.slug } })}
-              className={`relative whitespace-nowrap rounded-xl px-4 py-2.5 text-left transition-all duration-300 ${
-                active
-                  ? "bg-white/[0.07] text-foreground shadow-[inset_0_1px_0_0_oklch(1_0_0/9%),0_10px_28px_-18px_oklch(0_0_0/90%)]"
-                  : "text-muted-foreground hover:bg-white/[0.04] hover:text-foreground"
+              className={`relative whitespace-nowrap rounded-2xl px-5 py-3 text-left transition-colors duration-300 ${
+                active ? "bg-foreground text-background" : "text-muted-foreground hover:bg-secondary hover:text-foreground"
               }`}
             >
               <div className="text-sm font-medium">{s.label}</div>
-              <div className="mt-0.5 text-[11px] text-muted-foreground">{p.entityName}</div>
-              {active && (
-                <motion.span
-                  layoutId="segment-underline"
-                  className="absolute inset-x-4 -bottom-[7px] h-px rounded-full bg-gradient-to-r from-transparent via-gold to-transparent shadow-[0_0_12px_1px_oklch(0.8_0.13_90/60%)]"
-                  transition={{ type: "spring", stiffness: 500, damping: 40 }}
-                />
-              )}
+              <div className={`mt-0.5 text-[12px] ${active ? "text-background/65" : "text-muted-foreground"}`}>{p.entityName}</div>
             </button>
           );
         })}
@@ -168,7 +161,7 @@ function Sandbox() {
       <div className="mt-5 grid gap-3 lg:grid-cols-[1fr_auto]">
         <form
           onSubmit={runSearch}
-          className="panel flex items-center gap-2 p-2 transition-shadow duration-500 focus-within:shadow-[0_0_0_1px_oklch(0.8_0.13_90/30%),0_0_44px_-14px_oklch(0.8_0.13_90/45%)]"
+          className="panel flex items-center gap-2 !rounded-full p-2 pl-3 transition-shadow duration-300 focus-within:border-hairline-strong"
         >
           <Search className="ml-2 size-4 shrink-0 text-muted-foreground" />
           <input
@@ -179,7 +172,7 @@ function Sandbox() {
             className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
             maxLength={120}
           />
-          <label className="hidden cursor-pointer items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-gold/35 hover:text-foreground sm:flex">
+          <label className="hidden cursor-pointer items-center gap-2 rounded-full border border-foreground/12 bg-foreground/[0.04] px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-gold/35 hover:text-foreground sm:flex">
             <input
               type="checkbox"
               checked={deep}
@@ -191,7 +184,7 @@ function Sandbox() {
           <button
             type="submit"
             disabled={loading || query.trim().length < 2}
-            className="sheen flex h-10 items-center gap-2 rounded-full bg-gold-gradient px-5 text-sm font-semibold text-gold-foreground shadow-gold transition-all duration-300 hover:-translate-y-px hover:brightness-110 hover:shadow-[0_0_40px_-8px_oklch(0.8_0.13_90/75%)] disabled:opacity-50"
+            className="flex h-11 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-medium text-background transition-colors duration-300 hover:bg-foreground/85 disabled:opacity-40"
           >
             {loading ? <Loader2 className="size-4 animate-spin" /> : <Zap className="size-4" />}
             Generate dossier
@@ -207,7 +200,7 @@ function Sandbox() {
                 className={`whitespace-nowrap rounded-full border px-2.5 py-1 text-xs transition-all duration-300 ${
                   entity === r.entity_slug
                     ? "border-gold/50 bg-gold/10 text-gold shadow-[0_0_22px_-8px_oklch(0.8_0.13_90/70%)]"
-                    : "border-white/10 bg-white/[0.03] text-muted-foreground hover:border-white/20 hover:text-foreground"
+                    : "border-foreground/10 bg-foreground/[0.03] text-muted-foreground hover:border-foreground/20 hover:text-foreground"
                 }`}
               >
                 {r.entity_name}

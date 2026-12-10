@@ -10,22 +10,22 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow-[0_10px_30px_-14px_oklch(0.77_0.13_88/70%)] hover:brightness-110 hover:shadow-[0_0_36px_-8px_oklch(0.77_0.13_88/60%)]",
+          "bg-foreground text-background shadow-[0_10px_24px_-14px_rgb(23_24_27/55%)] hover:bg-foreground/85",
         destructive:
           "bg-destructive text-destructive-foreground shadow-sm hover:brightness-110 hover:shadow-[0_0_32px_-10px_oklch(0.65_0.22_16/70%)]",
         outline:
-          "border border-white/12 bg-white/[0.04] backdrop-blur-md shadow-[inset_0_1px_0_0_oklch(1_0_0/8%)] hover:border-white/20 hover:bg-white/[0.08] hover:text-accent-foreground",
+          "border border-border bg-card text-foreground shadow-[0_1px_2px_rgb(23_24_27/5%)] hover:border-hairline-strong hover:bg-secondary",
         secondary: "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
-        ghost: "hover:bg-white/[0.07] hover:text-accent-foreground",
+        ghost: "hover:bg-foreground/[0.07] hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
-        gold: "sheen bg-gold-gradient text-gold-foreground font-semibold shadow-gold hover:brightness-110 hover:shadow-[0_0_44px_-8px_oklch(0.8_0.13_90/70%)] hover:-translate-y-px",
+        gold: "bg-foreground text-background font-medium shadow-[0_12px_28px_-14px_rgb(23_24_27/60%)] hover:bg-foreground/85 hover:-translate-y-px",
         terminal:
-          "border border-white/12 bg-white/[0.05] backdrop-blur-md text-foreground shadow-[inset_0_1px_0_0_oklch(1_0_0/8%)] hover:border-gold/50 hover:bg-gold/[0.08] hover:text-gold hover:shadow-[0_0_34px_-12px_oklch(0.8_0.13_90/60%)]",
+          "border border-border bg-card text-foreground shadow-[0_1px_2px_rgb(23_24_27/5%)] hover:border-hairline-strong hover:bg-secondary",
       },
       size: {
         default: "h-9 px-5 py-2",
         sm: "h-8 rounded-full px-3.5 text-xs",
-        lg: "h-11 rounded-full px-8",
+        lg: "h-12 rounded-full px-7 text-[15px]",
         icon: "h-9 w-9",
       },
     },

@@ -21,16 +21,9 @@ export function SourceBadges({
 }
 
 const TONE: Record<SearchProvider, string> = {
-  RESEARCH: "border-emerald/35 text-emerald/90 hover:border-emerald/60 hover:bg-emerald/12",
-  SEARCH: "border-azure/35 text-azure/90 hover:border-azure/60 hover:bg-azure/12",
-  REFERENCE:
-    "border-white/12 text-muted-foreground hover:border-white/25 hover:bg-white/[0.07] hover:text-foreground",
-};
-
-const GLOW: Record<SearchProvider, string> = {
-  RESEARCH: "hover:shadow-[0_0_18px_-6px_oklch(0.7_0.15_163/80%)]",
-  SEARCH: "hover:shadow-[0_0_18px_-6px_oklch(0.75_0.14_233/80%)]",
-  REFERENCE: "hover:shadow-[0_0_18px_-8px_oklch(1_0_0/25%)]",
+  RESEARCH: "text-emerald hover:bg-emerald/10",
+  SEARCH: "text-azure hover:bg-azure/10",
+  REFERENCE: "text-muted-foreground hover:bg-secondary hover:text-foreground",
 };
 
 export function SourceBadge({ index, source }: { index: number; source: DossierSource }) {
@@ -40,9 +33,9 @@ export function SourceBadge({ index, source }: { index: number; source: DossierS
       target="_blank"
       rel="noreferrer"
       title={`${source.title} — ${PROVIDER_LABEL[source.provider]}`}
-      className={`num inline-flex items-center rounded-full border px-2 py-px text-[10px] backdrop-blur-sm transition-all duration-300 hover:-translate-y-px ${TONE[source.provider]} ${GLOW[source.provider]}`}
+      className={`inline-flex items-center rounded-full border border-border bg-card px-2 py-0.5 text-[11px] transition-colors duration-200 ${TONE[source.provider]}`}
     >
-      [Source {index + 1}]
+      Source {index + 1}
     </a>
   );
 }

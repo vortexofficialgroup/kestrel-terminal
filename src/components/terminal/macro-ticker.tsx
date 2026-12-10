@@ -24,9 +24,9 @@ export function MacroTicker() {
     </div>
   );
   return (
-    <div className="relative flex h-8 items-center overflow-hidden border-b border-white/[0.05]">
+    <div className="relative flex h-8 items-center overflow-hidden border-b border-foreground/[0.05]">
       <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,oklch(1_0_0/3%),transparent)]" />
-      <div className="z-10 flex h-full shrink-0 items-center gap-2 border-r border-white/[0.07] bg-white/[0.03] px-3 backdrop-blur-md">
+      <div className="z-10 flex h-full shrink-0 items-center gap-2 border-r border-foreground/[0.07] bg-foreground/[0.03] px-3 backdrop-blur-md">
         <span className="relative flex size-1.5">
           <span className="absolute inset-0 rounded-full bg-emerald animate-pulse-dot" />
           <span className="absolute inset-0 rounded-full bg-emerald blur-[3px] opacity-70" />
