@@ -116,14 +116,14 @@ export function AudioBrief({ script, cacheKey }: { script: string; cacheKey: str
   const showTranscript = state !== "idle" || progress > 0;
 
   return (
-    <div className="panel overflow-hidden">
+    <div className="overflow-hidden rounded-2xl border border-border bg-secondary/50">
       <div className="flex items-center gap-4 p-5">
         <button
           onClick={start}
           aria-label={
             state === "playing" ? "Pause 30-second dossier brief" : "Play 30-second dossier brief"
           }
-          className="flex size-12 shrink-0 items-center justify-center rounded-full bg-foreground text-background transition-colors duration-300 hover:bg-foreground/85"
+          className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors duration-300 hover:bg-[#0b2f24]"
         >
           {state === "loading" ? (
             <Loader2 className="size-4 animate-spin" />
@@ -135,15 +135,15 @@ export function AudioBrief({ script, cacheKey }: { script: string; cacheKey: str
         </button>
         <div className="min-w-0 flex-1">
           <div className="text-[15px] font-medium">30-second brief</div>
-          <div className="eyebrow !text-[10px] mt-0.5">
-            {engine === "browser" ? "Browser voice fallback" : "Voice Agent · Gemini dossier brief"}
+          <div className="mt-0.5 text-[12px] text-muted-foreground">
+            {engine === "browser" ? "Read by your browser voice" : "The three priorities, read aloud"}
           </div>
         </div>
         <div className="flex h-8 items-center gap-[3px]" aria-hidden="true">
           {Array.from({ length: 22 }).map((_, i) => (
             <span
               key={i}
-              className={`w-[3px] rounded-full transition-colors ${state === "playing" ? "bg-gold shadow-[0_0_10px_oklch(0.8_0.13_90/80%)] animate-wave" : "bg-foreground/15"}`}
+              className={`w-[3px] rounded-full transition-colors ${state === "playing" ? "bg-primary animate-wave" : "bg-primary/20"}`}
               style={{ height: `${30 + ((i * 37) % 70)}%`, animationDelay: `${(i % 7) * 0.09}s` }}
             />
           ))}
@@ -151,7 +151,7 @@ export function AudioBrief({ script, cacheKey }: { script: string; cacheKey: str
       </div>
       <div className="h-px bg-foreground/[0.07]">
         <div
-          className="h-px bg-gradient-to-r from-gold/60 via-gold to-gold/60 shadow-[0_0_10px_oklch(0.8_0.13_90/80%)] transition-[width] duration-200"
+          className="h-px bg-primary transition-[width] duration-200"
           style={{ width: `${progress * 100}%` }}
         />
       </div>
@@ -163,7 +163,7 @@ export function AudioBrief({ script, cacheKey }: { script: string; cacheKey: str
               key={i}
               className={
                 i === activeWord && state === "playing"
-                  ? "rounded bg-gold/20 text-foreground"
+                  ? "rounded bg-[#b4852c]/20 text-foreground"
                   : i < activeWord
                     ? "text-foreground/90"
                     : ""

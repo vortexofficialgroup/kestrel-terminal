@@ -1,7 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { Command, Mic } from "lucide-react";
-import { KestrelMark } from "./kestrel-mark";
+import { KestrelLogo } from "./kestrel-mark";
 import { useTerminal } from "./terminal-context";
 
 const NAV = [
@@ -16,27 +16,24 @@ export function AppHeader() {
   return (
     <header className="glass-bar sticky top-0 z-40 border-b border-border/70 no-print">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-6 px-5 lg:px-8">
-        <Link to="/" className="flex items-center gap-2.5">
-          <span className="flex size-9 items-center justify-center rounded-full bg-foreground">
-            <KestrelMark />
-          </span>
-          <span className="text-[15px] font-semibold tracking-tight">Kestrel</span>
+        <Link to="/" aria-label="Kestrel home" className="shrink-0">
+          <KestrelLogo />
         </Link>
-        <nav className="mx-auto hidden items-center gap-1 rounded-full border border-border bg-card p-1 shadow-[0_1px_2px_rgb(23_24_27/5%)] md:flex">
+        <nav className="mx-auto hidden items-center gap-1 rounded-full border border-border bg-card p-1 shadow-[0_1px_2px_rgb(17_20_18/5%)] md:flex">
           {NAV.map((n) => {
             const active = n.to === "/" ? pathname === "/" : pathname.startsWith(n.to);
             return (
               <Link
                 key={n.to}
                 to={n.to}
-                className={`relative rounded-full px-4 py-1.5 text-[13px] transition-colors duration-300 ${
-                  active ? "text-background" : "text-muted-foreground hover:text-foreground"
+                className={`relative rounded-full px-4 py-1.5 text-[13.5px] font-medium transition-colors duration-300 ${
+                  active ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="nav-pill"
-                    className="absolute inset-0 rounded-full bg-foreground"
+                    className="absolute inset-0 rounded-full bg-primary"
                     transition={{ type: "spring", stiffness: 500, damping: 40 }}
                   />
                 )}
@@ -48,14 +45,14 @@ export function AppHeader() {
         <div className="ml-auto flex items-center gap-2 md:ml-0">
           <button
             onClick={() => setDeskOpen(true)}
-            className="hidden items-center gap-2 rounded-full border border-border bg-card px-3.5 py-2 text-[13px] text-foreground shadow-[0_1px_2px_rgb(23_24_27/5%)] transition-colors hover:bg-secondary sm:flex"
+            className="hidden items-center gap-2 rounded-full border border-border bg-card px-3.5 py-2 text-[13px] text-foreground shadow-[0_1px_2px_rgb(17_20_18/5%)] transition-colors hover:bg-secondary sm:flex"
           >
             <Mic className="size-3.5 text-gold" /> AuditDesk
           </button>
           <button
             onClick={() => setPaletteOpen(true)}
             aria-label="Jump to"
-            className="flex items-center gap-2 rounded-full border border-border bg-card px-3 py-2 text-[13px] text-muted-foreground shadow-[0_1px_2px_rgb(23_24_27/5%)] transition-colors hover:bg-secondary hover:text-foreground"
+            className="flex items-center gap-2 rounded-full border border-border bg-card px-3 py-2 text-[13px] text-muted-foreground shadow-[0_1px_2px_rgb(17_20_18/5%)] transition-colors hover:bg-secondary hover:text-foreground"
           >
             <Command className="size-3.5" />
             <span className="hidden lg:inline">Jump to…</span>
@@ -68,7 +65,7 @@ export function AppHeader() {
             key={n.to}
             to={n.to}
             className="whitespace-nowrap rounded-full px-3 py-2.5 text-xs text-muted-foreground transition-colors"
-            activeProps={{ className: "text-foreground font-medium" }}
+            activeProps={{ className: "!text-primary font-semibold" }}
             activeOptions={{ exact: n.to === "/" }}
           >
             {n.label}

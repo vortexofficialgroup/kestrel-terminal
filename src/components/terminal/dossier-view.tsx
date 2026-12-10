@@ -129,7 +129,7 @@ export function DossierView({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <motion.div {...reveal(0)} className="grid items-start gap-5 lg:grid-cols-[1fr_360px]">
+      <motion.div {...reveal(0)}>
         <div className="panel p-7 md:p-8">
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-secondary px-3 py-1 text-[12px] text-muted-foreground">
@@ -148,7 +148,7 @@ export function DossierView({
               </span>
             )}
           </div>
-          <h2 className="font-display mt-4 text-4xl md:text-5xl">{d.entityName}</h2>
+          <h2 className="mt-4 text-[34px] font-semibold leading-[1.1] tracking-[-0.035em] md:text-[44px]">{d.entityName}</h2>
           <div className="mt-1 text-sm text-muted-foreground">
             {d.sector} · {d.jurisdiction}
             {d.tickerOrRegistry ? <span> · {d.tickerOrRegistry}</span> : null}
@@ -163,23 +163,25 @@ export function DossierView({
               evidence.
             </p>
           ) : null}
-          <div className="mt-5 text-[12px] text-muted-foreground">
+          <div className="mt-6">
+            <AudioBrief script={d.executiveBriefAudioScript} cacheKey={cacheKey} />
+          </div>
+          <div className="mt-4 text-[12px] text-muted-foreground">
             Updated {new Date(d.lastUpdatedIso).toUTCString().replace(" GMT", " UTC")}
           </div>
         </div>
-        <AudioBrief script={d.executiveBriefAudioScript} cacheKey={cacheKey} />
       </motion.div>
 
-      <div className="grid gap-5 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
         {/* 1 Control posture */}
         <Module
           index={1}
-          title="Control Posture & Audit Maturity"
+          title="Control posture and audit maturity"
           code="M-01"
           description="A baseline view of criticality, control maturity, unresolved findings, and readiness for pre-deployment assurance."
-          className="xl:col-span-6"
+          className="xl:col-span-5"
         >
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3">
             <Metric
               label="System criticality"
               value={fm.systemCriticalityTier}
@@ -195,12 +197,11 @@ export function DossierView({
             <Metric label="ISO 20000 score" value={`${fm.iso20000ComplianceScore.toFixed(0)}%`} />
             <Metric
               label="Mean time to remediate"
-              value={`${Math.round(fm.meanTimeToRemediateDays)}d`}
+              value={`${Math.round(fm.meanTimeToRemediateDays)} days`}
             />
             <Metric
               label="Pre-deployment coverage"
               value={`${Math.round(d.preDeploymentCoveragePct)}%`}
-              tone="text-azure"
             />
           </div>
           <div className="mt-3">
@@ -211,10 +212,10 @@ export function DossierView({
         {/* 3 Remediation roadmap */}
         <Module
           index={2}
-          title="Remediation Roadmap & Control Hardening"
+          title="Remediation roadmap"
           code="M-03"
-          description="Shows how the dossier’s planned finding reductions are distributed across control, audit, and access workstreams over time."
-          className="xl:col-span-6"
+          description="How many findings are planned for fixing each year, split across control, audit, and access workstreams."
+          className="xl:col-span-7"
         >
           <StackedBars
             rows={roadmap.map((r) => ({
@@ -228,7 +229,7 @@ export function DossierView({
         {/* 2 Evidence flow */}
         <Module
           index={3}
-          title="Evidence Flow & Remediation Velocity"
+          title="Evidence flow and remediation speed"
           code="M-02"
           description="Highlights the time needed to gather evidence, retain logs, and close findings, alongside the modeled exposure that remains open."
           className="xl:col-span-6"
@@ -243,7 +244,7 @@ export function DossierView({
             ]}
           />
           <div className="mt-6 grid grid-cols-2 gap-3">
-            <Metric label="Evidence-to-closure" value={`${Math.round(evidenceCycleDays)}d`} />
+            <Metric label="Evidence to closure" value={`${Math.round(evidenceCycleDays)} days`} />
             <Metric
               label="Open risk exposure"
               value={`AED ${Math.round(ef.openRiskExposureAEDMillions)}M`}
@@ -262,7 +263,7 @@ export function DossierView({
         {/* 4 Industry framework coverage */}
         <Module
           index={4}
-          title="Industry Framework Coverage"
+          title="Framework coverage"
           code="M-04"
           description="Summarizes the dossier’s estimated alignment with relevant standards and the regulator or ecosystem associated with each framework."
           className="xl:col-span-6"
@@ -277,12 +278,23 @@ export function DossierView({
               note: `${c.regulator} · ${c.ecosystemPartner}`,
             }))}
           />
+          <div className="mt-6 grid grid-cols-2 gap-3">
+            <Metric
+              label="Average coverage"
+              value={
+                regulatoryCoverage.length
+                  ? `${Math.round(regulatoryCoverage.reduce((a, c) => a + c.coveragePct, 0) / regulatoryCoverage.length)}%`
+                  : "—"
+              }
+            />
+            <Metric label="Frameworks checked" value={String(regulatoryCoverage.length)} />
+          </div>
         </Module>
 
         {/* 5 commercial audit workstream routing */}
         <Module
           index={5}
-          title="Audit Focus Routing"
+          title="Audit focus"
           code="M-05"
           description="Maps observed signals to recommended audit services, explains why each workstream is relevant, and shows its estimated exposure and confidence."
           className="xl:col-span-12"
@@ -327,7 +339,7 @@ export function DossierView({
         {/* 6 Governance radar */}
         <Module
           index={6}
-          title="Security & Governance Risk Radar"
+          title="Risk radar"
           code="M-06"
           description="Prioritized security, fraud, governance, and continuity signals to validate with company stakeholders before treating them as confirmed findings."
           className="xl:col-span-12"

@@ -156,13 +156,13 @@ function RoiModel() {
     <div className="mx-auto max-w-[1200px] px-5 pb-16 pt-10 lg:px-8 lg:pt-14">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="text-[13px] text-gold">Impact Model · {activeDossier.entityName}</div>
-          <h1 className="font-display mt-2 text-5xl leading-[1.05] md:text-[56px]">
+          <div className="text-[13px] font-medium text-gold">Impact Model for {activeDossier.entityName}</div>
+          <h1 className="mt-2 text-[40px] font-semibold leading-[1.05] tracking-[-0.04em] md:text-[52px]">
             What Kestrel is worth to a team.
           </h1>
-          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-            Model audit capacity and estimated risk mitigation using this company dossier’s risk
-            exposure and pre-deployment coverage.
+          <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
+            Move the settings on the left to match a team. The results on the right update as you
+            go, using this company dossier’s exposure and coverage.
           </p>
         </div>
         <div className="flex gap-2">
@@ -176,39 +176,38 @@ function RoiModel() {
       </div>
 
       <div className="mt-8 grid gap-6 xl:grid-cols-12">
-        <section className="panel top-hairline space-y-6 p-6 xl:col-span-4">
-          <div className="border-b border-foreground/[0.07] pb-4">
+        <section className="panel p-6 xl:col-span-4">
+          <div className="border-b border-border pb-4">
             <h2 className="text-base font-semibold">Scenario controls</h2>
-            <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-              Adjust the operating assumptions to explore how audit capacity and company-specific
-              risk estimates change.
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+              Drag a slider to change one assumption.
             </p>
           </div>
-          <div className="rounded-xl border border-gold/20 bg-gold/[0.04] p-5">
+          <div className="mt-4 rounded-xl bg-secondary p-4">
             <div className="eyebrow !text-[10px]">Synthesized dossier assumptions</div>
             <div className="mt-2 text-base font-medium">{activeDossier.entityName}</div>
             <div className="mt-2 text-xs leading-relaxed text-muted-foreground">
               Modeled open risk exposure: {formatAEDCompact(companyRiskExposureAED)} ·
               Pre-deployment coverage: {activeDossier.preDeploymentCoveragePct.toFixed(0)}%
             </div>
-            <div className="mt-3 border-t border-gold/15 pt-3 text-[11px] leading-relaxed text-muted-foreground">
+            <div className="mt-3 border-t border-border pt-3 text-[11px] leading-relaxed text-muted-foreground">
               Starting values come from this synthesized dossier. Figures are estimates; review the
               assumptions below before relying on them.
             </div>
           </div>
           {SLIDERS.map((s) => (
-            <div key={s.key} className="rounded-xl border border-foreground/[0.07] bg-foreground/[0.025] p-4">
+            <div key={s.key} className="border-b border-border py-5 last-of-type:border-b-0">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <label className="text-sm font-medium">{s.label}</label>
-                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                  <p className="mt-0.5 text-[12px] leading-snug text-muted-foreground">
                     {s.description}
                   </p>
                 </div>
-                <span className="num shrink-0 text-sm text-gold">{s.fmt(inputs[s.key])}</span>
+                <span className="num shrink-0 rounded-full bg-primary/[0.07] px-2.5 py-0.5 text-[13px] font-semibold text-primary">{s.fmt(inputs[s.key])}</span>
               </div>
               <Slider
-                className="mt-5"
+                className="mt-4"
                 min={s.min}
                 max={s.max}
                 step={s.step}
@@ -218,7 +217,7 @@ function RoiModel() {
               />
             </div>
           ))}
-          <div className="rounded-xl border border-foreground/[0.07] p-4">
+          <div className="mt-2 rounded-xl bg-secondary p-4">
             <div className="eyebrow !text-[10px]">Fixed model assumptions</div>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
               Shared calculation constants applied to every scenario.
@@ -238,9 +237,9 @@ function RoiModel() {
           </div>
         </section>
 
-        <div className="space-y-6 xl:col-span-8">
+        <div className="space-y-6 xl:sticky xl:top-20 xl:col-span-8 xl:self-start">
           <div>
-            <div className="mb-4 border-b border-foreground/[0.07] pb-4">
+            <div className="mb-4 border-b border-border pb-4">
               <h2 className="text-base font-semibold">Projected impact</h2>
               <p className="mt-1.5 max-w-3xl text-xs leading-relaxed text-muted-foreground">
                 Company-specific estimates combine modeled team capacity with exposure and coverage
@@ -642,24 +641,17 @@ function OutputCard({
   gold?: boolean;
 }) {
   return (
-    <div
-      className={`panel glow-hover group relative flex min-h-56 flex-col overflow-hidden p-6 ${
-        gold ? "!border-gold/30" : ""
-      }`}
-    >
-      {gold && (
-        <span className="pointer-events-none absolute -right-10 -top-10 size-32 rounded-full bg-gold/15 blur-3xl" />
-      )}
+    <div className="panel flex flex-col p-5">
       <div className="text-[12px] text-muted-foreground">{eyebrow}</div>
       <div
-        className={`num mt-4 text-[28px] transition-all duration-500 ${
-          gold ? "text-gold" : "text-foreground"
+        className={`num mt-2 text-[26px] font-semibold tracking-[-0.025em] ${
+          gold ? "text-primary" : "text-foreground"
         }`}
       >
         {value}
       </div>
-      <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{description}</p>
-      <div className="mt-auto border-t border-foreground/[0.07] pt-4 text-xs leading-relaxed text-foreground/80">
+      <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground">{description}</p>
+      <div className="mt-auto border-t border-border pt-3 text-[12px] leading-relaxed text-foreground/80">
         {sub}
       </div>
     </div>
@@ -690,25 +682,25 @@ function ValueChart({
   const items = [
     { id: "eff" as const, label: "Time saved, in money", value: efficiency, dot: "bg-chart-3", note: "Hours returned to the team × the cost of an auditor hour." },
     { id: "exp" as const, label: "Risk reduced", value: exposure, dot: "bg-chart-1", note: "Share of this company's estimated exposure the audit addresses." },
-    { id: "cost" as const, label: "Kestrel cost per year", value: cost, dot: "bg-foreground", note: "Seats × price per seat. The value must pass this line." },
+    { id: "cost" as const, label: "Kestrel cost per year", value: cost, dot: "bg-primary", note: "Seats × price per seat. The value must pass this line." },
   ];
   const dim = (id: string) => (focus && focus !== id ? "opacity-35" : "opacity-100");
   return (
-    <section className="panel p-7 md:p-8">
-      <div className="text-[12px] text-gold">Value vs. cost</div>
+    <section className="panel p-6 md:p-7">
+      <div className="text-[12px] font-medium text-gold">Value against cost</div>
       <h3 className="mt-1 text-lg font-semibold">Does it pay for itself?</h3>
       <p className="mt-1.5 max-w-xl text-[13px] leading-relaxed text-muted-foreground">
-        The bar shows the yearly value. The line shows what Kestrel costs. Hover any part to see
-        what it means.
+        The bar shows the yearly value. The dark line shows what Kestrel costs. Hover any part to
+        focus it.
       </p>
-      <div className="mt-7 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-        <span className="font-display text-5xl leading-none text-foreground">{formatAEDCompact(benefit)}</span>
+      <div className="mt-5 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        <span className="num text-[44px] font-semibold leading-none tracking-[-0.04em] text-foreground">{formatAEDCompact(benefit)}</span>
         <span className="text-[14px] text-muted-foreground">
           a year in value · <span className="font-medium text-foreground">{multiple.toFixed(1)}×</span> what Kestrel costs
         </span>
       </div>
 
-      <div className="mt-14" role="img" aria-label={`Yearly value ${formatAEDCompact(benefit)} against a yearly cost of ${formatAEDCompact(cost)}.`}>
+      <div className="mt-12" role="img" aria-label={`Yearly value ${formatAEDCompact(benefit)} against a yearly cost of ${formatAEDCompact(cost)}.`}>
         <div className="relative">
         <div className="flex h-5 gap-[2px] overflow-hidden rounded-full bg-secondary">
           <motion.div
@@ -727,14 +719,14 @@ function ValueChart({
           />
         </div>
         <motion.div
-          className={`absolute -top-3 -bottom-3 z-10 w-[2px] rounded-full bg-foreground transition-opacity ${dim("cost")}`}
+          className={`absolute -top-3 -bottom-3 z-10 w-[2px] rounded-full bg-primary transition-opacity ${dim("cost")}`}
           animate={{ left: `${costX}%` }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
           onMouseEnter={() => setFocus("cost")}
           onMouseLeave={() => setFocus(null)}
         >
           <span
-            className={`absolute -top-8 whitespace-nowrap rounded-full bg-foreground px-2.5 py-1 text-[11px] text-background ${
+            className={`absolute -top-8 whitespace-nowrap rounded-full bg-primary px-2.5 py-1 text-[11px] text-primary-foreground ${
               costX < 15 ? "left-0" : costX > 85 ? "right-0" : "left-1/2 -translate-x-1/2"
             }`}
           >
@@ -748,7 +740,7 @@ function ValueChart({
         </div>
       </div>
 
-      <div className="mt-7 grid gap-3 sm:grid-cols-3">
+      <div className="mt-6 grid gap-3 sm:grid-cols-3">
         {items.map((it) => (
           <div
             key={it.id}
@@ -762,14 +754,14 @@ function ValueChart({
               <span className={`size-2 rounded-full ${it.dot}`} />
               {it.label}
             </div>
-            <div className="num mt-1.5 text-lg">{formatAEDCompact(it.value)}</div>
-            <div className={`mt-1 text-[12px] leading-snug text-muted-foreground transition-opacity ${focus === it.id ? "opacity-100" : "opacity-0"}`}>
+            <div className="num mt-1.5 text-lg font-semibold tracking-[-0.02em]">{formatAEDCompact(it.value)}</div>
+            <div className="mt-1 text-[12px] leading-snug text-muted-foreground">
               {it.note}
             </div>
           </div>
         ))}
       </div>
-      <p className="mt-5 text-[12px] leading-relaxed text-muted-foreground">
+      <p className="mt-4 text-[12px] leading-relaxed text-muted-foreground">
         Estimates, not guaranteed savings. Change the settings on the left to test your own team.
       </p>
     </section>

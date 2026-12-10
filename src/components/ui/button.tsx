@@ -10,17 +10,17 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-foreground text-background shadow-[0_10px_24px_-14px_rgb(23_24_27/55%)] hover:bg-foreground/85",
+          "bg-primary text-primary-foreground shadow-[0_1px_2px_rgb(14_58_44/20%),0_10px_24px_-14px_rgb(14_58_44/60%)] hover:bg-[#0b2f24]",
         destructive:
           "bg-destructive text-destructive-foreground shadow-sm hover:brightness-110 hover:shadow-[0_0_32px_-10px_oklch(0.65_0.22_16/70%)]",
         outline:
-          "border border-border bg-card text-foreground shadow-[0_1px_2px_rgb(23_24_27/5%)] hover:border-hairline-strong hover:bg-secondary",
+          "border border-border bg-card text-foreground shadow-[0_1px_2px_rgb(17_20_18/5%)] hover:border-hairline-strong hover:bg-secondary",
         secondary: "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
         ghost: "hover:bg-foreground/[0.07] hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
-        gold: "bg-foreground text-background font-medium shadow-[0_12px_28px_-14px_rgb(23_24_27/60%)] hover:bg-foreground/85 hover:-translate-y-px",
+        gold: "bg-primary text-primary-foreground font-medium shadow-[0_1px_2px_rgb(14_58_44/20%),0_12px_28px_-14px_rgb(14_58_44/60%)] hover:bg-[#0b2f24]",
         terminal:
-          "border border-border bg-card text-foreground shadow-[0_1px_2px_rgb(23_24_27/5%)] hover:border-hairline-strong hover:bg-secondary",
+          "border border-border bg-card text-foreground shadow-[0_1px_2px_rgb(17_20_18/5%)] hover:border-hairline-strong hover:bg-secondary",
       },
       size: {
         default: "h-9 px-5 py-2",

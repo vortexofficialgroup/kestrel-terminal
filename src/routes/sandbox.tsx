@@ -18,9 +18,10 @@ import {
 } from "@/lib/research.functions";
 
 export const Route = createFileRoute("/sandbox")({
-  validateSearch: (s: Record<string, unknown>): { entity?: string; focus?: string } => ({
+  validateSearch: (s: Record<string, unknown>): { entity?: string; focus?: string; q?: string } => ({
     ...(typeof s["entity"] === "string" ? { entity: s["entity"] } : {}),
     ...(typeof s["focus"] === "string" ? { focus: s["focus"] } : {}),
+    ...(typeof s["q"] === "string" ? { q: s["q"].slice(0, 120) } : {}),
   }),
   head: () => ({
     meta: [
@@ -44,13 +45,13 @@ export const Route = createFileRoute("/sandbox")({
 });
 
 function Sandbox() {
-  const { entity, focus } = Route.useSearch();
+  const { entity, focus, q: initialQuery } = Route.useSearch();
   const navigate = useNavigate({ from: "/sandbox" });
   const { setActiveDossier } = useTerminal();
   const research = useServerFn(runResearch);
 
   const [recent, setRecent] = useState<RecentDossier[]>([]);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery ?? "");
   const [deep, setDeep] = useState(false);
   const [loading, setLoading] = useState(false);
   const [stage, setStage] = useState(0);
@@ -147,18 +148,18 @@ function Sandbox() {
               key={s.id}
               onClick={() => navigate({ search: { entity: p.slug } })}
               className={`relative whitespace-nowrap rounded-2xl px-5 py-3 text-left transition-colors duration-300 ${
-                active ? "bg-foreground text-background" : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-secondary hover:text-foreground"
               }`}
             >
               <div className="text-sm font-medium">{s.label}</div>
-              <div className={`mt-0.5 text-[12px] ${active ? "text-background/65" : "text-muted-foreground"}`}>{p.entityName}</div>
+              <div className={`mt-0.5 text-[12px] ${active ? "text-primary-foreground/70" : "text-muted-foreground"}`}>{p.entityName}</div>
             </button>
           );
         })}
       </div>
 
       {/* Live search */}
-      <div className="mt-5 grid gap-3 lg:grid-cols-[1fr_auto]">
+      <div className="mt-5 grid grid-cols-1 gap-3 lg:grid-cols-[1fr_auto]">
         <form
           onSubmit={runSearch}
           className="panel flex items-center gap-2 !rounded-full p-2 pl-3 transition-shadow duration-300 focus-within:border-hairline-strong"
@@ -168,26 +169,27 @@ function Sandbox() {
             ref={inputRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search a B2B company or product — e.g. payments API, telecom platform, SaaS workflow"
+            placeholder="Company or product name, for example a payments API"
             className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
             maxLength={120}
           />
-          <label className="hidden cursor-pointer items-center gap-2 rounded-full border border-foreground/12 bg-foreground/[0.04] px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-gold/35 hover:text-foreground sm:flex">
+          <label className="hidden cursor-pointer items-center gap-2 rounded-full border border-border bg-secondary px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-hairline-strong hover:text-foreground md:flex">
             <input
               type="checkbox"
               checked={deep}
               onChange={(e) => setDeep(e.target.checked)}
-              className="accent-[var(--color-gold)]"
+              className="accent-[var(--color-primary)]"
             />
-            Deep audit synthesis <span className="num text-[10px]">(refresh)</span>
+            Deeper research
           </label>
           <button
             type="submit"
             disabled={loading || query.trim().length < 2}
-            className="flex h-11 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-medium text-background transition-colors duration-300 hover:bg-foreground/85 disabled:opacity-40"
+            className="flex h-11 shrink-0 items-center gap-2 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors duration-300 hover:bg-[#0b2f24] disabled:opacity-40 sm:px-6"
           >
             {loading ? <Loader2 className="size-4 animate-spin" /> : <Zap className="size-4" />}
-            Generate dossier
+            <span className="hidden sm:inline">Generate dossier</span>
+            <span className="sm:hidden">Generate</span>
           </button>
         </form>
         {recent.length > 0 && (
@@ -199,8 +201,8 @@ function Sandbox() {
                 onClick={() => navigate({ search: { entity: r.entity_slug } })}
                 className={`whitespace-nowrap rounded-full border px-2.5 py-1 text-xs transition-all duration-300 ${
                   entity === r.entity_slug
-                    ? "border-gold/50 bg-gold/10 text-gold shadow-[0_0_22px_-8px_oklch(0.8_0.13_90/70%)]"
-                    : "border-foreground/10 bg-foreground/[0.03] text-muted-foreground hover:border-foreground/20 hover:text-foreground"
+                    ? "border-primary/30 bg-primary/[0.07] text-primary"
+                    : "border-border bg-card text-muted-foreground hover:border-hairline-strong hover:text-foreground"
                 }`}
               >
                 {r.entity_name}

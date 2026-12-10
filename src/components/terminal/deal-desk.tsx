@@ -334,17 +334,17 @@ export function DealDeskDock() {
         onPointerUp={stopRecording}
         onPointerLeave={stopRecording}
         aria-label="Hold to ask the AuditDesk"
-        className={`group relative flex items-center gap-2.5 overflow-hidden rounded-full border py-2 pl-2 pr-4 backdrop-blur-2xl transition-all duration-500 active:scale-[0.98] ${
+        className={`group relative flex items-center gap-2.5 overflow-hidden rounded-full border p-1.5 sm:py-2 sm:pl-2 sm:pr-4 backdrop-blur-2xl transition-all duration-500 active:scale-[0.98] ${
           phase === "recording"
             ? "border-crimson/60 bg-crimson/15 shadow-[0_0_44px_-10px_oklch(0.65_0.22_16/70%)]"
-            : "border-foreground/12 bg-card shadow-[0_18px_40px_-20px_rgb(23_24_27/35%)] hover:border-gold/50 hover:shadow-[0_0_46px_-12px_oklch(0.8_0.13_90/55%)]"
+            : "border-border bg-card shadow-[0_18px_40px_-20px_rgb(17_20_18/35%)] hover:border-hairline-strong"
         }`}
       >
         <span
           className={`flex size-9 items-center justify-center rounded-full transition-all duration-500 ${
             phase === "recording"
               ? "bg-crimson text-destructive-foreground"
-              : "bg-foreground text-background"
+              : "bg-primary text-primary-foreground"
           }`}
         >
           {phase === "recording" ? (
@@ -355,7 +355,7 @@ export function DealDeskDock() {
             <Mic className="size-4" />
           )}
         </span>
-        <span className="text-left leading-tight">
+        <span className={`text-left leading-tight ${deskOpen || phase === "recording" ? "" : "hidden sm:block"}`}>
           <span className="block text-[13px] font-medium">
             {phase === "recording" ? "Listening… release to send" : "Ask the AuditDesk"}
           </span>

@@ -11,7 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { PRODUCT_COPY } from "../lib/product-copy";
+import { KestrelLogo } from "@/components/terminal/kestrel-mark";
 import { Toaster } from "@/components/ui/sonner";
 import { AppHeader } from "@/components/terminal/app-header";
 import { CommandPalette } from "@/components/terminal/command-palette";
@@ -112,12 +112,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "icon", href: "/favicon.ico", sizes: "any" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap",
-      },
     ],
   }),
   shellComponent: RootShell,
@@ -153,16 +147,34 @@ function RootComponent() {
               {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
               <Outlet />
             </main>
-            <footer className="border-t border-border no-print">
-              <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-5 py-8 text-xs text-muted-foreground lg:px-8">
-                <span>© Kestrel · A Vortex product</span>
-                <span>{PRODUCT_COPY.footerFigures}</span>
-                <Link
-                  to="/terms"
-                  className="text-muted-foreground transition-colors hover:text-gold"
-                >
-                  Terms & Conditions
-                </Link>
+            <footer className="border-t border-border bg-secondary/50 no-print">
+              <div className="mx-auto max-w-[1200px] px-5 pb-8 pt-12 lg:px-8">
+                <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
+                  <div>
+                    <KestrelLogo />
+                    <p className="mt-4 max-w-xs text-[14px] leading-relaxed text-muted-foreground">
+                      Pre-audit research for IT auditors. A Vortex product.
+                    </p>
+                  </div>
+                  <div>
+                    <div className="text-[13px] font-semibold">Product</div>
+                    <ul className="mt-3 space-y-2 text-[14px] text-muted-foreground">
+                      <li><Link to="/" className="hover:text-foreground">Overview</Link></li>
+                      <li><Link to="/sandbox" className="hover:text-foreground">Audit Sandbox</Link></li>
+                      <li><Link to="/roi-model" className="hover:text-foreground">Impact Model</Link></li>
+                    </ul>
+                  </div>
+                  <div>
+                    <div className="text-[13px] font-semibold">Legal</div>
+                    <ul className="mt-3 space-y-2 text-[14px] text-muted-foreground">
+                      <li><Link to="/terms" className="hover:text-foreground">Terms and conditions</Link></li>
+                    </ul>
+                  </div>
+                </div>
+                <div className="mt-10 flex flex-col gap-2 border-t border-border pt-6 text-[12px] text-muted-foreground md:flex-row md:justify-between">
+                  <span>© 2026 Vortex. All rights reserved.</span>
+                  <span>Sample companies are fictional. Check generated findings before relying on them.</span>
+                </div>
               </div>
             </footer>
           </div>

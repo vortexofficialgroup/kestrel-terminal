@@ -5,8 +5,7 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
-@import "@fontsource/instrument-serif/400.css";
-@import "@fontsource/instrument-serif/400-italic.css";
+@import "@fontsource-variable/geist";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -17,8 +16,8 @@
  */
 
 @theme inline {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-sans: "Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   --radius-sm: calc(var(--radius) - 4px);
@@ -73,48 +72,48 @@
 
 :root {
   --radius: 1rem;
-  /* Vortex light: warm white 60% · ink 30% · bronze 10% */
-  --background: #faf8f4;
-  --foreground: #17181b;
+  /* Vortex: white 60% · evergreen + ink 30% · brass 10% */
+  --background: #ffffff;
+  --foreground: #111412;
   --card: #ffffff;
-  --card-foreground: #17181b;
+  --card-foreground: #111412;
   --elevated: #ffffff;
   --popover: #ffffff;
-  --popover-foreground: #17181b;
-  --primary: #17181b;
+  --popover-foreground: #111412;
+  --primary: #0e3a2c;
   --primary-foreground: #ffffff;
-  --gold: #9a6b22;
+  --gold: #8e6420;
   --gold-foreground: #ffffff;
   /* Data colours (validated: bronze, plum, green) and status */
   --azure: #7a3e8c;
   --emerald: #1f8f64;
   --crimson: #b4473a;
   --amber: #a8701b;
-  --secondary: #f1ede5;
-  --secondary-foreground: #17181b;
-  --muted: #f1ede5;
-  --muted-foreground: #66635c;
-  --accent: #f1ede5;
-  --accent-foreground: #17181b;
+  --secondary: #f3f5f2;
+  --secondary-foreground: #111412;
+  --muted: #f3f5f2;
+  --muted-foreground: #5a635e;
+  --accent: #f3f5f2;
+  --accent-foreground: #111412;
   --destructive: #b4473a;
   --destructive-foreground: #ffffff;
-  --border: #e6e1d7;
-  --hairline-strong: #d6cfc2;
-  --input: #ddd7cb;
-  --ring: rgb(154 107 34 / 45%);
+  --border: #e3e7e2;
+  --hairline-strong: #ccd3cd;
+  --input: #d7ddd8;
+  --ring: rgb(14 58 44 / 40%);
   --chart-1: #b0812f;
   --chart-2: #7a3e8c;
   --chart-3: #1f8f64;
   --chart-4: #b4473a;
   --chart-5: #8f8a80;
   --sidebar: #ffffff;
-  --sidebar-foreground: #17181b;
-  --sidebar-primary: #17181b;
+  --sidebar-foreground: #111412;
+  --sidebar-primary: #0e3a2c;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f1ede5;
-  --sidebar-accent-foreground: #17181b;
-  --sidebar-border: #e6e1d7;
-  --sidebar-ring: rgb(154 107 34 / 45%);
+  --sidebar-accent: #f3f5f2;
+  --sidebar-accent-foreground: #111412;
+  --sidebar-border: #e3e7e2;
+  --sidebar-ring: rgb(14 58 44 / 40%);
 
   /* Frosted-glass surface tokens */
   --glass-bg: linear-gradient(
@@ -174,7 +173,7 @@
     color: #17181b;
   }
   :focus-visible {
-    outline: 2px solid rgb(154 107 34 / 70%);
+    outline: 2px solid rgb(14 58 44 / 70%);
     outline-offset: 2px;
   }
   /* Slim, glassy scrollbars. */
@@ -649,7 +648,7 @@
 
 /* ------------------------------------------------------------------
  * Vortex house style (see BRAND.md).
- * Warm white 60% · ink 30% · bronze 10%. Solid white cards, hairline
+ * White 60% · evergreen and ink 30% · brass 10%. Solid white cards, hairline
  * borders, soft shadows; no glass, glow, gradient text or ambient motion.
  * Unlayered on purpose so it wins over the effect utilities above.
  * ------------------------------------------------------------------ */
@@ -660,11 +659,11 @@ body { background-image: none; }
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   border: 1px solid var(--color-border);
-  box-shadow: 0 1px 2px rgb(23 24 27 / 4%), 0 8px 24px -16px rgb(23 24 27 / 12%);
+  box-shadow: 0 1px 2px rgb(17 20 18 / 4%), 0 10px 28px -18px rgb(17 20 18 / 14%);
 }
-.glass-bar { background-image: none; background-color: rgb(250 248 244 / 92%); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.glass-bar { background-image: none; background-color: #ffffff; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .text-gold-gradient { background-image: none; color: var(--color-gold); }
-.bg-gold-gradient { background-image: none; background-color: var(--color-foreground); color: #fff; }
+.bg-gold-gradient { background-image: none; background-color: var(--color-primary); color: #fff; }
 .shadow-gold, .glow-gold, .glow-azure { box-shadow: none; }
 .text-glow { text-shadow: none; }
 .sheen::after { display: none; }
@@ -679,7 +678,11 @@ body { background-image: none; }
 [class*="shadow-[0_0_"], [class*="shadow-[inset_0_1px_0_0_oklch(1"] { box-shadow: none !important; }
 [class*="blur-["], [class~="blur-2xl"], [class~="blur-xl"], [class~="blur-3xl"] { display: none !important; }
 [class*="drop-shadow-[0_0_"] { filter: none !important; }
-h1, h2, h3, h4 { letter-spacing: -0.022em; }
-.font-display { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.01em; }
-.panel, .glass, .glass-strong { border-radius: 1.25rem; }
+h1, h2, h3, h4 { letter-spacing: -0.025em; }
+.font-display { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.04em; }
+.panel, .glass, .glass-strong { border-radius: 1rem; }
 .eyebrow { font-family: var(--font-sans); font-size: 0.75rem; letter-spacing: 0; text-transform: none; color: var(--color-muted-foreground); }
+
+/* Selection, focus and numerals in the Vortex palette */
+::selection { background: rgb(180 133 44 / 22%); }
+body { font-feature-settings: "ss01" 0; -webkit-font-smoothing: antialiased; }
