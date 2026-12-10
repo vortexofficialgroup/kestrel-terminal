@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { FileText, Printer, RotateCcw } from "lucide-react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -119,6 +119,18 @@ function RoiModel() {
   const [saved, setSaved] = useState<{ id: string; createdAt: string } | null>(null);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "draft">("idle");
   useEffect(() => setInputs(companyInputs), [companyInputs]);
+  // Phones: show a live result bar while the full results are off screen.
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const [resultsInView, setResultsInView] = useState(true);
+  useEffect(() => {
+    const el = resultsRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setResultsInView(!!e?.isIntersecting), {
+      rootMargin: "0px 0px -35% 0px",
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   const out = useMemo(() => computeRoi(inputs), [inputs]);
   const annualPlatformCost = out.annualPlatformCostAED;
   const annualModeledBenefit = out.operationalEfficiencyAED + out.lossPreventedAED;
@@ -153,30 +165,31 @@ function RoiModel() {
   };
 
   return (
-    <div className="mx-auto max-w-[1200px] px-5 pb-16 pt-10 lg:px-8 lg:pt-14">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="mx-auto max-w-[1200px] px-5 pb-16 pt-8 sm:pt-10 lg:px-8 lg:pt-14">
+      <div className="flex flex-wrap items-end justify-between gap-5 sm:gap-4">
         <div>
           <div className="text-[13px] font-medium text-gold">Impact Model for {activeDossier.entityName}</div>
-          <h1 className="mt-2 text-[40px] font-semibold leading-[1.05] tracking-[-0.04em] md:text-[52px]">
+          <h1 className="mt-2 text-[34px] font-semibold leading-[1.06] tracking-[-0.04em] sm:text-[40px] md:text-[52px]">
             What Kestrel is worth to a team.
           </h1>
           <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
-            Move the settings on the left to match a team. The results on the right update as you
-            go, using this company dossier’s exposure and coverage.
+            Move the settings to match a team. Every result updates as you go, using this company
+            dossier’s exposure and coverage.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="grid w-full grid-cols-[auto_1fr] gap-2 sm:flex sm:w-auto">
           <Button variant="terminal" onClick={() => setInputs(companyInputs)}>
             <RotateCcw /> Reset
           </Button>
           <Button variant="gold" onClick={openSheet}>
-            <FileText /> Export 90-Day Pilot Charter
+            <FileText /> <span className="sm:hidden">Export pilot plan</span>
+            <span className="hidden sm:inline">Export 90-Day Pilot Charter</span>
           </Button>
         </div>
       </div>
 
-      <div className="mt-8 grid gap-6 xl:grid-cols-12">
-        <section className="panel p-6 xl:col-span-4">
+      <div className="mt-6 grid gap-4 sm:mt-8 sm:gap-6 xl:grid-cols-12">
+        <section className="panel p-5 sm:p-6 xl:col-span-4">
           <div className="border-b border-border pb-4">
             <h2 className="text-base font-semibold">Scenario controls</h2>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
@@ -237,7 +250,7 @@ function RoiModel() {
           </div>
         </section>
 
-        <div className="space-y-6 xl:sticky xl:top-20 xl:col-span-8 xl:self-start">
+        <div ref={resultsRef} className="scroll-mt-20 space-y-4 sm:space-y-6 xl:sticky xl:top-20 xl:col-span-8 xl:self-start">
           <div>
             <div className="mb-4 border-b border-border pb-4">
               <h2 className="text-base font-semibold">Projected impact</h2>
@@ -246,7 +259,7 @@ function RoiModel() {
                 figures from the active synthesized dossier.
               </p>
             </div>
-            <div className="grid gap-4 md:grid-cols-3">
+            <div className="grid gap-3 sm:gap-4 md:grid-cols-3">
               <OutputCard
                 eyebrow="Audit capacity reclaimed"
                 value={`${Math.round(out.annualHoursReclaimed).toLocaleString()} hrs`}
@@ -280,6 +293,31 @@ function RoiModel() {
         </div>
       </div>
 
+      <AnimatePresence>
+        {!resultsInView && (
+          <motion.button
+            type="button"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 16 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+            aria-label="Show the full results"
+            className="fixed bottom-5 left-4 right-[84px] z-40 flex items-center sm:left-5 sm:right-auto sm:w-[340px] justify-between gap-3 rounded-2xl bg-primary px-4 py-2.5 text-left text-primary-foreground shadow-[0_18px_40px_-16px_rgb(14_58_44/60%)] xl:hidden no-print"
+          >
+            <span className="min-w-0">
+              <span className="block text-[11px] text-primary-foreground/70">Value a year</span>
+              <span className="num block text-[19px] font-semibold leading-tight tracking-[-0.02em]">
+                {formatAEDCompact(annualModeledBenefit)}
+              </span>
+            </span>
+            <span className="num shrink-0 rounded-full bg-white/12 px-2.5 py-1 text-[12px] font-medium">
+              {out.roiMultiple.toFixed(1)}× the cost
+            </span>
+          </motion.button>
+        )}
+      </AnimatePresence>
+
       <Dialog open={sheetOpen} onOpenChange={setSheetOpen}>
         <DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto bg-white p-2 text-slate-900 sm:p-6">
           <DialogHeader>
@@ -289,7 +327,7 @@ function RoiModel() {
           </DialogHeader>
           <div
             id="term-sheet"
-            className="report-sheet space-y-7 bg-white p-6 text-sm text-slate-900"
+            className="report-sheet space-y-7 bg-white p-4 text-sm text-slate-900 sm:p-6"
           >
             <div className="flex items-start justify-between gap-6 border-b border-slate-200 pb-5">
               <div>
@@ -641,7 +679,7 @@ function OutputCard({
   gold?: boolean;
 }) {
   return (
-    <div className="panel flex flex-col p-5">
+    <div className="panel flex flex-col p-4 sm:p-5">
       <div className="text-[12px] text-muted-foreground">{eyebrow}</div>
       <div
         className={`num mt-2 text-[26px] font-semibold tracking-[-0.025em] ${
@@ -686,15 +724,15 @@ function ValueChart({
   ];
   const dim = (id: string) => (focus && focus !== id ? "opacity-35" : "opacity-100");
   return (
-    <section className="panel p-6 md:p-7">
+    <section className="panel p-5 sm:p-6 md:p-7">
       <div className="text-[12px] font-medium text-gold">Value against cost</div>
       <h3 className="mt-1 text-lg font-semibold">Does it pay for itself?</h3>
       <p className="mt-1.5 max-w-xl text-[13px] leading-relaxed text-muted-foreground">
-        The bar shows the yearly value. The dark line shows what Kestrel costs. Hover any part to
-        focus it.
+        The bar shows the yearly value. The dark line shows what Kestrel costs. Hover or tap any
+        part to focus it.
       </p>
       <div className="mt-5 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-        <span className="num text-[44px] font-semibold leading-none tracking-[-0.04em] text-foreground">{formatAEDCompact(benefit)}</span>
+        <span className="num text-[38px] font-semibold leading-none tracking-[-0.04em] text-foreground sm:text-[44px]">{formatAEDCompact(benefit)}</span>
         <span className="text-[14px] text-muted-foreground">
           a year in value · <span className="font-medium text-foreground">{multiple.toFixed(1)}×</span> what Kestrel costs
         </span>
@@ -746,6 +784,7 @@ function ValueChart({
             key={it.id}
             onMouseEnter={() => setFocus(it.id)}
             onMouseLeave={() => setFocus(null)}
+            onClick={() => setFocus((f) => (f === it.id ? null : it.id))}
             className={`cursor-default rounded-2xl border p-4 transition-all ${
               focus === it.id ? "border-hairline-strong bg-secondary/60" : "border-border"
             }`}
@@ -762,7 +801,7 @@ function ValueChart({
         ))}
       </div>
       <p className="mt-4 text-[12px] leading-relaxed text-muted-foreground">
-        Estimates, not guaranteed savings. Change the settings on the left to test your own team.
+        Estimates, not guaranteed savings. Change the settings to test your own team.
       </p>
     </section>
   );

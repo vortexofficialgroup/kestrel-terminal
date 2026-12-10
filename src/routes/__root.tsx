@@ -148,9 +148,9 @@ function RootComponent() {
               <Outlet />
             </main>
             <footer className="border-t border-border bg-secondary/50 no-print">
-              <div className="mx-auto max-w-[1200px] px-5 pb-8 pt-12 lg:px-8">
-                <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
-                  <div>
+              <div className="mx-auto max-w-[1200px] px-5 pb-24 pt-10 md:pb-8 md:pt-12 lg:px-8">
+                <div className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-[1.4fr_1fr_1fr] md:gap-10">
+                  <div className="col-span-2 md:col-span-1">
                     <KestrelLogo />
                     <p className="mt-4 max-w-xs text-[14px] leading-relaxed text-muted-foreground">
                       Pre-audit research for IT auditors. A Vortex product.
@@ -171,7 +171,7 @@ function RootComponent() {
                     </ul>
                   </div>
                 </div>
-                <div className="mt-10 flex flex-col gap-2 border-t border-border pt-6 text-[12px] text-muted-foreground md:flex-row md:justify-between">
+                <div className="mt-8 flex flex-col gap-2 border-t border-border pt-6 md:mt-10 text-[12px] text-muted-foreground md:flex-row md:justify-between">
                   <span>© 2026 Vortex. All rights reserved.</span>
                   <span>Sample companies are fictional. Check generated findings before relying on them.</span>
                 </div>

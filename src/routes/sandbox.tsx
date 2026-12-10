@@ -127,18 +127,18 @@ function Sandbox() {
   };
 
   return (
-    <div className="mx-auto max-w-[1200px] px-5 pb-16 pt-10 lg:px-8 lg:pt-14">
+    <div className="mx-auto max-w-[1200px] px-5 pb-16 pt-8 sm:pt-10 lg:px-8 lg:pt-14">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <div className="text-[13px] text-gold">Audit Sandbox</div>
-          <h1 className="font-display mt-2 text-5xl leading-[1.05] md:text-[56px]">
+          <h1 className="font-display mt-2 text-[34px] leading-[1.08] sm:text-5xl sm:leading-[1.05] md:text-[56px]">
             Research any company, before the audit.
           </h1>
         </div>
       </div>
 
       {/* Segment tabs */}
-      <div className="mt-6 flex gap-1.5 overflow-x-auto rounded-[22px] border border-border bg-card p-1.5 shadow-[0_1px_2px_rgb(23_24_27/5%)]">
+      <div className="-mx-5 mt-6 flex snap-x scroll-px-5 gap-2 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:gap-1.5 sm:rounded-[22px] sm:border sm:border-border sm:bg-card sm:p-1.5 sm:shadow-[0_1px_2px_rgb(23_24_27/5%)] [&::-webkit-scrollbar]:hidden">
         {SEGMENTS.map((s) => {
           const p = PRESET_DOSSIERS.find((d) => d.segment === s.id)!;
           const active =
@@ -147,8 +147,8 @@ function Sandbox() {
             <button
               key={s.id}
               onClick={() => navigate({ search: { entity: p.slug } })}
-              className={`relative whitespace-nowrap rounded-2xl px-5 py-3 text-left transition-colors duration-300 ${
-                active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+              className={`relative shrink-0 snap-start whitespace-nowrap rounded-2xl border px-4 py-2.5 text-left transition-colors duration-300 sm:border-transparent sm:px-5 sm:py-3 ${
+                active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:bg-secondary hover:text-foreground"
               }`}
             >
               <div className="text-sm font-medium">{s.label}</div>
@@ -162,15 +162,16 @@ function Sandbox() {
       <div className="mt-5 grid grid-cols-1 gap-3 lg:grid-cols-[1fr_auto]">
         <form
           onSubmit={runSearch}
-          className="panel flex items-center gap-2 !rounded-full p-2 pl-3 transition-shadow duration-300 focus-within:border-hairline-strong"
+          className="panel flex items-center gap-2 !rounded-full p-1.5 pl-2 transition-shadow sm:p-2 sm:pl-3 duration-300 focus-within:border-hairline-strong"
         >
           <Search className="ml-2 size-4 shrink-0 text-muted-foreground" />
           <input
             ref={inputRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Company or product name, for example a payments API"
-            className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+            placeholder="Company name"
+            enterKeyHint="search"
+            className="h-10 min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-muted-foreground sm:text-sm"
             maxLength={120}
           />
           <label className="hidden cursor-pointer items-center gap-2 rounded-full border border-border bg-secondary px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-hairline-strong hover:text-foreground md:flex">

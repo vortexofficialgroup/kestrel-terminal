@@ -33,7 +33,7 @@ export function SourceBadge({ index, source }: { index: number; source: DossierS
       target="_blank"
       rel="noreferrer"
       title={`${source.title} — ${PROVIDER_LABEL[source.provider]}`}
-      className={`inline-flex items-center rounded-full border border-border bg-card px-2 py-0.5 text-[11px] transition-colors duration-200 ${TONE[source.provider]}`}
+      className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-border bg-card px-2 py-0.5 text-[11px] transition-colors duration-200 ${TONE[source.provider]}`}
     >
       Source {index + 1}
     </a>

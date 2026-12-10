@@ -30,6 +30,17 @@ Geist for everything, self-hosted. Headlines are semibold with tight letter spac
 - Cards: white, 1px border, very soft shadow.
 - Sections are 80–96px apart on desktop. Side-by-side boxes must end at the same height; if one side is longer, make the shorter side sticky or move content so they balance.
 
+## Phones
+
+Design the phone layout on its own; never shrink the laptop layout to fit.
+- One top bar: logo on the left, a menu button on the right. The menu opens a full-screen list of pages with large type.
+- Page edges 20px, card padding 20px. Headlines 34 to 42px.
+- Forms stack: full-width input, then a full-width button. Inputs use 16px text so phones don't zoom.
+- Rows of options scroll sideways from edge to edge instead of being cut off.
+- Tables become one card per row.
+- Decorative frames (browser windows, waveforms) are hidden on phones.
+- When results sit below controls, a small results bar stays pinned to the bottom of the screen.
+
 ## Not allowed
 
 Moving or shader backgrounds, glowing or animated borders, glass or blur, gradient text, scrolling ticker rows, emoji icons, scroll-triggered fade-ins on every section, all-caps eyebrow labels, arrows appended to button text.

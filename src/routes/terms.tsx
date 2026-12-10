@@ -158,10 +158,10 @@ const SECTIONS: TermsSection[] = [
 
 function Terms() {
   return (
-    <article className="mx-auto max-w-6xl px-4 py-10 lg:px-6 lg:py-14">
+    <article className="mx-auto max-w-[1200px] px-5 py-8 sm:py-10 lg:px-8 lg:py-14">
       <header className="max-w-3xl">
         <div className="eyebrow">Commercial service · Draft for review</div>
-        <h1 className="mt-2 text-3xl font-semibold md:text-4xl">Terms & Conditions</h1>
+        <h1 className="mt-2 text-[32px] font-semibold tracking-[-0.035em] md:text-4xl">Terms & Conditions</h1>
         <p className="mt-4 text-sm leading-6 text-muted-foreground">
           These terms describe the intended use and current product behavior of Kestrel Terminal’s
           company pre-audit research, AuditDesk, voice, and impact-model tools.
@@ -174,15 +174,33 @@ function Terms() {
         </p>
       </header>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
-        <nav aria-label="Terms sections" className="panel h-fit p-5 lg:sticky lg:top-24">
+      <div className="mt-6 grid gap-4 sm:mt-8 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-6">
+        <details className="group rounded-2xl border border-border bg-card lg:hidden">
+          <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3.5 text-[14px] font-medium [&::-webkit-details-marker]:hidden">
+            Sections on this page
+            <span className="text-muted-foreground transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+          </summary>
+          <ol className="space-y-1 border-t border-border px-4 py-3">
+            {SECTIONS.map((section) => (
+              <li key={section.id}>
+                <a
+                  href={`#${section.id}`}
+                  className="block py-1 text-[13px] leading-relaxed text-muted-foreground transition-colors hover:text-gold lg:py-0 lg:text-xs"
+                >
+                  {section.title}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </details>
+        <nav aria-label="Terms sections" className="panel hidden h-fit p-5 lg:sticky lg:top-24 lg:block">
           <h2 className="eyebrow !text-[10px]">On this page</h2>
           <ol className="mt-3 space-y-2.5">
             {SECTIONS.map((section) => (
               <li key={section.id}>
                 <a
                   href={`#${section.id}`}
-                  className="text-xs leading-relaxed text-muted-foreground transition-colors hover:text-gold"
+                  className="block py-1 text-[13px] leading-relaxed text-muted-foreground transition-colors hover:text-gold lg:py-0 lg:text-xs"
                 >
                   {section.title}
                 </a>
@@ -191,12 +209,12 @@ function Terms() {
           </ol>
         </nav>
 
-        <div className="space-y-4">
+        <div className="lg:space-y-4">
           {SECTIONS.map((section) => (
-            <section key={section.id} id={section.id} className="panel scroll-mt-24 p-5 md:p-7">
+            <section key={section.id} id={section.id} className="scroll-mt-20 border-b border-border py-6 lg:scroll-mt-24 lg:rounded-2xl lg:border lg:bg-card lg:p-7 lg:shadow-[0_1px_2px_rgb(17_20_18/4%),0_10px_28px_-18px_rgb(17_20_18/14%)]">
               <h2 className="text-base font-semibold md:text-lg">{section.title}</h2>
               {section.paragraphs.map((paragraph) => (
-                <p key={paragraph} className="mt-3 text-sm leading-7 text-muted-foreground">
+                <p key={paragraph} className="mt-3 text-[14.5px] leading-7 text-muted-foreground lg:text-sm">
                   {paragraph}
                 </p>
               ))}

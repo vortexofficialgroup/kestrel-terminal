@@ -74,13 +74,13 @@ function Overview() {
   return (
     <div>
       {/* Hero */}
-      <section className="mx-auto max-w-[1200px] px-5 pt-14 lg:px-8 lg:pt-20">
+      <section className="mx-auto max-w-[1200px] px-5 pt-10 sm:pt-14 lg:px-8 lg:pt-20">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.15fr_1fr] lg:items-end lg:gap-16">
           <motion.h1
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease }}
-            className="text-[44px] font-semibold leading-[1.02] tracking-[-0.045em] text-foreground sm:text-[60px] lg:text-[72px]"
+            className="text-[42px] font-semibold leading-[1.02] tracking-[-0.045em] text-foreground sm:text-[60px] lg:text-[72px]"
           >
             Know the risks before the audit starts.
           </motion.h1>
@@ -90,41 +90,46 @@ function Overview() {
             transition={{ duration: 0.7, delay: 0.08, ease }}
             className="lg:pb-2"
           >
-            <p className="max-w-[34rem] text-[17px] leading-[1.6] text-muted-foreground">
+            <p className="max-w-[34rem] text-[16px] leading-[1.6] text-muted-foreground sm:text-[17px]">
               Type a company name. In about ten seconds Kestrel builds a pre-audit dossier: control
               gaps, likely findings and the frameworks they touch, each with its source.
             </p>
             <form
               onSubmit={submit}
-              className="mt-6 flex items-center gap-2 rounded-2xl border border-border bg-card p-1.5 shadow-[0_1px_2px_rgb(17_20_18/5%),0_12px_32px_-20px_rgb(17_20_18/25%)] focus-within:border-hairline-strong"
+              className="mt-6 flex flex-col gap-1.5 rounded-2xl border border-border bg-card p-1.5 shadow-[0_1px_2px_rgb(17_20_18/5%),0_12px_32px_-20px_rgb(17_20_18/25%)] focus-within:border-hairline-strong sm:flex-row sm:items-center sm:gap-2"
             >
-              <Search className="ml-3 size-4 shrink-0 text-muted-foreground" />
-              <label htmlFor="hero-search" className="sr-only">
-                Company name
-              </label>
-              <input
-                id="hero-search"
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder="Company name"
-                className="h-11 min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted-foreground/80"
-              />
-              <Button type="submit" variant="gold" className="h-11 rounded-xl px-5 text-[14px]">
+              <div className="flex min-w-0 flex-1 items-center gap-2">
+                <Search className="ml-3 size-4 shrink-0 text-muted-foreground" />
+                <label htmlFor="hero-search" className="sr-only">
+                  Company name
+                </label>
+                <input
+                  id="hero-search"
+                  value={q}
+                  onChange={(e) => setQ(e.target.value)}
+                  placeholder="Company name"
+                  enterKeyHint="search"
+                  className="h-12 min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-muted-foreground/80 sm:h-11 sm:text-[15px]"
+                />
+              </div>
+              <Button type="submit" variant="gold" className="h-12 w-full rounded-xl px-5 text-[15px] sm:h-11 sm:w-auto sm:text-[14px]">
                 Build dossier
               </Button>
             </form>
-            <div className="mt-4 flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
-              <span className="mr-1">Or open a sample:</span>
+            <div className="mt-4 text-[13px] text-muted-foreground sm:flex sm:flex-wrap sm:items-center sm:gap-2">
+              <span className="mb-2 block sm:mb-0 sm:mr-1">Or open a sample:</span>
+              <div className="-mx-5 flex gap-2 overflow-x-auto scroll-px-5 px-5 pb-1 [scrollbar-width:none] sm:contents [&::-webkit-scrollbar]:hidden">
               {SAMPLES.map((s) => (
                 <Link
                   key={s.slug}
                   to="/sandbox"
                   search={{ entity: s.slug }}
-                  className="rounded-full border border-border bg-card px-3 py-1 text-foreground transition-colors hover:border-hairline-strong hover:bg-secondary"
+                  className="shrink-0 whitespace-nowrap rounded-full border border-border bg-card px-3.5 py-1.5 text-foreground transition-colors hover:border-hairline-strong hover:bg-secondary sm:px-3 sm:py-1"
                 >
                   {s.name}
                 </Link>
               ))}
+              </div>
             </div>
           </motion.div>
         </div>
@@ -133,17 +138,17 @@ function Overview() {
           initial={{ opacity: 0, y: 28 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, delay: 0.2, ease }}
-          className="relative z-10 mt-12 lg:mt-16"
+          className="relative z-10 mt-10 sm:mt-12 lg:mt-16"
         >
           <ProductFrame />
         </motion.div>
       </section>
 
       {/* Time band (the frame overlaps its top) */}
-      <section className="-mt-40 bg-primary pb-20 pt-56 text-primary-foreground lg:-mt-56 lg:pb-24 lg:pt-[19rem]">
-        <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-12 px-5 lg:grid-cols-[1fr_1.25fr] lg:items-center lg:px-8">
+      <section className="-mt-28 bg-primary pb-16 pt-40 text-primary-foreground sm:-mt-40 sm:pb-20 sm:pt-56 lg:-mt-56 lg:pb-24 lg:pt-[19rem]">
+        <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-10 px-5 lg:grid-cols-[1fr_1.25fr] lg:gap-12 lg:items-center lg:px-8">
           <div>
-            <h2 className="text-[34px] font-semibold leading-[1.1] tracking-[-0.035em] md:text-[42px]">
+            <h2 className="text-[28px] font-semibold leading-[1.12] tracking-[-0.035em] sm:text-[34px] md:text-[42px]">
               The research before an audit takes hours. Kestrel does the first pass in seconds.
             </h2>
             <p className="mt-5 max-w-md text-[15px] leading-relaxed text-white/65">
@@ -156,10 +161,10 @@ function Overview() {
       </section>
 
       {/* Dossier contents */}
-      <section className="mx-auto max-w-[1200px] px-5 py-20 lg:px-8 lg:py-24">
+      <section className="mx-auto max-w-[1200px] px-5 py-16 sm:py-20 lg:px-8 lg:py-24">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_2fr] lg:gap-16">
           <div>
-            <h2 className="text-[32px] font-semibold leading-[1.1] tracking-[-0.035em] md:text-[38px]">
+            <h2 className="text-[28px] font-semibold leading-[1.12] tracking-[-0.035em] sm:text-[32px] md:text-[38px]">
               Every dossier has the same six parts.
             </h2>
             <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">
@@ -179,7 +184,7 @@ function Overview() {
           </div>
           <ol className="grid grid-cols-1 gap-x-10 sm:grid-cols-2">
             {PARTS.map((p, i) => (
-              <li key={p.t} className="flex gap-4 border-t border-border py-6">
+              <li key={p.t} className="flex gap-4 border-t border-border py-5 sm:py-6">
                 <span className="num mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/[0.07] text-[13px] font-semibold text-primary">
                   {i + 1}
                 </span>
@@ -192,24 +197,26 @@ function Overview() {
           </ol>
         </div>
 
-        <div className="mt-16 grid gap-8 rounded-3xl bg-secondary p-8 md:grid-cols-3 md:p-10">
+        <div className="mt-12 grid gap-6 rounded-3xl bg-secondary p-6 sm:mt-16 sm:gap-8 sm:p-8 md:grid-cols-3 md:p-10">
           {PRINCIPLES.map((p) => (
-            <div key={p.t}>
-              <span className="flex size-10 items-center justify-center rounded-xl bg-card text-primary shadow-[0_1px_2px_rgb(17_20_18/6%)]">
+            <div key={p.t} className="flex gap-4 md:block">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-card text-primary shadow-[0_1px_2px_rgb(17_20_18/6%)]">
                 <p.icon className="size-[18px]" />
               </span>
-              <h3 className="mt-4 text-[16px] font-semibold tracking-[-0.015em]">{p.t}</h3>
-              <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">{p.d}</p>
+              <div>
+                <h3 className="text-[16px] font-semibold tracking-[-0.015em] md:mt-4">{p.t}</h3>
+                <p className="mt-1 text-[14px] leading-relaxed text-muted-foreground md:mt-1.5">{p.d}</p>
+              </div>
             </div>
           ))}
         </div>
       </section>
 
       {/* Closing */}
-      <section className="mx-auto max-w-[1200px] px-5 pb-20 lg:px-8 lg:pb-24">
-        <div className="flex flex-col gap-8 rounded-3xl border border-border p-8 md:flex-row md:items-center md:justify-between md:p-12">
+      <section className="mx-auto max-w-[1200px] px-5 pb-16 sm:pb-20 lg:px-8 lg:pb-24">
+        <div className="flex flex-col gap-7 rounded-3xl border border-border p-6 sm:p-8 md:flex-row md:items-center md:justify-between md:p-12">
           <div className="max-w-xl">
-            <h2 className="text-[30px] font-semibold leading-[1.12] tracking-[-0.035em] md:text-[36px]">
+            <h2 className="text-[26px] font-semibold leading-[1.15] tracking-[-0.035em] sm:text-[30px] md:text-[36px]">
               See a full dossier, then put a number on it.
             </h2>
             <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
@@ -217,7 +224,7 @@ function Overview() {
               hours and money for your own team.
             </p>
           </div>
-          <div className="flex flex-wrap gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:flex sm:flex-wrap">
             <Button asChild variant="gold" size="lg">
               <Link to="/sandbox">Open the sandbox</Link>
             </Button>
@@ -289,8 +296,8 @@ function ProductFrame() {
   const [hover, setHover] = useState<number | null>(null);
   return (
     <div className="overflow-hidden rounded-[22px] border border-border bg-card shadow-[0_2px_4px_rgb(17_20_18/4%),0_50px_100px_-50px_rgb(17_20_18/45%)]">
-      {/* window bar */}
-      <div className="flex items-center gap-3 border-b border-border bg-secondary/60 px-4 py-3">
+      {/* window bar (desktop and tablet) */}
+      <div className="hidden items-center gap-3 border-b border-border bg-secondary/60 px-4 py-3 sm:flex">
         <div className="flex gap-1.5">
           <span className="size-2.5 rounded-full bg-foreground/15" />
           <span className="size-2.5 rounded-full bg-foreground/15" />
@@ -304,26 +311,26 @@ function ProductFrame() {
 
       <div className="grid grid-cols-1 lg:grid-cols-[1.05fr_1fr]">
         {/* left: header, metrics, brief */}
-        <div className="border-b border-border p-6 md:p-8 lg:border-b-0 lg:border-r">
+        <div className="border-b border-border p-5 sm:p-6 md:p-8 lg:border-b-0 lg:border-r">
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-amber/10 px-2.5 py-0.5 text-[12px] font-medium text-amber">
               Moderate watch
             </span>
-            <span className="text-[12px] text-muted-foreground">Fictional sample</span>
+            <span className="text-[12px] text-muted-foreground">Sample dossier, fictional company</span>
           </div>
-          <div className="mt-3 text-[28px] font-semibold tracking-[-0.035em]">FablePay</div>
+          <div className="mt-3 text-[24px] font-semibold tracking-[-0.035em] sm:text-[28px]">FablePay</div>
           <div className="text-[14px] text-muted-foreground">B2B payments and financial technology</div>
 
-          <dl className="mt-6 grid grid-cols-2 gap-3">
+          <dl className="mt-5 grid grid-cols-2 gap-2.5 sm:mt-6 sm:gap-3">
             {[
               { k: "Control maturity", v: "72%" },
               { k: "Pre-deployment coverage", v: "68%" },
               { k: "Mean time to fix", v: "31 days" },
               { k: "Open risk exposure", v: "AED 8.6M" },
             ].map((m) => (
-              <div key={m.k} className="rounded-xl bg-secondary px-4 py-3">
+              <div key={m.k} className="rounded-xl bg-secondary px-3.5 py-3 sm:px-4">
                 <dt className="text-[12px] text-muted-foreground">{m.k}</dt>
-                <dd className="num mt-0.5 text-[20px] font-semibold tracking-[-0.02em]">{m.v}</dd>
+                <dd className="num mt-0.5 text-[18px] font-semibold tracking-[-0.02em] sm:text-[20px]">{m.v}</dd>
               </div>
             ))}
           </dl>
@@ -338,7 +345,7 @@ function ProductFrame() {
             </div>
           </div>
 
-          <div className="mt-3 flex items-center gap-3 rounded-xl border border-border px-3 py-2.5">
+          <div className="mt-3 hidden items-center gap-3 rounded-xl border border-border px-3 py-2.5 sm:flex">
             <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
               <Play className="ml-0.5 size-3.5 fill-current" />
             </span>
@@ -357,19 +364,20 @@ function ProductFrame() {
         </div>
 
         {/* right: chart and radar */}
-        <div className="p-6 md:p-8">
-          <div className="flex items-baseline justify-between">
+        <div className="p-5 sm:p-6 md:p-8">
+          <div className="flex items-baseline justify-between gap-3">
             <div className="text-[14px] font-semibold tracking-[-0.01em]">Findings to fix, by year</div>
-            <div className="text-[12px] text-muted-foreground">
+            <div className="truncate text-[12px] text-muted-foreground">
               {hover === null ? "40 in total" : `${ROADMAP[hover]!.w}`}
             </div>
           </div>
-          <div className="mt-4 flex h-[132px] items-end gap-4 border-b border-border" onMouseLeave={() => setHover(null)}>
+          <div className="mt-4 flex h-[112px] items-end gap-3 border-b border-border sm:h-[132px] sm:gap-4" onMouseLeave={() => setHover(null)}>
             {ROADMAP.map((r, i) => (
               <div
                 key={r.y}
                 className="flex h-full flex-1 cursor-default flex-col items-center justify-end"
                 onMouseEnter={() => setHover(i)}
+                onClick={() => setHover((h) => (h === i ? null : i))}
               >
                 <span
                   className={`num mb-1 text-[12px] font-medium transition-opacity ${
@@ -389,7 +397,7 @@ function ProductFrame() {
               </div>
             ))}
           </div>
-          <div className="mt-2 flex gap-4">
+          <div className="mt-2 flex gap-3 sm:gap-4">
             {ROADMAP.map((r) => (
               <div key={r.y} className="num flex-1 text-center text-[12px] text-muted-foreground">
                 {r.y}
@@ -397,8 +405,8 @@ function ProductFrame() {
             ))}
           </div>
 
-          <div className="mt-6 text-[14px] font-semibold tracking-[-0.01em]">Risk radar</div>
-          <ul className="mt-3 divide-y divide-border rounded-xl border border-border">
+          <div className="mt-6 hidden text-[14px] font-semibold tracking-[-0.01em] sm:block">Risk radar</div>
+          <ul className="mt-3 hidden divide-y divide-border rounded-xl border border-border sm:block">
             {RADAR.map((r) => (
               <li key={r.t} className="flex items-start gap-3 px-3.5 py-3">
                 <span className={`mt-px shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${r.tone}`}>
@@ -411,6 +419,13 @@ function ProductFrame() {
               </li>
             ))}
           </ul>
+          <Link
+            to="/sandbox"
+            search={{ entity: "fablepay-sample" }}
+            className="mt-5 flex h-11 items-center justify-center rounded-xl border border-border text-[14px] font-medium transition-colors hover:bg-secondary sm:hidden"
+          >
+            Open the full sample dossier
+          </Link>
         </div>
       </div>
     </div>

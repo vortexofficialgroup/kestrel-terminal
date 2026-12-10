@@ -117,7 +117,7 @@ export function AudioBrief({ script, cacheKey }: { script: string; cacheKey: str
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-secondary/50">
-      <div className="flex items-center gap-4 p-5">
+      <div className="flex items-center gap-3.5 p-4 sm:gap-4 sm:p-5">
         <button
           onClick={start}
           aria-label={
@@ -139,7 +139,7 @@ export function AudioBrief({ script, cacheKey }: { script: string; cacheKey: str
             {engine === "browser" ? "Read by your browser voice" : "The three priorities, read aloud"}
           </div>
         </div>
-        <div className="flex h-8 items-center gap-[3px]" aria-hidden="true">
+        <div className="hidden h-8 shrink-0 items-center gap-[3px] sm:flex" aria-hidden="true">
           {Array.from({ length: 22 }).map((_, i) => (
             <span
               key={i}
@@ -157,7 +157,7 @@ export function AudioBrief({ script, cacheKey }: { script: string; cacheKey: str
       </div>
       {playbackError && <p className="px-3 py-2 text-xs text-crimson">{playbackError}</p>}
       {showTranscript && (
-        <p className="max-h-36 overflow-y-auto p-3 text-[13px] leading-relaxed text-muted-foreground">
+        <p className="max-h-36 overflow-y-auto p-4 text-[13px] leading-relaxed text-muted-foreground">
           {words.map((w, i) => (
             <span
               key={i}
