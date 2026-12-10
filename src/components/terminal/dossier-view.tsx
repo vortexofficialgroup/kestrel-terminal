@@ -2,7 +2,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle, ExternalLink, Mic, ShieldCheck } from "lucide-react";
 import type { InstitutionalDossier, Severity } from "@/lib/dossier";
-import { SEGMENTS, PROVIDER_LABEL } from "@/lib/dossier";
+import { PROVIDER_LABEL } from "@/lib/dossier";
 import { AudioBrief } from "./audio-brief";
 import { useTerminal } from "./terminal-context";
 import { SourceBadge, SourceBadges } from "./source-badge";
@@ -102,7 +102,6 @@ export function DossierView({
   const sources = Array.isArray(d.sources) ? d.sources : [];
   const fm = d.auditPosture;
   const ef = d.evidenceFlow;
-  const seg = SEGMENTS.find((s) => s.id === d.segment);
   const findingsTone =
     fm.openAuditFindingsRatio <= 1.5
       ? "text-emerald"
@@ -134,9 +133,6 @@ export function DossierView({
       <motion.div {...reveal(0)}>
         <div className="panel p-5 sm:p-7 md:p-8">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-secondary px-3 py-1 text-[12px] text-muted-foreground">
-              {seg?.label}
-            </span>
             <span
               className={`rounded-full px-3 py-1 text-[12px] font-medium ${RATING_STYLE[fm.auditRiskPosture]}`}
             >
@@ -150,11 +146,13 @@ export function DossierView({
               </span>
             )}
           </div>
-          <h2 className="mt-4 text-[28px] font-semibold leading-[1.1] tracking-[-0.035em] sm:text-[34px] md:text-[44px]">{d.entityName}</h2>
-          <div className="mt-1 text-sm text-muted-foreground">
-            {d.sector} · {d.jurisdiction}
-            {d.tickerOrRegistry ? <span> · {d.tickerOrRegistry}</span> : null}
-          </div>
+          <h2 className="mt-4 text-[28px] font-semibold leading-[1.1] tracking-[-0.035em] sm:text-[34px] md:text-[44px]">{d.entityName.replace(/ \(Fictional Sample\)$/, "")}</h2>
+          {!d.isPreset ? (
+            <div className="mt-1 text-sm text-muted-foreground">
+              {d.jurisdiction}
+              {d.tickerOrRegistry ? <span> · {d.tickerOrRegistry}</span> : null}
+            </div>
+          ) : null}
           <p className="mt-4 max-w-3xl text-[14.5px] leading-relaxed text-foreground/90 sm:text-[15px]">
             {d.executiveSummary}
           </p>

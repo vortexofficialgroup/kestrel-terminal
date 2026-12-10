@@ -7,7 +7,7 @@ import { History, Loader2, Search, Zap } from "lucide-react";
 import { toast } from "sonner";
 import { DossierSkeleton, DossierView } from "@/components/terminal/dossier-view";
 import { useTerminal } from "@/components/terminal/terminal-context";
-import { SEGMENTS, type InstitutionalDossier } from "@/lib/dossier";
+import type { InstitutionalDossier } from "@/lib/dossier";
 import { findPreset, PRESET_DOSSIERS } from "@/lib/presets";
 import {
   getDossier,
@@ -25,13 +25,13 @@ export const Route = createFileRoute("/sandbox")({
   }),
   head: () => ({
     meta: [
-      { title: "Company Pre-Audit Sandbox — Kestrel Terminal" },
+      { title: "Research — Kestrel" },
       {
         name: "description",
         content:
-          "Generate source-linked pre-audit dossiers for fictional or commercial B2B SaaS, financial technology, telecom and cloud companies.",
+          "Build a source-linked pre-audit dossier on any company in seconds.",
       },
-      { property: "og:title", content: "Company Pre-Audit Sandbox — Kestrel Terminal" },
+      { property: "og:title", content: "Research — Kestrel" },
       {
         property: "og:description",
         content:
@@ -99,8 +99,6 @@ function Sandbox() {
     return () => timers.forEach(clearTimeout);
   }, [loading]);
 
-  const activeSegment = current?.dossier.segment ?? "FINANCIAL_CORE_SYSTEMS";
-
   const runSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     const q = query.trim();
@@ -126,93 +124,87 @@ function Sandbox() {
     void navigate({ search: { entity: res.slug } });
   };
 
-  return (
-    <div className="mx-auto max-w-[1200px] px-5 pb-16 pt-8 sm:pt-10 lg:px-8 lg:pt-14">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <div className="text-[13px] text-gold">Audit Sandbox</div>
-          <h1 className="font-display mt-2 text-[34px] leading-[1.08] sm:text-5xl sm:leading-[1.05] md:text-[56px]">
-            Research any company, before the audit.
-          </h1>
-        </div>
-      </div>
+  const shortName = (name: string) => name.replace(/ \(Fictional Sample\)$/, "").split(" ")[0];
+  const chip = (active: boolean) =>
+    `max-w-full truncate rounded-full border px-3.5 py-1.5 text-[13px] transition-colors duration-200 ${
+      active
+        ? "border-primary bg-primary text-primary-foreground"
+        : "border-border bg-card text-foreground/80 hover:border-hairline-strong hover:text-foreground"
+    }`;
 
-      {/* Segment tabs */}
-      <div className="mt-6 grid grid-cols-3 gap-1 rounded-2xl border border-border bg-card p-1 shadow-[0_1px_2px_rgb(23_24_27/5%)] sm:flex sm:gap-1.5 sm:rounded-[22px] sm:p-1.5">
-        {SEGMENTS.map((s) => {
-          const p = PRESET_DOSSIERS.find((d) => d.segment === s.id)!;
-          const active =
-            preset?.segment === s.id || (!preset && activeSegment === s.id && !!current);
-          return (
-            <button
-              key={s.id}
-              onClick={() => navigate({ search: { entity: p.slug } })}
-              aria-pressed={active}
-              className={`relative min-w-0 rounded-xl px-2 py-2.5 text-center transition-colors duration-300 sm:whitespace-nowrap sm:rounded-2xl sm:px-5 sm:py-3 sm:text-left ${
-                active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-              }`}
-            >
-              <span className="block truncate text-[14px] font-medium sm:hidden">{p.entityName.split(" ")[0]}</span>
-              <span className={`block truncate text-[11.5px] sm:hidden ${active ? "text-primary-foreground/70" : "text-muted-foreground"}`}>{s.short}</span>
-              <span className="hidden text-sm font-medium sm:block">{s.label}</span>
-              <span className={`mt-0.5 hidden text-[12px] sm:block ${active ? "text-primary-foreground/70" : "text-muted-foreground"}`}>{p.entityName}</span>
-            </button>
-          );
-        })}
-      </div>
+  return (
+    <div className="mx-auto max-w-[1200px] px-5 pb-16 pt-7 sm:pt-9 lg:px-8 lg:pt-11">
+      <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.03em] sm:text-[32px]">
+        Research a company
+      </h1>
+      <p className="mt-1.5 text-[14.5px] text-muted-foreground">
+        Type a company name to build its pre-audit dossier from public sources.
+      </p>
 
       {/* Live search */}
-      <div className="mt-5 grid grid-cols-1 gap-3 lg:grid-cols-[1fr_auto]">
-        <form
-          onSubmit={runSearch}
-          className="panel flex items-center gap-2 !rounded-full p-1.5 pl-2 transition-shadow sm:p-2 sm:pl-3 duration-300 focus-within:border-hairline-strong"
-        >
-          <Search className="ml-2 size-4 shrink-0 text-muted-foreground" />
+      <form
+        onSubmit={runSearch}
+        className="panel mt-5 flex items-center gap-2 !rounded-full p-1.5 pl-2 transition-shadow duration-300 focus-within:border-hairline-strong sm:p-2 sm:pl-3"
+      >
+        <Search className="ml-2 size-4 shrink-0 text-muted-foreground" />
+        <input
+          ref={inputRef}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Company name"
+          aria-label="Company name"
+          enterKeyHint="search"
+          className="h-10 min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-muted-foreground sm:text-sm"
+          maxLength={120}
+        />
+        <label className="hidden cursor-pointer items-center gap-2 rounded-full border border-border bg-secondary px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-hairline-strong hover:text-foreground md:flex">
           <input
-            ref={inputRef}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Company name"
-            enterKeyHint="search"
-            className="h-10 min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-muted-foreground sm:text-sm"
-            maxLength={120}
+            type="checkbox"
+            checked={deep}
+            onChange={(e) => setDeep(e.target.checked)}
+            className="accent-[var(--color-primary)]"
           />
-          <label className="hidden cursor-pointer items-center gap-2 rounded-full border border-border bg-secondary px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-hairline-strong hover:text-foreground md:flex">
-            <input
-              type="checkbox"
-              checked={deep}
-              onChange={(e) => setDeep(e.target.checked)}
-              className="accent-[var(--color-primary)]"
-            />
-            Deeper research
-          </label>
+          Deeper research
+        </label>
+        <button
+          type="submit"
+          disabled={loading || query.trim().length < 2}
+          className="flex h-11 shrink-0 items-center gap-2 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors duration-300 hover:bg-[#0b2f24] disabled:opacity-40 sm:px-6"
+        >
+          {loading ? <Loader2 className="size-4 animate-spin" /> : <Zap className="size-4" />}
+          <span className="hidden sm:inline">Generate dossier</span>
+          <span className="sm:hidden">Generate</span>
+        </button>
+      </form>
+
+      {/* Open a sample or a dossier from this browser */}
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <span className="mr-0.5 text-[13px] text-muted-foreground">Samples</span>
+        {PRESET_DOSSIERS.map((p) => (
           <button
-            type="submit"
-            disabled={loading || query.trim().length < 2}
-            className="flex h-11 shrink-0 items-center gap-2 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors duration-300 hover:bg-[#0b2f24] disabled:opacity-40 sm:px-6"
+            key={p.slug}
+            onClick={() => navigate({ search: { entity: p.slug } })}
+            aria-pressed={preset?.slug === p.slug}
+            className={chip(preset?.slug === p.slug)}
           >
-            {loading ? <Loader2 className="size-4 animate-spin" /> : <Zap className="size-4" />}
-            <span className="hidden sm:inline">Generate dossier</span>
-            <span className="sm:hidden">Generate</span>
+            {shortName(p.entityName)}
           </button>
-        </form>
+        ))}
         {recent.length > 0 && (
-          <div className="panel flex flex-wrap items-center gap-2 p-2 lg:max-w-md">
-            <History className="ml-1 size-4 shrink-0 text-muted-foreground" />
+          <>
+            <span aria-hidden className="mx-1 h-4 w-px bg-border" />
+            <History className="size-4 shrink-0 text-muted-foreground" aria-label="Recent" />
             {recent.slice(0, 6).map((r) => (
               <button
                 key={r.entity_slug}
                 onClick={() => navigate({ search: { entity: r.entity_slug } })}
-                className={`max-w-full truncate rounded-full border px-2.5 py-1 text-xs transition-all duration-300 ${
-                  entity === r.entity_slug
-                    ? "border-primary/30 bg-primary/[0.07] text-primary"
-                    : "border-border bg-card text-muted-foreground hover:border-hairline-strong hover:text-foreground"
-                }`}
+                aria-pressed={entity === r.entity_slug}
+                className={chip(entity === r.entity_slug)}
               >
                 {r.entity_name}
               </button>
             ))}
-          </div>
+          </>
         )}
       </div>
 
@@ -225,7 +217,7 @@ function Sandbox() {
           <DossierSkeleton stage={3} />
         ) : (
           <div className="panel p-10 text-center text-muted-foreground">
-            That company dossier isn't available. Pick a sector above or run a live company search.
+            That dossier isn't available. Open a sample or search for the company again.
           </div>
         )}
       </div>

@@ -11,7 +11,6 @@ import {
   CommandSeparator,
 } from "@/components/ui/command";
 import { PRESET_DOSSIERS } from "@/lib/presets";
-import { SEGMENTS } from "@/lib/dossier";
 import { useTerminal } from "./terminal-context";
 
 export function CommandPalette() {
@@ -39,18 +38,16 @@ export function CommandPalette() {
       <CommandInput placeholder="Search sample companies, views, actions…" />
       <CommandList>
         <CommandEmpty>No match.</CommandEmpty>
-        <CommandGroup heading="Fictional company samples">
+        <CommandGroup heading="Sample dossiers">
           {PRESET_DOSSIERS.map((d) => (
             <CommandItem
               key={d.slug}
-              value={`${d.entityName} ${d.sector}`}
+              value={d.entityName}
               onSelect={() => go(() => navigate({ to: "/sandbox", search: { entity: d.slug } }))}
             >
               <Landmark className="text-gold" />
-              <span className="flex-1">{d.entityName}</span>
-              <span className="num text-[10px] text-muted-foreground">
-                {SEGMENTS.find((s) => s.id === d.segment)?.short}
-              </span>
+              <span className="flex-1">{d.entityName.replace(/ \(Fictional Sample\)$/, "")}</span>
+              <span className="text-[11px] text-muted-foreground">Sample</span>
             </CommandItem>
           ))}
         </CommandGroup>
@@ -74,8 +71,8 @@ export function CommandPalette() {
         </CommandGroup>
         <CommandSeparator />
         <CommandGroup heading="Views">
-          <CommandItem value="command center home" onSelect={() => go(() => navigate({ to: "/" }))}>
-            <LayoutDashboard /> Command Center
+          <CommandItem value="research dossiers home" onSelect={() => go(() => navigate({ to: "/sandbox" }))}>
+            <LayoutDashboard /> Research
           </CommandItem>
         </CommandGroup>
       </CommandList>

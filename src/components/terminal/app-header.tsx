@@ -6,8 +6,7 @@ import { KestrelLogo } from "./kestrel-mark";
 import { useTerminal } from "./terminal-context";
 
 const NAV = [
-  { to: "/", label: "Overview" },
-  { to: "/sandbox", label: "Audit Sandbox" },
+  { to: "/sandbox", label: "Research" },
   { to: "/roi-model", label: "Impact Model" },
 ] as const;
 
@@ -31,12 +30,12 @@ export function AppHeader() {
   return (
     <header className={`glass-bar sticky top-0 border-b border-border/70 no-print ${menuOpen ? "z-[60]" : "z-40"}`}>
       <div className="mx-auto flex h-14 max-w-[1200px] items-center gap-6 px-5 md:h-16 lg:px-8">
-        <Link to="/" aria-label="Kestrel home" className="shrink-0">
+        <Link to="/sandbox" aria-label="Kestrel home" className="shrink-0">
           <KestrelLogo />
         </Link>
         <nav className="mx-auto hidden items-center gap-1 rounded-full border border-border bg-card p-1 shadow-[0_1px_2px_rgb(17_20_18/5%)] md:flex">
           {NAV.map((n) => {
-            const active = n.to === "/" ? pathname === "/" : pathname.startsWith(n.to);
+            const active = pathname.startsWith(n.to);
             return (
               <Link
                 key={n.to}
@@ -109,7 +108,7 @@ export function AppHeader() {
               aria-label="Main"
             >
               {NAV.map((n) => {
-                const active = n.to === "/" ? pathname === "/" : pathname.startsWith(n.to);
+                const active = pathname.startsWith(n.to);
                 return (
                   <Link
                     key={n.to}

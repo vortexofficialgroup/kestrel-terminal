@@ -30,10 +30,10 @@ function NotFoundComponent() {
         </p>
         <div className="mt-6">
           <Link
-            to="/"
+            to="/sandbox"
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Go home
+            Go to Research
           </Link>
         </div>
       </div>
@@ -71,7 +71,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
             href="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
-            Go home
+            Go to Research
           </a>
         </div>
       </div>
@@ -89,7 +89,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Commercial IS pre-audit intelligence for B2B SaaS, financial technology, telecom and cloud companies.",
+          "Source-linked pre-audit research on any company, for IT auditors.",
       },
       { name: "author", content: "Kestrel Terminal" },
       {
@@ -159,8 +159,7 @@ function RootComponent() {
                   <div>
                     <div className="text-[13px] font-semibold">Product</div>
                     <ul className="mt-3 space-y-2 text-[14px] text-muted-foreground">
-                      <li><Link to="/" className="hover:text-foreground">Overview</Link></li>
-                      <li><Link to="/sandbox" className="hover:text-foreground">Audit Sandbox</Link></li>
+                      <li><Link to="/sandbox" className="hover:text-foreground">Research</Link></li>
                       <li><Link to="/roi-model" className="hover:text-foreground">Impact Model</Link></li>
                     </ul>
                   </div>

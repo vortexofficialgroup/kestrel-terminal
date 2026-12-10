@@ -227,8 +227,8 @@ function Terms() {
               )}
             </section>
           ))}
-          <Link to="/" className="inline-flex py-2 text-sm text-muted-foreground hover:text-gold">
-            Return to Kestrel Terminal
+          <Link to="/sandbox" className="inline-flex py-2 text-sm text-muted-foreground hover:text-gold">
+            Back to Research
           </Link>
         </div>
       </div>

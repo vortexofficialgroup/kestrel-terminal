@@ -24,7 +24,7 @@ export const Route = createFileRoute("/roi-model")({
       {
         name: "description",
         content:
-          "Model audit capacity, risk reduction and pilot break-even for B2B SaaS, financial technology, telecom and cloud companies.",
+          "Model audit hours saved, risk reduced and pilot break-even for an audit team.",
       },
       {
         property: "og:title",
