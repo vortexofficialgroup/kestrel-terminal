@@ -54,8 +54,8 @@ const SLIDERS: Array<{
 }> = [
   {
     key: "auditorCount",
-    label: "Active commercial audit professionals",
-    description: "Set the team size used to estimate available audit capacity.",
+    label: "Auditors on the team",
+    description: "How many auditors would use Kestrel.",
     min: 25,
     max: 1000,
     step: 5,
@@ -63,9 +63,8 @@ const SLIDERS: Array<{
   },
   {
     key: "weeklyHoursSaved",
-    label: "Manual scoping & evidence hours saved / auditor / week",
-    description:
-      "Estimate time returned to each auditor through faster scoping and evidence collection.",
+    label: "Hours saved per auditor each week",
+    description: "Time each auditor gets back from faster scoping and evidence gathering.",
     min: 0.5,
     max: 12,
     step: 0.5,
@@ -73,9 +72,9 @@ const SLIDERS: Array<{
   },
   {
     key: "avgLossPreventedAED",
-    label: "Company risk exposure at stake per modeled audit",
+    label: "Risk at stake per audit",
     description:
-      "Company exposure allocated to each audit; the annual result is capped at dossier exposure.",
+      "Company exposure each audit covers. The yearly total is capped at this company's exposure.",
     min: 0,
     max: 20_000_000,
     step: 1_000,
@@ -83,8 +82,8 @@ const SLIDERS: Array<{
   },
   {
     key: "detectionLiftPct",
-    label: "Pre-deployment coverage gap addressed",
-    description: "Set how much of the uncovered control area the audit program could address.",
+    label: "Share of audit gaps closed",
+    description: "How much of the uncovered control area the audit program could close.",
     min: 0,
     max: 40,
     step: 0.5,
@@ -92,8 +91,8 @@ const SLIDERS: Array<{
   },
   {
     key: "seatPriceAED",
-    label: "Kestrel price per auditor seat / year",
-    description: "Subscription price assumption. Platform cost = seats × price.",
+    label: "Price per auditor seat, per year",
+    description: "Kestrel's yearly cost is seats × this price.",
     min: 1_000,
     max: 30_000,
     step: 500,
@@ -303,7 +302,7 @@ function RoiModel() {
             transition={{ duration: 0.2 }}
             onClick={() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
             aria-label="Show the full results"
-            className="fixed bottom-5 left-4 right-[84px] z-40 flex items-center sm:left-5 sm:right-auto sm:w-[340px] justify-between gap-3 rounded-2xl bg-primary px-4 py-2.5 text-left text-primary-foreground shadow-[0_18px_40px_-16px_rgb(14_58_44/60%)] xl:hidden no-print"
+            className="fixed bottom-4 left-4 right-4 z-40 flex items-center sm:left-5 sm:right-auto sm:w-[340px] justify-between gap-3 rounded-2xl bg-primary px-4 py-2.5 text-left text-primary-foreground shadow-[0_18px_40px_-16px_rgb(14_58_44/60%)] xl:hidden no-print"
           >
             <span className="min-w-0">
               <span className="block text-[11px] text-primary-foreground/70">Value a year</span>
@@ -614,7 +613,23 @@ function ReportHeading({ children }: { children: React.ReactNode }) {
 
 function ReportTable({ rows, headers }: { rows: string[][]; headers?: string[] }) {
   return (
-    <table className="mt-3 w-full border-collapse text-left text-xs">
+    <>
+    {headers && (
+      // Phones: one block per row instead of a squeezed table.
+      <div className="mt-3 divide-y divide-slate-200 text-xs sm:hidden print:hidden">
+        {rows.map((row) => (
+          <dl key={row.join("|")} className="py-2.5">
+            {row.map((cell, index) => (
+              <div key={`${cell}-${index}`} className={index === 0 ? "font-medium text-slate-900" : "mt-1 flex gap-2"}>
+                {index > 0 && <dt className="shrink-0 text-slate-500">{headers[index]}:</dt>}
+                <dd className="text-slate-700">{cell}</dd>
+              </div>
+            ))}
+          </dl>
+        ))}
+      </div>
+    )}
+    <table className={`mt-3 w-full border-collapse text-left text-xs ${headers ? "hidden sm:table print:table" : ""}`}>
       {headers && (
         <thead>
           <tr>
@@ -644,6 +659,7 @@ function ReportTable({ rows, headers }: { rows: string[][]; headers?: string[] }
         ))}
       </tbody>
     </table>
+    </>
   );
 }
 

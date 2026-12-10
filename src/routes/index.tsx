@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { AudioLines, FileCheck2, HardDrive, Play, Search } from "lucide-react";
+import { AudioLines, ChevronRight, FileCheck2, HardDrive, Play, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
@@ -26,9 +26,9 @@ export const Route = createFileRoute("/")({
 });
 
 const SAMPLES = [
-  { slug: "fablepay-sample", name: "FablePay" },
-  { slug: "cloudline-telecom-sample", name: "Cloudline Telecom" },
-  { slug: "northstar-workflow-sample", name: "Northstar Workflow" },
+  { slug: "fablepay-sample", name: "FablePay", sector: "Payments" },
+  { slug: "cloudline-telecom-sample", name: "Cloudline Telecom", sector: "Telecom and cloud" },
+  { slug: "northstar-workflow-sample", name: "Northstar Workflow", sector: "Business software" },
 ];
 
 const PARTS = [
@@ -116,20 +116,40 @@ function Overview() {
                 Build dossier
               </Button>
             </form>
-            <div className="mt-4 text-[13px] text-muted-foreground sm:flex sm:flex-wrap sm:items-center sm:gap-2">
-              <span className="mb-2 block sm:mb-0 sm:mr-1">Or open a sample:</span>
-              <div className="-mx-5 flex gap-2 overflow-x-auto scroll-px-5 px-5 pb-1 [scrollbar-width:none] sm:contents [&::-webkit-scrollbar]:hidden">
+            {/* Phones: a plain list of samples */}
+            <div className="mt-6 sm:hidden">
+              <div className="text-[13px] text-muted-foreground">Or open a sample dossier</div>
+              <ul className="mt-2 divide-y divide-border rounded-2xl border border-border bg-card">
+                {SAMPLES.map((s) => (
+                  <li key={s.slug}>
+                    <Link
+                      to="/sandbox"
+                      search={{ entity: s.slug }}
+                      className="flex items-center justify-between gap-3 px-4 py-3.5 active:bg-secondary"
+                    >
+                      <span className="min-w-0">
+                        <span className="block text-[15px] font-medium">{s.name}</span>
+                        <span className="block text-[13px] text-muted-foreground">{s.sector}</span>
+                      </span>
+                      <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            {/* Tablet and laptop: chips */}
+            <div className="mt-4 hidden flex-wrap items-center gap-2 text-[13px] text-muted-foreground sm:flex">
+              <span className="mr-1">Or open a sample:</span>
               {SAMPLES.map((s) => (
                 <Link
                   key={s.slug}
                   to="/sandbox"
                   search={{ entity: s.slug }}
-                  className="shrink-0 whitespace-nowrap rounded-full border border-border bg-card px-3.5 py-1.5 text-foreground transition-colors hover:border-hairline-strong hover:bg-secondary sm:px-3 sm:py-1"
+                  className="rounded-full border border-border bg-card px-3 py-1 text-foreground transition-colors hover:border-hairline-strong hover:bg-secondary"
                 >
                   {s.name}
                 </Link>
               ))}
-              </div>
             </div>
           </motion.div>
         </div>

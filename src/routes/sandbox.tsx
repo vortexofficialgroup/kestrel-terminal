@@ -138,7 +138,7 @@ function Sandbox() {
       </div>
 
       {/* Segment tabs */}
-      <div className="-mx-5 mt-6 flex snap-x scroll-px-5 gap-2 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:gap-1.5 sm:rounded-[22px] sm:border sm:border-border sm:bg-card sm:p-1.5 sm:shadow-[0_1px_2px_rgb(23_24_27/5%)] [&::-webkit-scrollbar]:hidden">
+      <div className="mt-6 grid grid-cols-3 gap-1 rounded-2xl border border-border bg-card p-1 shadow-[0_1px_2px_rgb(23_24_27/5%)] sm:flex sm:gap-1.5 sm:rounded-[22px] sm:p-1.5">
         {SEGMENTS.map((s) => {
           const p = PRESET_DOSSIERS.find((d) => d.segment === s.id)!;
           const active =
@@ -147,12 +147,15 @@ function Sandbox() {
             <button
               key={s.id}
               onClick={() => navigate({ search: { entity: p.slug } })}
-              className={`relative shrink-0 snap-start whitespace-nowrap rounded-2xl border px-4 py-2.5 text-left transition-colors duration-300 sm:border-transparent sm:px-5 sm:py-3 ${
-                active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:bg-secondary hover:text-foreground"
+              aria-pressed={active}
+              className={`relative min-w-0 rounded-xl px-2 py-2.5 text-center transition-colors duration-300 sm:whitespace-nowrap sm:rounded-2xl sm:px-5 sm:py-3 sm:text-left ${
+                active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-secondary hover:text-foreground"
               }`}
             >
-              <div className="text-sm font-medium">{s.label}</div>
-              <div className={`mt-0.5 text-[12px] ${active ? "text-primary-foreground/70" : "text-muted-foreground"}`}>{p.entityName}</div>
+              <span className="block truncate text-[14px] font-medium sm:hidden">{p.entityName.split(" ")[0]}</span>
+              <span className={`block truncate text-[11.5px] sm:hidden ${active ? "text-primary-foreground/70" : "text-muted-foreground"}`}>{s.short}</span>
+              <span className="hidden text-sm font-medium sm:block">{s.label}</span>
+              <span className={`mt-0.5 hidden text-[12px] sm:block ${active ? "text-primary-foreground/70" : "text-muted-foreground"}`}>{p.entityName}</span>
             </button>
           );
         })}
@@ -194,13 +197,13 @@ function Sandbox() {
           </button>
         </form>
         {recent.length > 0 && (
-          <div className="panel flex items-center gap-2 overflow-x-auto p-2 lg:max-w-md">
+          <div className="panel flex flex-wrap items-center gap-2 p-2 lg:max-w-md">
             <History className="ml-1 size-4 shrink-0 text-muted-foreground" />
             {recent.slice(0, 6).map((r) => (
               <button
                 key={r.entity_slug}
                 onClick={() => navigate({ search: { entity: r.entity_slug } })}
-                className={`whitespace-nowrap rounded-full border px-2.5 py-1 text-xs transition-all duration-300 ${
+                className={`max-w-full truncate rounded-full border px-2.5 py-1 text-xs transition-all duration-300 ${
                   entity === r.entity_slug
                     ? "border-primary/30 bg-primary/[0.07] text-primary"
                     : "border-border bg-card text-muted-foreground hover:border-hairline-strong hover:text-foreground"

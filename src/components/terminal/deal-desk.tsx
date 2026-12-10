@@ -334,7 +334,7 @@ export function DealDeskDock() {
         onPointerUp={stopRecording}
         onPointerLeave={stopRecording}
         aria-label="Hold to ask the AuditDesk"
-        className={`group relative flex items-center gap-2.5 overflow-hidden rounded-full border p-1.5 sm:py-2 sm:pl-2 sm:pr-4 backdrop-blur-2xl transition-all duration-500 active:scale-[0.98] ${
+        className={`group relative items-center gap-2.5 overflow-hidden rounded-full border p-1.5 sm:flex sm:py-2 sm:pl-2 sm:pr-4 ${deskOpen || phase !== "idle" ? "flex" : "hidden"} backdrop-blur-2xl transition-all duration-500 active:scale-[0.98] ${
           phase === "recording"
             ? "border-crimson/60 bg-crimson/15 shadow-[0_0_44px_-10px_oklch(0.65_0.22_16/70%)]"
             : "border-border bg-card shadow-[0_18px_40px_-20px_rgb(17_20_18/35%)] hover:border-hairline-strong"

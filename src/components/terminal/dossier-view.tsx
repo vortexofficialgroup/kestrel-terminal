@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertTriangle, ExternalLink, ShieldCheck } from "lucide-react";
+import { AlertTriangle, ExternalLink, Mic, ShieldCheck } from "lucide-react";
 import type { InstitutionalDossier, Severity } from "@/lib/dossier";
 import { SEGMENTS, PROVIDER_LABEL } from "@/lib/dossier";
 import { AudioBrief } from "./audio-brief";
+import { useTerminal } from "./terminal-context";
 import { SourceBadge, SourceBadges } from "./source-badge";
 
 const RATING_STYLE = {
@@ -91,6 +92,7 @@ export function DossierView({
   cacheKey: string;
 }) {
   const d = dossier;
+  const { setDeskOpen } = useTerminal();
   const remediationRoadmap = Array.isArray(d.remediationRoadmap) ? d.remediationRoadmap : [];
   const regulatoryCoverage = Array.isArray(d.regulatoryCoverage) ? d.regulatoryCoverage : [];
   const auditWorkstreamRouting = Array.isArray(d.auditWorkstreamRouting)
@@ -166,8 +168,21 @@ export function DossierView({
           <div className="mt-5 sm:mt-6">
             <AudioBrief script={d.executiveBriefAudioScript} cacheKey={cacheKey} />
           </div>
+          <button
+            type="button"
+            onClick={() => setDeskOpen(true)}
+            className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-border text-[15px] font-medium transition-colors active:bg-secondary sm:hidden"
+          >
+            <Mic className="size-4 text-primary" /> Ask the AuditDesk about {d.entityName.replace(/ \(Fictional Sample\)$/, "")}
+          </button>
           <div className="mt-4 text-[12px] text-muted-foreground">
-            Updated {new Date(d.lastUpdatedIso).toUTCString().replace(" GMT", " UTC")}
+            Updated{" "}
+            {new Date(d.lastUpdatedIso).toLocaleDateString("en-GB", {
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+              timeZone: "UTC",
+            })}
           </div>
         </div>
       </motion.div>
